@@ -1,507 +1,325 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Field of View Calculator</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #1a1a1a;
-            color: #ffffff;
-        }
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        .left-panel {
-            padding-right: 20px;
-        }
-        .right-panel {
-            padding-left: 20px;
-            border-left: 1px solid #444;
-        }
-        .dri-title {
-            margin-top: 0;
-            color: #4CAF50;
-        }
-        #calculate-button {
-            grid-column: 1 / -1;
-        }
-        .target-info {
-            font-size: 14px;
-            color: #888;
-            margin-top: 5px;
-            margin-bottom: 15px;
-        }
-        .button-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        button {
-            padding: 10px;
-            cursor: pointer;
-            background-color: #333;
-            color: #fff;
-            border: 1px solid #444;
-            border-radius: 4px;
-            transition: all 0.3s ease;
-        }
-        button:hover {
-            background-color: #444;
-        }
-        button.selected {
-            background-color: #0066cc;
-            color: white;
-            border-color: #0077ee;
-        }
-        .result {
-            font-weight: bold;
-            text-align: center;
-            margin-top: 20px;
-            line-height: 1.6;
-            background-color: #2a2a2a;
-            padding: 20px;
-            border-radius: 8px;
-        }
-        #calculate-button {
-            display: block;
-            margin: 20px auto;
-            padding: 10px 20px;
-            background-color: #2e7d32;
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        #calculate-button:hover {
-            background-color: #3d8b40;
-        }
-        footer {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 14px;
-            color: #888;
-        }
-        .input-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 10px 0;
-            display: none;
-        }
-        .input-group input {
-            padding: 8px;
-            border: 2px solid #444;
-            border-radius: 4px;
-            font-size: 14px;
-            width: 200px;
-            transition: border-color 0.3s;
-            background-color: #2a2a2a;
-            color: #fff;
-        }
-        .input-group input:focus {
-            outline: none;
-            border-color: #4CAF50;
-            box-shadow: 0 0 5px rgba(76, 175, 80, 0.2);
-        }
-        .input-group .error {
-            border-color: #ff4444;
-        }
-        .input-hint {
-            font-size: 12px;
-            color: #aaa;
-            margin-left: 10px;
-        }
-        .error-message {
-            color: #ff4444;
-            font-size: 14px;
-            padding: 8px;
-            margin-top: 5px;
-            background-color: rgba(255, 68, 68, 0.1);
-            border-left: 3px solid #ff4444;
-            border-radius: 0 4px 4px 0;
-            display: none;
-        }
-        label {
-            font-weight: bold;
-            margin-top: 20px;
-            display: block;
-        }
-        .valid-input {
-            border-color: #4CAF50 !important;
-        }
-        .warning {
-            color: #ff9800;
-            font-size: 14px;
-            padding: 8px;
-            margin-top: 5px;
-            background-color: rgba(255, 152, 0, 0.1);
-            border-left: 3px solid #ff9800;
-            border-radius: 0 4px 4px 0;
-        }
-        .ranges-table {
-            width: 100%;
-            margin-top: 20px;
-            border-collapse: collapse;
-            background-color: #2a2a2a;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .ranges-table th, .ranges-table td {
-            padding: 12px;
-            text-align: left;
-            border-bottom: 1px solid #444;
-        }
-        .ranges-table th {
-            background-color: #333;
-            font-weight: bold;
-        }
-        .ranges-table tr:last-child td {
-            border-bottom: none;
-        }
-        #target-size-input-group input {
-            width: 120px;
-        }
-        .target-symbol {
-            font-size: 1.4em;
-            vertical-align: middle;
-            margin-right: 5px;
-        }
-    </style>
+    <meta name="description" content="EO/IR sensor performance calculator: FOV, IFOV, STANAG 4347 D/R/I ranges with Annex A/B MRTD method, and Johnson criteria.">
+    <title>EO/IR Sensor Performance Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        try {
+            const saved = localStorage.getItem('fov-theme');
+            if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+        } catch (e) { /* storage unavailable */ }
+    </script>
 </head>
 <body>
-    <div class="container">
-        <div class="left-panel">
-            <h1>Field of View & DRI Calculator</h1>
-
-            <label>Resolution</label>
-            <div class="button-group" id="resolution-buttons">
-                <button data-value="320x240">320 x 240</button>
-                <button data-value="640x480" class="selected" >640 x 480</button>
-                <button data-value="1024x768">1024 x 768</button>
-                <button data-value="1280x720">1280 x 720</button>
-                <button data-value="1920x1080">1920 x 1080</button>
-                <button data-value="3840x2160">3840 x 2160</button>
-                <button data-value="custom" id="custom-resolution-button">Custom</button>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">◎</div>
+            <div class="brand-text">
+                <h1 class="brand-title">EO/IR Sensor Performance Calculator</h1>
+                <p class="brand-subtitle">FOV · IFOV · STANAG 4347 D/R/I · Johnson criteria</p>
             </div>
-            <div class="input-group" id="resolution-input-group">
-                <input type="text" id="custom-resolution" placeholder="e.g., 1920x1080">
-                <span class="input-hint">Format: WidthxHeight (e.g., 1920x1080)</span>
-                <div class="error-message" id="resolution-error"></div>
-            </div>
-
-            <label>Pixel Pitch (µm)</label>
-            <div class="button-group" id="pixel-pitch-buttons">
-                <button data-value="1.3">1.3 µm</button>
-                <button data-value="2" >2 µm</button>
-                <button data-value="3">3 µm</button>
-                <button data-value="5">5 µm</button>
-                <button data-value="10">10 µm</button>
-                <button data-value="12"class="selected">12 µm</button>
-                <button data-value="17">17 µm</button>
-
-                <button data-value="custom" id="custom-pixel-pitch-button">Custom</button>
-            </div>
-            <div class="input-group" id="pixel-pitch-input-group">
-                <input type="number" id="custom-pixel-pitch" placeholder="e.g., 2.0" step="0.1" min="0.1">
-                <span class="input-hint">Range: 0.1 - 100 µm</span>
-                <div class="error-message" id="pixel-pitch-error"></div>
-            </div>
-
-            <label>Focal Length (mm)</label>
-            <div class="button-group" id="focal-length-buttons">
-                <button data-value="6">6 mm</button>
-                <button data-value="9">9 mm</button>
-                <button data-value="13">13 mm</button>
-                <button data-value="25">25 mm</button>
-                <button data-value="35" class="selected">35 mm</button>
-                <button data-value="50">50 mm</button>
-                <button data-value="70">70 mm</button>
-                <button data-value="75">75 mm</button>
-                <button data-value="100">100 mm</button>
-                <button data-value="custom" id="custom-focal-length-button">Custom</button>
-            </div>
-            <div class="input-group" id="focal-length-input-group">
-                <input type="number" id="custom-focal-length" placeholder="e.g., 35" step="0.1" min="0.1">
-                <span class="input-hint">Range: 0.1 - 1000 mm</span>
-                <div class="error-message" id="focal-length-error"></div>
-            </div>
-
-            <label>Target Size</label>
-            <div class="button-group" id="target-size-buttons">
-                <button data-value="2.3,2.3" class="selected"><span class="target-symbol">⬛</span> NATO (2.3 x 2.3m)</button>
-                <button data-value="0.5,1.8"><span class="target-symbol">🧍</span> Human (0.5 x 1.8m)</button>
-                <button data-value="2.3,2.5"><span class="target-symbol">🚙</span> Vehicle (2.3 x 2.5m)</button>
-                <button data-value="2.5,3.0"><span class="target-symbol">🚚</span> Truck (2.5 x 3.0m)</button>
-                <button data-value="custom" id="custom-target-size-button"><span class="target-symbol">📐</span> Custom</button>
-            </div>
-            <div class="input-group" id="target-size-input-group">
-                <input type="number" id="custom-target-width" placeholder="Width (m)" step="0.1" min="0.1">
-                <input type="number" id="custom-target-height" placeholder="Height (m)" step="0.1" min="0.1">
-                <span class="input-hint">Range: 0.1 - 100 m</span>
-                <div class="error-message" id="target-size-error"></div>
-            </div>
-
-            <button id="calculate-button">Calculate</button>
         </div>
-        <div class="right-panel">
-            <div class="result" id="result"></div>
+        <div class="topbar-actions no-print">
+            <div class="chip-toggle" role="group" aria-label="Theme">
+                <button type="button" id="theme-dark" data-theme-value="dark" title="Dark theme" aria-label="Dark theme">🌙</button>
+                <button type="button" id="theme-light" data-theme-value="light" title="Light theme" aria-label="Light theme">☀️</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="export-pdf" title="Print or save as PDF">📄 <span>Export PDF</span></button>
+            <button type="button" class="btn btn-sm" id="download-button" title="Download results as text">⬇ <span>Results .txt</span></button>
         </div>
+    </header>
+
+    <div class="layout">
+        <!-- ============ SIDEBAR: INPUTS ============ -->
+        <aside class="sidebar no-print" aria-label="Input parameters">
+            <details class="group-panel" open>
+                <summary>
+                    <span class="group-num">1</span>
+                    <div><h2 class="group-title">Sensor parameters</h2><p class="group-sub">Resolution, pitch and focal length</p></div>
+                </summary>
+                <div class="group-body">
+
+                    <div class="field">
+                        <div class="field-label"><span>Array resolution</span><span class="badge">px</span></div>
+                        <div class="segmented" id="resolution-buttons">
+                            <button type="button" data-value="320x240">320×240</button>
+                            <button type="button" data-value="384x288">384×288</button>
+                            <button type="button" data-value="640x480" class="selected">640×480</button>
+                            <button type="button" data-value="640x512">640×512</button>
+                            <button type="button" data-value="1280x1024">1280×1024</button>
+                            <button type="button" data-value="1920x1080">1920×1080</button>
+                            <button type="button" data-value="1024x768">1024×768</button>
+                            <button type="button" data-value="1280x720">1280×720</button>
+                            <button type="button" data-value="3840x2160">3840×2160</button>
+                            <button type="button" data-value="custom">Custom</button>
+                        </div>
+                        <div class="input-group" id="resolution-input-group">
+                            <input type="text" class="field-input" id="custom-resolution" placeholder="1920x1080" aria-label="Custom resolution">
+                            <div class="hint">Width×Height, whole pixel counts</div>
+                            <div class="error-msg" id="custom-resolution-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label"><span>Detector pitch</span><span class="badge">µm</span></div>
+                        <div class="segmented" id="pixel-pitch-buttons">
+                            <button type="button" data-value="1.3">1.3</button>
+                            <button type="button" data-value="2">2</button>
+                            <button type="button" data-value="3">3</button>
+                            <button type="button" data-value="3.5">3.5</button>
+                            <button type="button" data-value="5">5</button>
+                            <button type="button" data-value="10">10</button>
+                            <button type="button" data-value="12" class="selected">12</button>
+                            <button type="button" data-value="15">15</button>
+                            <button type="button" data-value="17">17</button>
+                            <button type="button" data-value="custom">Custom</button>
+                        </div>
+                        <div class="input-group" id="pixel-pitch-input-group">
+                            <input type="text" class="field-input" id="custom-pixel-pitch" placeholder="12.5 or 12 1/2" aria-label="Custom pixel pitch in micrometres">
+                            <div class="hint">0.1 – 100 µm · decimals and fractions accepted</div>
+                            <div class="error-msg" id="custom-pixel-pitch-error"></div>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label"><span>Lens focal length</span><span class="badge">multi</span></div>
+                        <div class="tool-row">
+                            <button type="button" class="btn btn-sm" id="fl-all">Select all</button>
+                            <button type="button" class="btn btn-sm" id="fl-none">Clear all</button>
+                        </div>
+                        <div class="chips" id="focal-length-buttons"></div>
+                        <div class="input-row">
+                            <input type="text" class="field-input" id="custom-focal-length" placeholder="35.5 or 35 1/2" aria-label="Custom focal length in millimetres" style="flex:1">
+                            <button type="button" class="btn btn-sm" id="add-focal-length">Add</button>
+                        </div>
+                        <div class="hint">0.1 – 3000 mm · decimals and fractions accepted</div>
+                        <div class="error-msg" id="custom-focal-length-error"></div>
+                    </div>
+
+                </div>
+            </details>
+
+            <details class="group-panel" open>
+                <summary>
+                    <span class="group-num">2</span>
+                    <div><h2 class="group-title">Target &amp; detection task</h2><p class="group-sub">Target size, criteria, probability and task</p></div>
+                </summary>
+                <div class="group-body">
+
+                    <div class="field">
+                        <div class="field-label"><span>Target critical dimension</span><span class="badge">multi</span></div>
+                        <div class="chips" id="target-buttons"></div>
+                        <div class="input-row">
+                            <div class="stepper" style="max-width:190px">
+                                <input type="text" class="field-input" id="target-size" placeholder="2.3 or 2 3/10" aria-label="Custom target critical dimension in metres">
+                                <div class="stepper-buttons">
+                                    <button type="button" data-step-target="target-size" data-step="0.1" aria-label="Increase target size">+</button>
+                                    <button type="button" data-step-target="target-size" data-step="0.1" aria-label="Decrease target size">−</button>
+                                </div>
+                            </div>
+                            <span class="hint" style="margin:0">metres · used when Custom is selected</span>
+                        </div>
+                        <div class="error-msg" id="target-custom-error"></div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label"><span>Criteria model</span></div>
+                        <div class="segmented" id="criteria-mode-buttons">
+                            <button type="button" data-value="stanag" class="selected">STANAG 4347</button>
+                            <button type="button" data-value="legacy">Johnson legacy</button>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label"><span>Detection probability</span></div>
+                        <div class="segmented" id="probability-buttons">
+                            <button type="button" data-value="50" class="selected">50%</button>
+                            <button type="button" data-value="70">70%</button>
+                            <button type="button" data-value="90">90%</button>
+                        </div>
+                        <div class="hint" id="criteria-hint">STANAG 4347: 1 / 3 / 6 line pairs per target at 50%</div>
+                        <div class="hint" id="probability-hint">STANAG specifies 50%; 70% and 90% are non-STANAG TTPF extensions.</div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label"><span>Task set</span></div>
+                        <div class="segmented" id="stanag-taskset-buttons">
+                            <button type="button" data-value="dri" class="selected">D / R / I</button>
+                            <button type="button" data-value="dori">D / O / R / I</button>
+                        </div>
+                    </div>
+
+                </div>
+            </details>
+
+            <details class="group-panel">
+                <summary>
+                    <span class="group-num">3</span>
+                    <div><h2 class="group-title">Atmosphere &amp; contrast</h2><p class="group-sub">STANAG §6 conditions and MRTD measurement</p></div>
+                </summary>
+                <div class="group-body">
+
+                    <div class="field">
+                        <div class="field-label"><span>Atmospheric transmission</span></div>
+                        <div class="segmented" id="atmosphere-buttons">
+                            <button type="button" data-value="stanag-good" class="selected">STANAG good</button>
+                            <button type="button" data-value="stanag-limited">STANAG limited</button>
+                            <button type="button" data-value="off">None</button>
+                            <button type="button" data-value="23">Clear 23 km</button>
+                            <button type="button" data-value="10">Moderate 10 km</button>
+                            <button type="button" data-value="5">Hazy 5 km</button>
+                            <button type="button" data-value="2">Fog 2 km</button>
+                            <button type="button" data-value="0.5">Fog 0.5 km</button>
+                            <button type="button" data-value="custom">Custom</button>
+                        </div>
+                        <div class="input-group" id="atmosphere-custom-group">
+                            <div class="stepper" style="max-width:190px">
+                                <input type="text" class="field-input" id="atmosphere-visibility" placeholder="2.5 or 2 1/2" aria-label="Visibility in kilometres">
+                                <div class="stepper-buttons">
+                                    <button type="button" data-step-target="atmosphere-visibility" data-step="0.5" aria-label="Increase visibility">+</button>
+                                    <button type="button" data-step-target="atmosphere-visibility" data-step="0.5" aria-label="Decrease visibility">−</button>
+                                </div>
+                            </div>
+                            <div class="hint">Visibility in km → σ = 3.912 / V</div>
+                            <div class="error-msg" id="atmosphere-visibility-error"></div>
+                        </div>
+                    </div>
+
+                    <h4 class="subhead">Standard conditions — STANAG §6</h4>
+                    <div class="input-grid">
+                        <div class="field">
+                            <div class="field-label"><span>ΔT₀</span><span class="badge">K</span></div>
+                            <div class="stepper">
+                                <input type="text" class="field-input" id="dt0" value="2" aria-label="Target to background temperature difference in kelvin">
+                                <div class="stepper-buttons">
+                                    <button type="button" data-step-target="dt0" data-step="0.1" aria-label="Increase delta T">+</button>
+                                    <button type="button" data-step-target="dt0" data-step="0.1" aria-label="Decrease delta T">−</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="field-label"><span>Background</span><span class="badge">K</span></div>
+                            <div class="stepper">
+                                <input type="text" class="field-input" id="bg-temp" value="288" aria-label="Background temperature in kelvin">
+                                <div class="stepper-buttons">
+                                    <button type="button" data-step-target="bg-temp" data-step="1" aria-label="Increase background temperature">+</button>
+                                    <button type="button" data-step-target="bg-temp" data-step="1" aria-label="Decrease background temperature">−</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4 class="subhead">MRTD measurement — Annex A / B</h4>
+                    <div class="field">
+                        <div class="field-label"><span>MRTD method</span></div>
+                        <div class="segmented" id="mrtd-method-buttons">
+                            <button type="button" data-value="measured">Measured</button>
+                            <button type="button" data-value="calculated" class="selected">Calculated</button>
+                        </div>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="field">
+                            <div class="field-label"><span>NETD</span><span class="badge">K</span></div>
+                            <div class="stepper">
+                                <input type="text" class="field-input" id="netd" value="0.05" aria-label="NETD in kelvin">
+                                <div class="stepper-buttons">
+                                    <button type="button" data-step-target="netd" data-step="0.01" aria-label="Increase NETD">+</button>
+                                    <button type="button" data-step-target="netd" data-step="0.01" aria-label="Decrease NETD">−</button>
+                                </div>
+                            </div>
+                            <div class="error-msg" id="netd-error"></div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-sm" id="generate-mrtd" style="width:100%;margin-bottom:12px">↻ Generate MRTD from NETD</button>
+
+                    <div class="mrtd-grid">
+                        <div>
+                            <h4>Horizontal — ν (mrad⁻¹) → ΔT (K)</h4>
+                            <table class="mrtd"><thead><tr><th>ν</th><th>ΔT</th></tr></thead><tbody id="mrtd-h-body"></tbody></table>
+                        </div>
+                        <div>
+                            <h4>Vertical — ν (mrad⁻¹) → ΔT (K)</h4>
+                            <table class="mrtd"><thead><tr><th>ν</th><th>ΔT</th></tr></thead><tbody id="mrtd-v-body"></tbody></table>
+                        </div>
+                    </div>
+                    <p class="hint" id="mrtd-summary"></p>
+
+                </div>
+            </details>
+
+            <button type="button" class="btn btn-primary" id="calculate-button" style="width:100%;padding:11px">⚡ Calculate</button>
+        </aside>
+
+        <!-- ============ DASHBOARD: RESULTS ============ -->
+        <main class="dashboard">
+            <div class="summary-strip" id="summary-strip">
+                <div class="metric"><div class="k">Criteria</div><div class="v" id="metric-mode">STANAG 4347</div><div class="s" id="metric-mode-sub">1 / 3 / 6 line pairs</div></div>
+                <div class="metric"><div class="k">Transmission</div><div class="v" id="metric-atmosphere">Good</div><div class="s" id="metric-atmosphere-sub">σ = 0.2 km⁻¹</div></div>
+                <div class="metric"><div class="k">Probability</div><div class="v" id="metric-probability">50%</div><div class="s" id="metric-probability-sub">official STANAG value</div></div>
+                <div class="metric"><div class="k">Combinations</div><div class="v" id="metric-combinations">—</div><div class="s" id="metric-combinations-sub">targets × focal × task</div></div>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div class="panel-icon">◱</div>
+                    <div><h2 class="panel-title">Field of view &amp; IFOV</h2><p class="panel-sub">Per selected focal length</p></div>
+                </div>
+                <div id="result"></div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div class="panel-icon">▤</div>
+                    <div><h2 class="panel-title">Range overview</h2><p class="panel-sub">All selected lenses compared for the chosen target</p></div>
+                </div>
+                <div class="chart-toolbar">
+                    <label>Target <select id="chart-target" aria-label="Chart target"></select></label>
+                    <span class="hint" style="margin:0">One bar per selected lens inside each D / R / I group · same scale</span>
+                </div>
+                <div class="chart-wrap" id="chart-content"></div>
+                <div class="chart-legend" id="chart-legend"></div>
+                <p class="hint" id="chart-hint"></p>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div class="panel-icon">▦</div>
+                    <div><h2 class="panel-title">D / R / I ranges</h2><p class="panel-sub">Single consolidated table — every combination</p></div>
+                </div>
+                <div id="ranges-content"></div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div class="panel-icon">✓</div>
+                    <div><h2 class="panel-title">STANAG 4347 nominal static range report</h2><p class="panel-sub">Official 50% criteria · 2.3 × 2.3 m reference target</p></div>
+                </div>
+                <div id="report-content"></div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <div class="panel-icon">≡</div>
+                    <div><h2 class="panel-title">Resolution criteria</h2><p class="panel-sub">Displayed once — not repeated per focal length</p></div>
+                </div>
+                <div id="criteria-content"></div>
+            </section>
+
+            <section class="panel method">
+                <details>
+                    <summary>📚 Method, conditions &amp; standards reference</summary>
+                    <div id="method-content" class="method-body"></div>
+                </details>
+            </section>
+        </main>
     </div>
 
-    <footer>
-        Designed by Puran Dhakrey
-    </footer>
-
-    <script>
-        // Constants
-        const JOHNSON_CRITERIA = {
-            detection: { '50': 1.0, '70': 1.5, '90': 2.0 },
-            recognition: { '50': 4.0, '70': 5.0, '90': 6.0 },
-            identification: { '50': 8.0, '70': 10.0, '90': 12.0 }
-        };
-
-        // Initial values
-        let resolution = [640, 480];
-        let pixelPitch = 12;
-        let focalLength = 35;
-        let targetWidth = 2.3;
-        let targetHeight = 2.3;
-
-        // Helper function to update calculations
-        function updateCalculations() {
-            calculateFOVandDRI();
-        }
-
-        // Main calculation function
-        function calculateFOVandDRI() {
-            try {
-                // Calculate FOV
-                const horizontalFOV = (2 * Math.atan((resolution[0] * pixelPitch / 1000) / (2 * focalLength))) * (180 / Math.PI);
-                const verticalFOV = (2 * Math.atan((resolution[1] * pixelPitch / 1000) / (2 * focalLength))) * (180 / Math.PI);
-                const diagonalFOV = (2 * Math.atan((Math.sqrt(resolution[0]**2 + resolution[1]**2) * pixelPitch / 1000) / (2 * focalLength))) * (180 / Math.PI);
-
-                // Calculate IFOV
-                const horizontalIFOV_urad = (pixelPitch / focalLength) * 1000;
-                const verticalIFOV_urad = horizontalIFOV_urad;
-                const horizontalIFOV_deg = horizontalIFOV_urad * (180 / Math.PI) / 1000000;
-                const verticalIFOV_deg = horizontalIFOV_deg;
-
-                // Use the minimum dimension for DRI calculations
-                const criticalTargetSize = Math.min(targetWidth, targetHeight);
-
-                // Calculate ranges
-                const ranges = {};
-                for (const type in JOHNSON_CRITERIA) {
-                    ranges[type] = {};
-                    for (const probability in JOHNSON_CRITERIA[type]) {
-                        const cycles = JOHNSON_CRITERIA[type][probability];
-                        ranges[type][probability] = (criticalTargetSize * 1000000) / (cycles * horizontalIFOV_urad);
-                    }
-                }
-
-                // Display results
-                document.getElementById('result').innerHTML = `
-                    <strong>Field of View (FOV):</strong><br>
-                    Horizontal FOV: ${horizontalFOV.toFixed(2)}°<br>
-                    Vertical FOV: ${verticalFOV.toFixed(2)}°<br>
-                    Diagonal FOV: ${diagonalFOV.toFixed(2)}°<br><br>
-                    
-                    <strong>Instantaneous Field of View (IFOV):</strong><br>
-                    Horizontal IFOV: ${horizontalIFOV_urad.toFixed(2)} µrad (${horizontalIFOV_deg.toFixed(4)}°)<br>
-                    Vertical IFOV: ${verticalIFOV_urad.toFixed(2)} µrad (${verticalIFOV_deg.toFixed(4)}°)<br><br>
-                    
-                    <strong>Target Dimensions:</strong><br>
-                    Width: ${targetWidth}m<br>
-                    Height: ${targetHeight}m<br>
-                    Critical Dimension: ${criticalTargetSize}m<br><br>
-                    
-                    <table class="ranges-table">
-                        <tr>
-                            <th>Probability</th>
-                            <th>Detection (m)</th>
-                            <th>Recognition (m)</th>
-                            <th>Identification (m)</th>
-                        </tr>
-                        <tr>
-                            <td>50%</td>
-                            <td>${ranges.detection['50'].toFixed(0)}</td>
-                            <td>${ranges.recognition['50'].toFixed(0)}</td>
-                            <td>${ranges.identification['50'].toFixed(0)}</td>
-                        </tr>
-                        <tr>
-                            <td>70%</td>
-                            <td>${ranges.detection['70'].toFixed(0)}</td>
-                            <td>${ranges.recognition['70'].toFixed(0)}</td>
-                            <td>${ranges.identification['70'].toFixed(0)}</td>
-                        </tr>
-                        <tr>
-                            <td>90%</td>
-                            <td>${ranges.detection['90'].toFixed(0)}</td>
-                            <td>${ranges.recognition['90'].toFixed(0)}</td>
-                            <td>${ranges.identification['90'].toFixed(0)}</td>
-                        </tr>
-                    </table>`;
-            } catch (error) {
-                console.error(error);
-                showWarning('An error occurred during calculation. Please check your inputs.');
-            }
-        }
-
-        // Add this helper function at the top of your script section
-        function selectButton(groupId, value) {
-            const buttons = document.getElementById(groupId).getElementsByTagName('button');
-            for (const button of buttons) {
-                button.classList.remove('selected');
-                if (button.getAttribute('data-value') === value) {
-                    button.classList.add('selected');
-                }
-            }
-        }
-
-        // Update the event listeners for all button groups
-        document.addEventListener('DOMContentLoaded', function() {
-            // For resolution buttons
-            document.getElementById('resolution-buttons').addEventListener('click', function(event) {
-                if (event.target.tagName === 'BUTTON') {
-                    const value = event.target.getAttribute('data-value');
-                    selectButton('resolution-buttons', value);
-                    
-                    document.getElementById('resolution-input-group').style.display = 
-                        value === 'custom' ? 'flex' : 'none';
-                    
-                    if (value !== 'custom') {
-                        const [width, height] = value.split('x').map(Number);
-                        resolution = [width, height];
-                        updateCalculations();
-                    }
-                }
-            });
-
-            // For pixel pitch buttons
-            document.getElementById('pixel-pitch-buttons').addEventListener('click', function(event) {
-                if (event.target.tagName === 'BUTTON') {
-                    const value = event.target.getAttribute('data-value');
-                    selectButton('pixel-pitch-buttons', value);
-                    
-                    document.getElementById('pixel-pitch-input-group').style.display = 
-                        value === 'custom' ? 'flex' : 'none';
-                    
-                    if (value !== 'custom') {
-                        pixelPitch = parseFloat(value);
-                        updateCalculations();
-                    }
-                }
-            });
-
-            // For focal length buttons
-            document.getElementById('focal-length-buttons').addEventListener('click', function(event) {
-                if (event.target.tagName === 'BUTTON') {
-                    const value = event.target.getAttribute('data-value');
-                    selectButton('focal-length-buttons', value);
-                    
-                    document.getElementById('focal-length-input-group').style.display = 
-                        value === 'custom' ? 'flex' : 'none';
-                    
-                    if (value !== 'custom') {
-                        focalLength = parseFloat(value);
-                        updateCalculations();
-                    }
-                }
-            });
-
-            // For target size buttons
-            document.getElementById('target-size-buttons').addEventListener('click', function(event) {
-                if (event.target.tagName === 'BUTTON') {
-                    const value = event.target.getAttribute('data-value');
-                    selectButton('target-size-buttons', value);
-                    
-                    document.getElementById('target-size-input-group').style.display = 
-                        value === 'custom' ? 'flex' : 'none';
-                    
-                    if (value !== 'custom') {
-                        const [width, height] = value.split(',').map(Number);
-                        targetWidth = width;
-                        targetHeight = height;
-                        updateCalculations();
-                    }
-                }
-            });
-
-            // For custom inputs
-            const customInputs = {
-                'custom-resolution': function(value) {
-                    const match = value.match(/^(\d+)x(\d+)$/);
-                    if (match) {
-                        resolution = [parseInt(match[1]), parseInt(match[2])];
-                        return true;
-                    }
-                    return false;
-                },
-                'custom-pixel-pitch': function(value) {
-                    const num = parseFloat(value);
-                    if (!isNaN(num) && num > 0) {
-                        pixelPitch = num;
-                        return true;
-                    }
-                    return false;
-                },
-                'custom-focal-length': function(value) {
-                    const num = parseFloat(value);
-                    if (!isNaN(num) && num > 0) {
-                        focalLength = num;
-                        return true;
-                    }
-                    return false;
-                },
-                'custom-target-width': function(value) {
-                    const num = parseFloat(value);
-                    if (!isNaN(num) && num > 0) {
-                        targetWidth = num;
-                        return true;
-                    }
-                    return false;
-                },
-                'custom-target-height': function(value) {
-                    const num = parseFloat(value);
-                    if (!isNaN(num) && num > 0) {
-                        targetHeight = num;
-                        return true;
-                    }
-                    return false;
-                }
-            };
-
-            // Add input event listeners for all custom inputs
-            for (const [inputId, validator] of Object.entries(customInputs)) {
-                const input = document.getElementById(inputId);
-                if (input) {
-                    input.addEventListener('input', function() {
-                        if (validator(this.value)) {
-                            updateCalculations();
-                        }
-                    });
-                }
-            }
-
-            // Initial calculation
-            updateCalculations();
-        });
-
-        // Helper function to show warnings
-        function showWarning(message) {
-            console.warn(message);
-            // You can implement a visual warning if needed
-        }
-
-        document.getElementById('calculate-button').addEventListener('click', calculateFOVandDRI);
-    </script>
+    <footer>Designed by Puran Dhakrey · STANAG 4347 (Ed. 1, 18 July 1995)</footer>
+    <script src="app.js"></script>
 </body>
 </html>
