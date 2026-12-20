@@ -8,23 +8,13 @@ const description = 'Free EO/IR sensor performance calculator: field of view, IF
 ---
 <BaseLayout title={title} description={description}>
   <main id="main" class="page">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">EO / IR sensor performance</p>
-        <h1>Range performance, <span class="grad">computed like an instrument.</span></h1>
-        <p>
-          Field of view and IFOV for any detector, plus nominal static D/R/I ranges from
-          STANAG 4347 Annex A/B MRTD intersection or classic Johnson criteria. Every
-          calculation runs locally in your browser.
-        </p>
+    <div class="page-head">
+      <div>
+        <h1>EO/IR Sensor Performance Calculator</h1>
+        <p>FOV · IFOV · STANAG 4347 D/R/I · Annex A/B MRTD · Johnson criteria</p>
       </div>
-      <div class="hero-badges">
-        <span class="pill"><span class="dot"></span>100% client-side</span>
-        <span class="pill">STANAG 4347 Ed.1</span>
-        <span class="pill">Johnson criteria</span>
-        <span class="pill">Annex A / B MRTD</span>
-      </div>
-    </section>
+      <div class="page-meta">STANAG 4347 Ed.1 · 100% client-side · <a href={base + 'method/'}>Method</a></div>
+    </div>
 
     <div class="layout">
       <!-- ================= CONSOLE: INPUTS ================= -->
