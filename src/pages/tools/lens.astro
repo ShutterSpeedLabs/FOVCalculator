@@ -1,0 +1,62 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Lens & imaging equation calculator · FOVLab';
+const description = 'Thin-lens calculator: image distance, magnification, image height and conjugate length for any object distance, with a distance sweep table.';
+---
+<ToolLayout title={title} description={description} heading="Lens & imaging equation" sub="1/f = 1/s + 1/s′ · magnification · image height">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Object</h2><p class="group-sub">Distance and size</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Object distance</span><span class="badge">m</span></div>
+            <input type="number" min="0.05" step="0.1" value="5" class="field-input" id="lens-object" aria-label="Object distance in metres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Object height</span><span class="badge">m</span></div>
+            <input type="number" min="0" step="0.1" value="1" class="field-input" id="lens-height" aria-label="Object height in metres" />
+          </div>
+        </div>
+        <p class="hint">Focal length comes from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Image distance</div><div class="v" id="lens-img">—</div><div class="s">s′</div></div>
+      <div class="metric"><div class="k">Magnification</div><div class="v" id="lens-mag">—</div><div class="s">m = s′/s</div></div>
+      <div class="metric"><div class="k">Image height</div><div class="v" id="lens-himg">—</div><div class="s">m · h</div></div>
+      <div class="metric"><div class="k">Conjugate length</div><div class="v" id="lens-conj">—</div><div class="s">s + s′</div></div>
+      <div class="metric"><div class="k">Object FOV</div><div class="v" id="lens-fov">—</div><div class="s">full angle at the lens</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Distance sweep</h2><p class="panel-sub">Conjugates for the current focal length and object height</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Object distance</th><th>Image distance (mm)</th><th>Magnification</th><th>Image height (mm)</th></tr></thead>
+          <tbody id="lens-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Thin lens</h4>
+    <div class="formula">1/f = 1/s + 1/s′
+m = s′/s = f / (s − f)
+h′ = m · h</div>
+    <p>Distances are measured from the principal plane; s is the object distance and s′ the image distance. The object must lie beyond the front focal plane (s &gt; f) for a real image. Thick-lens principal planes, aberrations and pupil positions are ignored.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-lens.js';
+</script>

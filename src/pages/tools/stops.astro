@@ -1,0 +1,66 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Stops, pupils & f-number calculator · FOVLab';
+const description = 'Aperture calculator: entrance pupil from focal length and f-number, working f-number at magnification, exact and paraxial numerical aperture, and relative irradiance.';
+---
+<ToolLayout title={title} description={description} heading="Stops, pupils & f-number" sub="Entrance pupil · working f/# · numerical aperture · relative light">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Aperture</h2><p class="group-sub">f-number, magnification, reference</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>f-number</span><span class="badge">f/#</span></div>
+            <input type="number" min="0.7" step="0.1" value="2" class="field-input" id="stops-fnumber" aria-label="f-number" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Magnification</span><span class="badge">m</span></div>
+            <input type="number" min="0" step="0.1" value="0" class="field-input" id="stops-mag" aria-label="Magnification" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Reference f/#</span><span class="badge">f/#</span></div>
+            <input type="number" min="0.7" step="0.1" value="2" class="field-input" id="stops-ref" aria-label="Reference f-number" />
+          </div>
+        </div>
+        <p class="hint">Focal length comes from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Entrance pupil</div><div class="v" id="stops-ep">—</div><div class="s">D = f / N</div></div>
+      <div class="metric"><div class="k">Working f/#</div><div class="v" id="stops-nw">—</div><div class="s">N (1 + m)</div></div>
+      <div class="metric"><div class="k">NA (exact)</div><div class="v" id="stops-na">—</div><div class="s">sin(atan(1/2N_w))</div></div>
+      <div class="metric"><div class="k">NA (paraxial)</div><div class="v" id="stops-pna">—</div><div class="s">1 / (2N_w)</div></div>
+      <div class="metric"><div class="k">Relative irradiance</div><div class="v" id="stops-rel">—</div><div class="s" id="stops-ref-sub">vs f/2</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">f-number series</h2><p class="panel-sub">Classic stops at the current focal length and magnification</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>f/#</th><th>Entrance pupil (mm)</th><th>Working f/#</th><th>NA</th><th>Rel. irradiance</th></tr></thead>
+          <tbody id="stops-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Definitions</h4>
+    <div class="formula">N = f / D        (D = entrance pupil)
+N_w = N (1 + m)  (working f-number)
+NA = n · sin u = sin(atan(1 / (2N_w)))</div>
+    <p>The f-number is the focal length divided by the entrance-pupil diameter. At finite magnification the image-side cone is narrower, which the working f-number accounts for. Relative irradiance falls with the square of the f-number ratio. The exact NA uses the marginal-ray angle; the paraxial form 1/(2N_w) is accurate for large f-numbers.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-stops.js';
+</script>

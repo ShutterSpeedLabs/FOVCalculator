@@ -1,0 +1,59 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Diffraction & resolution calculator · FOVLab';
+const description = 'Diffraction limit calculator: Airy disk diameter and radius, Rayleigh and Dawes angular resolution, diffraction cut-off frequency and pixels per Airy disk for any f-number.';
+---
+<ToolLayout title={title} description={description} heading="Diffraction & resolution" sub="Airy disk · Rayleigh · Dawes · cut-off · pixel sampling">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Aperture</h2><p class="group-sub">f-number of the system</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="field">
+          <div class="field-label"><span>f-number</span><span class="badge">f/#</span></div>
+          <input type="number" min="0.7" step="0.1" value="2" class="field-input" id="diff-fnumber" aria-label="f-number" />
+        </div>
+        <p class="hint">Focal length, wavelength and pixel pitch come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Airy diameter</div><div class="v" id="diff-airy">—</div><div class="s">2.44·λ·f/#</div></div>
+      <div class="metric"><div class="k">Airy radius</div><div class="v" id="diff-radius">—</div><div class="s">1.22·λ·f/#</div></div>
+      <div class="metric"><div class="k">Rayleigh</div><div class="v" id="diff-rayleigh">—</div><div class="s">angular, 1.22·λ/D</div></div>
+      <div class="metric"><div class="k">Dawes limit</div><div class="v" id="diff-dawes">—</div><div class="s">empirical</div></div>
+      <div class="metric"><div class="k">Cut-off</div><div class="v" id="diff-cutoff">—</div><div class="s">cy/mm · 1/λ</div></div>
+      <div class="metric"><div class="k">Pixels per Airy</div><div class="v" id="diff-ppa">—</div><div class="s">sampling</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">f-number series</h2><p class="panel-sub">Spot size and sampling versus aperture</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>f/#</th><th>Airy Ø (µm)</th><th>Pixels / Airy</th><th>Rayleigh (µrad)</th><th>Dawes (″)</th></tr></thead>
+          <tbody id="diff-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Diffraction-limited spot</h4>
+    <div class="formula">d_Airy = 2.44 · λ · f/#     (first zero)
+r_Airy = 1.22 · λ · f/#
+θ_Rayleigh ≈ 1.22 · λ / D
+θ_Dawes ≈ 116″ / D(mm)
+ν_cut-off = 1 / λ</div>
+    <p>The Airy pattern is the incoherent point-spread function of a circular aperture. Rayleigh places the second source on the first dark ring; Dawes is an empirical visual split limit. Sampling the Airy disk with about 2 pixels across its diameter is the usual Nyquist match; fewer pixels under-sample the optics.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-diffraction.js';
+</script>

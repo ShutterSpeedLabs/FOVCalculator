@@ -4,8 +4,14 @@ import {
   diffractionCutoff, diffractionMtf, detectorMtf, motionMtf, mtfBudget, mtfCrossing, mtfCurve,
   extinctionFromVisibility, transmission, rangeForTransmission, attenuationDb,
   dataRate, storageGb, motionBlur, linkBudget, linkBudgetMaxRange,
+  imageDistance, magnification, objectDistanceForMagnification, imageDistanceForMagnification, imageHeight,
+  entrancePupilMm, workingFNumber, numericalAperture, paraxialNA, fNumberFromNA, relativeIrradiance,
+  coneSolidAngle, etendue, coneHalfAngle, lagrangeInvariant, etendueCoupling,
+  airyDiameterUm, airyRadiusUm, rayleighUrad, dawesArcsec, cutoffCyclesPerMm, pixelsPerAiry,
+  hyperfocalMm, depthOfField, sensorSizeMm, imageCircleCoverage, sensorSummary,
 } from '../src/lib/tools.js';
 import { normalizeSystem, systemFromSearch, systemToSearch, SYSTEM_DEFAULTS } from '../src/lib/system.js';
+import { parseStore, mergeToolSettings, settingsFor, applySettings } from '../src/lib/persist.js';
 
 test('diffraction cut-off is D/λ', () => {
   // 35 mm / f2 → D = 17.5 mm, λ = 10 µm = 0.01 mm → 1.75 cycles/mrad
@@ -99,6 +105,86 @@ test('linkBudgetMaxRange reaches the SNR threshold', () => {
   const r = linkBudgetMaxRange(input, 10);
   assert.ok(isFinite(r) && r > 0);
   assert.ok(Math.abs(linkBudget({ ...input, rangeKm: r }).snr - 10) < 1e-3);
+});
+
+test('imaging equation: conjugate distances and magnification are consistent', () => {
+  const f = 50;
+  const s = 1000;
+  const sp = imageDistance(f, s);
+  assert.ok(Math.abs(sp - (50 * 1000) / 950) < 1e-9);
+  assert.ok(Math.abs(1 / f - (1 / s + 1 / sp)) < 1e-12, 'lens equation must hold');
+  const m = magnification(f, s);
+  assert.ok(Math.abs(m - 50 / 950) < 1e-12);
+  assert.ok(Math.abs(objectDistanceForMagnification(f, m) - s) < 1e-9);
+  assert.ok(Math.abs(imageDistanceForMagnification(f, m) - sp) < 1e-9);
+  assert.equal(imageDistance(50, 50), Infinity);
+  assert.equal(imageHeight(2, 3), 6);
+});
+
+test('stops and f-number: pupil, working f/#, NA round-trip', () => {
+  assert.equal(entrancePupilMm(50, 2), 25);
+  assert.equal(workingFNumber(2, 0.5), 3);
+  const na = numericalAperture(2, 0);
+  assert.ok(Math.abs(na - Math.sin(Math.atan(1 / 4))) < 1e-12);
+  assert.ok(Math.abs(paraxialNA(2, 0) - 0.25) < 1e-12);
+  assert.ok(Math.abs(fNumberFromNA(na, 0) - 2) < 1e-9);
+  assert.equal(relativeIrradiance(4, 2), 0.25);
+});
+
+test('étendue and optical invariant', () => {
+  assert.ok(Math.abs(coneSolidAngle(0.1) - Math.PI * Math.sin(0.1) ** 2) < 1e-12);
+  assert.ok(Math.abs(etendue(100, 0.1) - 100 * Math.PI * Math.sin(0.1) ** 2) < 1e-12);
+  assert.ok(Math.abs(coneHalfAngle(2, 0) - Math.atan(0.25)) < 1e-12);
+  assert.equal(lagrangeInvariant(1, 5, 0.1), 0.5);
+  assert.equal(etendueCoupling(2, 6), 1 / 3);
+  assert.equal(etendueCoupling(8, 6), 1);
+  assert.equal(etendueCoupling(1, 0), 0);
+  assert.equal(coneSolidAngle(Math.PI), Math.PI, 'half-angle beyond 90° clamps');
+});
+
+test('diffraction and resolution limits', () => {
+  assert.ok(Math.abs(airyDiameterUm(10, 2) - 48.8) < 1e-9);
+  assert.ok(Math.abs(airyRadiusUm(10, 2) - 24.4) < 1e-9);
+  assert.ok(Math.abs(rayleighUrad(10, 35) - (1.22 * 10 * 1000) / 35) < 1e-9);
+  assert.ok(Math.abs(dawesArcsec(100) - 1.16) < 1e-9);
+  assert.equal(cutoffCyclesPerMm(10), 100);
+  assert.ok(Math.abs(pixelsPerAiry(12, 10, 2) - 48.8 / 12) < 1e-9);
+});
+
+test('depth of field: hyperfocal and near/far limits', () => {
+  const H = hyperfocalMm(35, 2, 0.03);
+  assert.ok(Math.abs(H - (35 * 35) / (2 * 0.03) - 35) < 1e-9);
+  const dof = depthOfField(35, 2, 5, 30);
+  assert.ok(Math.abs(dof.nearM - 4.0222) < 0.01, 'near ' + dof.nearM);
+  assert.ok(Math.abs(dof.farM - 6.6069) < 0.01, 'far ' + dof.farM);
+  assert.ok(dof.totalM > 0);
+  assert.equal(depthOfField(35, 2, 100, 30).farM, Infinity, 'beyond hyperfocal the far limit is infinite');
+});
+
+test('sensor format and image-circle coverage', () => {
+  const s = sensorSizeMm(640, 480, 12);
+  assert.ok(Math.abs(s.widthMm - 7.68) < 1e-12);
+  assert.ok(Math.abs(s.heightMm - 5.76) < 1e-12);
+  assert.ok(Math.abs(s.diagonalMm - 9.6) < 1e-12);
+  assert.ok(Math.abs(s.areaMm2 - 44.2368) < 1e-9);
+  assert.ok(Math.abs(imageCircleCoverage(8, 9.6) - 8 / 9.6) < 1e-12);
+  assert.equal(imageCircleCoverage(20, 9.6), 1);
+  const sum = sensorSummary(1920, 1080);
+  assert.ok(Math.abs(sum.megapixels - 2.0736) < 1e-9);
+  assert.equal(sum.aspectLabel, '16:9');
+  assert.equal(sensorSummary(640, 480).aspectLabel, '4:3');
+});
+
+test('tool settings store: parse, merge and apply', () => {
+  assert.deepEqual(parseStore(null), {});
+  assert.deepEqual(parseStore('not json'), {});
+  assert.deepEqual(parseStore('[1,2]'), {});
+  assert.deepEqual(parseStore('{"mtf":{"a":"1"}}'), { mtf: { a: '1' } });
+  const store = mergeToolSettings({ mtf: { a: '1' } }, 'mtf', { b: '2' });
+  assert.deepEqual(store.mtf, { a: '1', b: '2' });
+  assert.deepEqual(settingsFor(store, 'mtf'), { a: '1', b: '2' });
+  assert.deepEqual(settingsFor(store, 'missing'), {});
+  assert.deepEqual(applySettings({ a: '9', z: '1' }, { a: '1', b: '2' }), { a: '9', b: '2' });
 });
 
 test('system config normalisation and URL round-trip', () => {

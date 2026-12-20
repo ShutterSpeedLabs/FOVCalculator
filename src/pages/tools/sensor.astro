@@ -1,0 +1,61 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Sensor format & coverage calculator · FOVLab';
+const description = 'Sensor format calculator: physical sensor size from resolution and pitch, diagonal, area, megapixels, aspect ratio, image-circle coverage and field of view.';
+---
+<ToolLayout title={title} description={description} heading="Sensor format & coverage" sub="Physical size · diagonal · image circle · field of view">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Lens</h2><p class="group-sub">Image circle</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="field">
+          <div class="field-label"><span>Lens image circle</span><span class="badge">mm</span></div>
+          <input type="number" min="0" step="0.5" value="11" class="field-input" id="sen-circle" aria-label="Lens image circle in millimetres" />
+          <div class="hint">Diameter of the fully-illuminated image the lens projects.</div>
+        </div>
+        <p class="hint">Resolution, pitch and focal length come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Sensor size</div><div class="v" id="sen-size">—</div><div class="s">W × H</div></div>
+      <div class="metric"><div class="k">Diagonal</div><div class="v" id="sen-diag">—</div><div class="s">√(W² + H²)</div></div>
+      <div class="metric"><div class="k">Resolution</div><div class="v" id="sen-mp">—</div><div class="s">megapixels</div></div>
+      <div class="metric"><div class="k">Aspect</div><div class="v" id="sen-aspect">—</div><div class="s">W:H</div></div>
+      <div class="metric"><div class="k">Circle coverage</div><div class="v" id="sen-coverage">—</div><div class="s">of the diagonal</div></div>
+      <div class="metric"><div class="k">IFOV</div><div class="v" id="sen-ifov">—</div><div class="s">pitch / f</div></div>
+      <div class="metric"><div class="k">FOV</div><div class="v" id="sen-fov">—</div><div class="s">horizontal × vertical</div></div>
+      <div class="metric"><div class="k">Active area</div><div class="v" id="sen-area">—</div><div class="s">mm²</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Format comparison</h2><p class="panel-sub">Common image circles versus this sensor's diagonal</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Format</th><th>Image circle</th><th>Coverage</th><th>Result</th></tr></thead>
+          <tbody id="sen-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Sensor geometry</h4>
+    <div class="formula">W = width · pitch      H = height · pitch
+diagonal = √(W² + H²)
+coverage = min(1, circle / diagonal)
+IFOV = pitch / f       FOV = 2·atan(W / 2f)</div>
+    <p>The lens must project an image circle at least as large as the sensor diagonal to avoid vignetting in the corners. Coverage below 100% means the corners fall outside the fully-illuminated image. Pitch is in µm and focal length in mm.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-sensor.js';
+</script>

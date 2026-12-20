@@ -1,4 +1,5 @@
 import { initSystemPanel } from './system-panel.js';
+import { initToolSettings } from './tool-settings.js';
 import { dataRate, storageGb } from '../lib/tools.js';
 
 const num = (id, fallback) => {
@@ -48,6 +49,7 @@ function render(sys) {
   ].map(([k, v]) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>').join('');
 }
 
+initToolSettings('data-rate', ['dr-depth', 'dr-fps', 'dr-compression', 'dr-overhead', 'dr-duration']);
 const panel = initSystemPanel(render);
 system = panel.get();
 ['dr-depth', 'dr-fps', 'dr-compression', 'dr-overhead', 'dr-duration'].forEach((id) => {

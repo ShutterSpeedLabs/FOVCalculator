@@ -1,4 +1,5 @@
 import { initSystemPanel } from './system-panel.js';
+import { initToolSettings } from './tool-settings.js';
 import { linkBudget, linkBudgetMaxRange } from '../lib/tools.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -59,6 +60,7 @@ function render(sys) {
   }).join('');
 }
 
+initToolSettings('link-budget', ['lb-peak-power', 'lb-div', 'lb-target', 'lb-refl', 'lb-aperture', 'lb-trans', 'lb-qe', 'lb-pulse', 'lb-read', 'lb-dark', 'lb-snr-thresh']);
 const panel = initSystemPanel(render);
 system = panel.get();
 ['lb-peak-power', 'lb-div', 'lb-target', 'lb-refl', 'lb-aperture', 'lb-trans', 'lb-qe', 'lb-pulse', 'lb-read', 'lb-dark', 'lb-snr-thresh']

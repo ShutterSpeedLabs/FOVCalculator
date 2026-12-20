@@ -13,15 +13,15 @@ const available = [
   { href: base + 'tools/link-budget/', icon: 'zap', name: 'Laser / LiDAR link budget', text: 'Spot size, received power, signal electrons, SNR and maximum range.', tag: 'System performance' },
   { href: base + 'tools/data-rate/', icon: 'table', name: 'Data rate & storage', text: 'Raw vs compressed bitrate, frame size, storage for a capture duration.', tag: 'System performance' },
   { href: base + 'tools/motion-blur/', icon: 'layers', name: 'Motion blur & stabilization', text: 'Blur in pixels, maximum exposure, motion MTF at Nyquist.', tag: 'System performance' },
+  { href: base + 'tools/lens/', icon: 'ruler', name: 'Lens & imaging equation', text: 'Image distance, magnification and image height for any object distance.', tag: 'Optical foundations' },
+  { href: base + 'tools/stops/', icon: 'target', name: 'Stops, pupils & f-number', text: 'Entrance pupil, working f/#, numerical aperture and relative light.', tag: 'Optical foundations' },
+  { href: base + 'tools/etendue/', icon: 'layers', name: 'Étendue & optical invariant', text: 'Throughput, cone solid angle, coupling efficiency and the Lagrange invariant.', tag: 'Optical foundations' },
+  { href: base + 'tools/diffraction/', icon: 'grid', name: 'Diffraction & resolution', text: 'Airy disk, Rayleigh and Dawes limits, cut-off and pixels per Airy.', tag: 'Optical foundations' },
+  { href: base + 'tools/dof/', icon: 'chart', name: 'Depth of field & focus', text: 'Hyperfocal distance, near and far limits, total DoF.', tag: 'Optical foundations' },
+  { href: base + 'tools/sensor/', icon: 'table', name: 'Sensor format & coverage', text: 'Physical sensor size, diagonal, image-circle coverage and FOV.', tag: 'Optical foundations' },
 ];
 
 const planned = [
-  ['Lens & imaging equation', 'EFL, principal planes, magnification'],
-  ['Stops, pupils & F-number', 'Aperture stop, NA, working f/#, telecentricity'],
-  ['Étendue & optical invariant', 'Throughput, radiance conservation, coupling'],
-  ['Diffraction & resolution', 'Airy disk, Rayleigh limit, pixel sampling'],
-  ['Depth of field & focus', 'Hyperfocal, CoC, macro'],
-  ['Sensor format & coverage', 'Image circle, lens coverage, pixel FOV'],
   ['Blackbody & band radiance', 'Planck, Wien peak, in-band fractions'],
   ['Radiometric chain', 'Radiance → irradiance → electrons'],
   ['Exposure, SNR & dynamic range', 'Noise budget, saturation, bit depth'],
@@ -42,7 +42,7 @@ const planned = [
 
     <section class="panel" style="margin-bottom:12px">
       <div class="panel-head">
-        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Six tools, one shared sensor/lens configuration</p></div>
+        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Twelve tools, one shared sensor/lens configuration</p></div>
       </div>
       <div class="tool-grid">
         {available.map((t) => (

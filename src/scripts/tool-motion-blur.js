@@ -1,4 +1,5 @@
 import { initSystemPanel } from './system-panel.js';
+import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { motionBlur } from '../lib/tools.js';
 
@@ -36,6 +37,7 @@ function render(sys) {
   }).join('');
 }
 
+initToolSettings('motion-blur', ['mb-rate', 'mb-exposure', 'mb-jitter']);
 const panel = initSystemPanel(render);
 system = panel.get();
 ['mb-rate', 'mb-exposure', 'mb-jitter'].forEach((id) => {

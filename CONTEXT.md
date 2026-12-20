@@ -46,9 +46,15 @@ integration teams. Deployed on GitHub Pages.
   shared System config drives every page). Duplicate-ID collisions fixed on the
   atmosphere and link-budget pages. README updated.
 
+- Per-tool settings persistence (src/lib/persist.js, src/scripts/tool-settings.js).
+- Pack A complete: lens & imaging, stops/f-number, étendue & invariant, diffraction
+  & resolution, depth of field, sensor format & coverage (6 pages + scripts).
+- 28 unit tests passing; 14 pages build; all new pages verified in the browser.
+- Pushed to remote branch `tools-suite` (main not pushed: a main push auto-deploys).
+
 ## Next
-- Push the redesign + tool suite when the user asks.
-- Build the next pack (A optical foundations recommended).
+- Merge/push `tools-suite` to main (deploys via the Pages workflow) when the user approves.
+- Next pack candidates: B radiometry & photometry, C lasers & beams.
 
 ## Open questions
 - Default laser/detector values for the link budget (currently illustrative engineering values).

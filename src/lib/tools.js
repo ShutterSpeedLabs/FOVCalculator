@@ -3,6 +3,187 @@
    MTF budget · atmosphere · link budget · data rate · motion
    ============================================================ */
 
+/* ---------------- Lens & imaging equation ---------------- */
+/** Thin-lens image distance (mm) for focal length f (mm) and object distance s (mm). */
+export function imageDistance(fMm, sMm) {
+  if (!(fMm > 0) || !(sMm > fMm)) return Infinity;
+  return (fMm * sMm) / (sMm - fMm);
+}
+
+/** Transverse magnification for focal length f and object distance s (both mm). */
+export function magnification(fMm, sMm) {
+  if (!(sMm > fMm)) return Infinity;
+  return fMm / (sMm - fMm);
+}
+
+/** Object distance (mm) that gives a magnification m. */
+export function objectDistanceForMagnification(fMm, m) {
+  if (!(fMm > 0) || !(m > 0)) return Infinity;
+  return fMm * (1 + 1 / m);
+}
+
+/** Image distance (mm) for a magnification m. */
+export function imageDistanceForMagnification(fMm, m) {
+  return fMm * (1 + m);
+}
+
+/** Newtonian form: image height (mm) from magnification and object height (mm). */
+export function imageHeight(m, objectHeightMm) {
+  return m * objectHeightMm;
+}
+
+/* ---------------- Stops, pupils & f-number ---------------- */
+/** Entrance pupil diameter (mm) = focal length / f-number. */
+export function entrancePupilMm(focalMm, fNumber) {
+  return fNumber > 0 ? focalMm / fNumber : Infinity;
+}
+
+/** Working f-number for magnification m: N_w = N (1 + m). */
+export function workingFNumber(fNumber, m = 0) {
+  return fNumber * (1 + m);
+}
+
+/** Exact numerical aperture from working f-number (n = 1). */
+export function numericalAperture(fNumber, m = 0) {
+  const nw = workingFNumber(fNumber, m);
+  return nw > 0 ? Math.sin(Math.atan(1 / (2 * nw))) : 0;
+}
+
+/** Paraxial approximation NA ≈ 1 / (2·N_w). */
+export function paraxialNA(fNumber, m = 0) {
+  const nw = workingFNumber(fNumber, m);
+  return nw > 0 ? 1 / (2 * nw) : 0;
+}
+
+/** f-number from numerical aperture (object space, n = 1); exact inverse of numericalAperture. */
+export function fNumberFromNA(na, m = 0) {
+  if (!(na > 0 && na <= 1)) return Infinity;
+  const working = Math.sqrt(1 / (na * na) - 1) / 2;
+  return working / (1 + m);
+}
+
+/** Relative irradiance of one f-number compared to a reference. */
+export function relativeIrradiance(fNumber, referenceFNumber) {
+  return fNumber > 0 ? (referenceFNumber / fNumber) ** 2 : 0;
+}
+
+/* ---------------- Étendue & optical invariant ---------------- */
+/** Projected solid angle of a cone with half-angle u (rad): π·sin²u. */
+export function coneSolidAngle(uRad) {
+  const s = Math.sin(Math.min(Math.abs(uRad), Math.PI / 2));
+  return Math.PI * s * s;
+}
+
+/** Étendue (mm²·sr) of an area filling a cone of half-angle u. */
+export function etendue(areaMm2, uRad) {
+  return areaMm2 * coneSolidAngle(uRad);
+}
+
+/** Half-angle of the cone accepted by a lens of working f-number N_w. */
+export function coneHalfAngle(fNumber, m = 0) {
+  const nw = workingFNumber(fNumber, m);
+  return nw > 0 ? Math.atan(1 / (2 * nw)) : 0;
+}
+
+/** Lagrange (optical) invariant n·y·u for a marginal ray. */
+export function lagrangeInvariant(n, yMm, uRad) {
+  return n * yMm * uRad;
+}
+
+/** Coupling efficiency when an étendue source meets a receiver: min(1, E_src / E_rx). */
+export function etendueCoupling(sourceEtendue, receiverEtendue) {
+  if (!(receiverEtendue > 0)) return 0;
+  return Math.min(1, sourceEtendue / receiverEtendue);
+}
+
+/* ---------------- Diffraction & resolution ---------------- */
+/** Airy disk diameter to the first zero (µm): 2.44·λ·f/#. */
+export function airyDiameterUm(wavelengthUm, fNumber) {
+  return 2.44 * wavelengthUm * fNumber;
+}
+
+/** Airy radius (µm): 1.22·λ·f/#. */
+export function airyRadiusUm(wavelengthUm, fNumber) {
+  return 1.22 * wavelengthUm * fNumber;
+}
+
+/** Rayleigh angular resolution (µrad): 1.22·λ/D. */
+export function rayleighUrad(wavelengthUm, apertureMm) {
+  if (!(apertureMm > 0)) return Infinity;
+  return (1.22 * wavelengthUm * 1e-3 * 1e6) / apertureMm;
+}
+
+/** Dawes empirical limit (arcsec): 116 / D(mm). */
+export function dawesArcsec(apertureMm) {
+  return apertureMm > 0 ? 116 / apertureMm : Infinity;
+}
+
+/** Diffraction cut-off spatial frequency (cycles/mm): 1 / λ(mm). */
+export function cutoffCyclesPerMm(wavelengthUm) {
+  return wavelengthUm > 0 ? 1000 / wavelengthUm : Infinity;
+}
+
+/** Detector pixels across the Airy diameter. */
+export function pixelsPerAiry(pitchUm, wavelengthUm, fNumber) {
+  return pitchUm > 0 ? airyDiameterUm(wavelengthUm, fNumber) / pitchUm : Infinity;
+}
+
+/* ---------------- Depth of field & focus ---------------- */
+/** Hyperfocal distance (mm): f²/(N·c) + f, all lengths in mm. */
+export function hyperfocalMm(focalMm, fNumber, cocMm) {
+  if (!(fNumber > 0) || !(cocMm > 0)) return Infinity;
+  return (focalMm * focalMm) / (fNumber * cocMm) + focalMm;
+}
+
+/** Near and far focus limits (m) for a focus distance (m) and CoC (µm). */
+export function depthOfField(focalMm, fNumber, focusM, cocUm) {
+  const cocMm = cocUm / 1000;
+  const H = hyperfocalMm(focalMm, fNumber, cocMm);
+  const s = focusM * 1000;
+  if (!(s > 0) || !isFinite(H)) return { nearM: 0, farM: Infinity, totalM: Infinity, hyperfocalM: H / 1000 };
+  const near = (s * (H - focalMm)) / (H + s - 2 * focalMm);
+  const far = s < H ? (s * (H - focalMm)) / (H - s) : Infinity;
+  return {
+    nearM: near / 1000,
+    farM: far / 1000,
+    totalM: isFinite(far) ? (far - near) / 1000 : Infinity,
+    hyperfocalM: H / 1000,
+  };
+}
+
+/** Diffraction-limited blur spot (µm), a practical floor for the CoC. */
+export function diffractionCocUm(wavelengthUm, fNumber) {
+  return airyDiameterUm(wavelengthUm, fNumber);
+}
+
+/* ---------------- Sensor format & coverage ---------------- */
+/** Physical sensor size (mm) from resolution and pitch (µm). */
+export function sensorSizeMm(width, height, pitchUm) {
+  const w = (width * pitchUm) / 1000;
+  const h = (height * pitchUm) / 1000;
+  return { widthMm: w, heightMm: h, diagonalMm: Math.hypot(w, h), areaMm2: w * h };
+}
+
+/** Fraction of the sensor diagonal a lens image circle covers (1 = full). */
+export function imageCircleCoverage(imageCircleMm, diagonalMm) {
+  if (!(diagonalMm > 0)) return 0;
+  return Math.min(1, imageCircleMm / diagonalMm);
+}
+
+/** Megapixels and aspect ratio. */
+export function sensorSummary(width, height) {
+  const mp = (width * height) / 1e6;
+  const r = height > 0 ? width / height : 0;
+  return { megapixels: mp, aspect: r, aspectLabel: r > 0 ? reduceAspect(r) : '—' };
+}
+
+function reduceAspect(r) {
+  const common = [[1, 1, '1:1'], [5, 4, '5:4'], [4, 3, '4:3'], [3, 2, '3:2'], [16, 10, '16:10'], [16, 9, '16:9'], [2, 1, '2:1'], [21, 9, '21:9']];
+  let best = common[0];
+  for (const entry of common) if (Math.abs(entry[0] / entry[1] - r) < Math.abs(best[0] / best[1] - r)) best = entry;
+  return best[2];
+}
+
 /* ---------------- MTF budget ---------------- */
 /** Incoherent diffraction cut-off of a circular aperture, cycles/mrad. */
 export function diffractionCutoff(focalMm, fNumber, wavelengthUm) {

@@ -1,4 +1,5 @@
 import { initSystemPanel } from './system-panel.js';
+import { initToolSettings } from './tool-settings.js';
 import { extinctionFromVisibility, transmission, rangeForTransmission, attenuationDb } from '../lib/tools.js';
 
 const num = (id, fallback) => {
@@ -73,6 +74,7 @@ function render(sys) {
   plotTau(sigma, system.range, targetTau);
 }
 
+initToolSettings('atmosphere', ['atm-vis', 'atm-target-tau']);
 const panel = initSystemPanel(render);
 system = panel.get();
 ['atm-vis', 'atm-target-tau'].forEach((id) => document.getElementById(id)?.addEventListener('input', () => render()));

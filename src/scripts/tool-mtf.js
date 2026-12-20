@@ -1,4 +1,5 @@
 import { initSystemPanel } from './system-panel.js';
+import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve } from '../lib/tools.js';
 
@@ -94,6 +95,7 @@ function render(sys) {
   }).join('');
 }
 
+initToolSettings('mtf', ['mtf-fnumber', 'mtf-fill', 'mtf-blur']);
 const panel = initSystemPanel(render);
 system = panel.get();
 ['mtf-fnumber', 'mtf-fill', 'mtf-blur'].forEach((id) => {
