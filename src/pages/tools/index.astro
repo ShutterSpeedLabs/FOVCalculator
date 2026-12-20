@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { BASE as base } from '../../lib/url.js';
+
+const title = 'Tools · FOVLab optical & camera system design';
+const description = 'Free browser tools for optical and camera system design: MTF budget, atmospheric transmission, laser/LiDAR link budget, data rate & storage, motion blur, plus EO/IR range performance.';
+
+const available = [
+  { href: base, icon: 'target', name: 'EO/IR range performance', text: 'FOV, IFOV, STANAG 4347 D/R/I ranges, MRTD method and Johnson criteria.', tag: 'Calculator' },
+  { href: base + 'tools/mtf/', icon: 'chart', name: 'MTF budget', text: 'Diffraction × detector × motion MTF, MTF50 and contrast at Nyquist.', tag: 'System performance' },
+  { href: base + 'tools/atmosphere/', icon: 'wifi', name: 'Atmospheric transmission', text: 'Koschmieder extinction from visibility, transmission vs range, attenuation in dB.', tag: 'System performance' },
+  { href: base + 'tools/link-budget/', icon: 'zap', name: 'Laser / LiDAR link budget', text: 'Spot size, received power, signal electrons, SNR and maximum range.', tag: 'System performance' },
+  { href: base + 'tools/data-rate/', icon: 'table', name: 'Data rate & storage', text: 'Raw vs compressed bitrate, frame size, storage for a capture duration.', tag: 'System performance' },
+  { href: base + 'tools/motion-blur/', icon: 'layers', name: 'Motion blur & stabilization', text: 'Blur in pixels, maximum exposure, motion MTF at Nyquist.', tag: 'System performance' },
+];
+
+const planned = [
+  ['Lens & imaging equation', 'EFL, principal planes, magnification'],
+  ['Stops, pupils & F-number', 'Aperture stop, NA, working f/#, telecentricity'],
+  ['Étendue & optical invariant', 'Throughput, radiance conservation, coupling'],
+  ['Diffraction & resolution', 'Airy disk, Rayleigh limit, pixel sampling'],
+  ['Depth of field & focus', 'Hyperfocal, CoC, macro'],
+  ['Sensor format & coverage', 'Image circle, lens coverage, pixel FOV'],
+  ['Blackbody & band radiance', 'Planck, Wien peak, in-band fractions'],
+  ['Radiometric chain', 'Radiance → irradiance → electrons'],
+  ['Exposure, SNR & dynamic range', 'Noise budget, saturation, bit depth'],
+  ['Photometry ↔ radiometry', 'lux, nits, lumens, candela'],
+  ['Gaussian beam propagation', 'Waist, Rayleigh range, divergence'],
+  ['Laser / LiDAR variants', 'PRF, averaging, waveforms'],
+];
+---
+<BaseLayout title={title} description={description} path="tools/">
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Tools</h1>
+        <p>Optical and camera system design calculators. All run locally in your browser and share one System configuration.</p>
+      </div>
+      <div class="page-meta">FOVLab suite</div>
+    </div>
+
+    <section class="panel" style="margin-bottom:12px">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Six tools, one shared sensor/lens configuration</p></div>
+      </div>
+      <div class="tool-grid">
+        {available.map((t) => (
+          <a class="tool-card" href={t.href}>
+            <span class="tool-top"><span class="tool-ico"><Icon name={t.icon} /></span><h3>{t.name}</h3></span>
+            <p>{t.text}</p>
+            <span class="tool-tag live">{t.tag}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Planned</h2><p class="panel-sub">Next packs from the design catalog</p></div>
+      </div>
+      <div class="tool-grid">
+        {planned.map(([name, text]) => (
+          <div class="tool-card" style="opacity:.75">
+            <span class="tool-top"><h3>{name}</h3></span>
+            <p>{text}</p>
+            <span class="tool-tag">Planned</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

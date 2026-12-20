@@ -1,0 +1,79 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'MTF budget calculator · FOVLab';
+const description = 'Camera and EO/IR modulation transfer function budget: diffraction, detector and motion MTF, MTF50, contrast at Nyquist and pixels per Airy disk.';
+---
+<ToolLayout title={title} description={description} heading="MTF budget" sub="Diffraction · detector · motion → system MTF, MTF50 and contrast at Nyquist">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Optics &amp; sampling</h2><p class="group-sub">Aperture, fill factor and smear</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>f-number</span><span class="badge">f/#</span></div>
+            <input type="number" min="0.7" step="0.1" value="2" class="field-input" id="mtf-fnumber" aria-label="f-number" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Fill factor</span><span class="badge">0–1</span></div>
+            <input type="number" min="0.1" max="1" step="0.05" value="1" class="field-input" id="mtf-fill" aria-label="Detector fill factor" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="field-label"><span>Motion blur</span><span class="badge">mrad</span></div>
+          <input type="number" min="0" step="0.01" value="0" class="field-input" id="mtf-blur" aria-label="Motion blur in milliradians" />
+          <div class="hint">Residual smear during integration; 0 = perfectly stabilised.</div>
+        </div>
+        <p class="hint">Wavelength, pitch, resolution and focal length come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Diffraction cut-off</div><div class="v" id="mtf-cutoff">—</div><div class="s">cycles/mrad</div></div>
+      <div class="metric"><div class="k">MTF at Nyquist</div><div class="v" id="mtf-nyquist">—</div><div class="s" id="mtf-nyquist-sub">ν = 1/(2·IFOV)</div></div>
+      <div class="metric"><div class="k">MTF50</div><div class="v" id="mtf50">—</div><div class="s">cycles/mrad</div></div>
+      <div class="metric"><div class="k">Pixels per Airy disk</div><div class="v" id="mtf-airy">—</div><div class="s" id="mtf-airy-sub">2.44·λ·f/# / pitch</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Modulation transfer</h2><p class="panel-sub">Component and total MTF vs spatial frequency</p></div>
+      </div>
+      <div class="plot-wrap" id="mtf-plot"></div>
+      <div class="chart-legend" id="mtf-legend"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Key frequencies</h2><p class="panel-sub">MTF breakdown at the frequencies that matter</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Metric</th><th>ν (cy/mrad)</th><th>Total</th><th>Diffraction</th><th>Detector</th><th>Motion</th></tr></thead>
+          <tbody id="mtf-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Modulation transfer function</h4>
+    <p>The system MTF is the product of the component MTFs at each spatial frequency ν:</p>
+    <div class="formula">MTF_total(ν) = MTF_diff · MTF_det · MTF_motion</div>
+    <h4>Diffraction (circular aperture)</h4>
+    <div class="formula">ν_c = D / λ   (cycles/mrad, D in mm, λ in mm)
+MTF_diff(ν) = (2/π)·[acos(v) − v·√(1−v²)],  v = ν/ν_c</div>
+    <h4>Detector and motion</h4>
+    <div class="formula">MTF_det(ν) = |sinc(π·ν·IFOV·fill)|
+MTF_motion(ν) = |sinc(π·ν·blur)|</div>
+    <p>MTF50 is the frequency where the total MTF falls to 0.5, found by bisection. Nyquist is 1/(2·IFOV). The model is incoherent and assumes a square detector aperture; aberrations, defocus and turbulence are not included.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-mtf.js';
+</script>

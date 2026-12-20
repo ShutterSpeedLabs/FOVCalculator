@@ -1,0 +1,68 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Atmospheric transmission calculator · FOVLab';
+const description = 'Atmospheric extinction and transmission from visibility (Koschmieder), transmission versus range, attenuation in dB and range for a target transmission.';
+---
+<ToolLayout title={title} description={description} heading="Atmospheric transmission" sub="Visibility → extinction → transmission vs range">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Atmosphere</h2><p class="group-sub">Visibility and target transmission</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="field">
+          <div class="field-label"><span>Visibility</span><span class="badge">km</span></div>
+          <input type="number" min="0.05" step="0.5" value="23" class="field-input" id="atm-vis" aria-label="Visibility in kilometres" />
+          <div class="hint">Meteorological visibility; σ = 3.912 / V (Koschmieder).</div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Target transmission</span><span class="badge">τ</span></div>
+          <input type="number" min="0.001" max="0.999" step="0.05" value="0.5" class="field-input" id="atm-target-tau" aria-label="Target transmission" />
+          <div class="hint">Range at which transmission drops to this value.</div>
+        </div>
+        <p class="hint">The evaluation range comes from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Extinction σ</div><div class="v" id="atm-sigma">—</div><div class="s">km⁻¹ · <span id="atm-class">—</span></div></div>
+      <div class="metric"><div class="k">Transmission at range</div><div class="v" id="atm-tau">—</div><div class="s">τ = e^(−σR)</div></div>
+      <div class="metric"><div class="k">Attenuation</div><div class="v" id="atm-db">—</div><div class="s">dB (one way)</div></div>
+      <div class="metric"><div class="k">Range for target τ</div><div class="v" id="atm-target-range">—</div><div class="s">km</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Transmission vs range</h2><p class="panel-sub">Beer–Lambert extinction with the current visibility</p></div>
+      </div>
+      <div class="plot-wrap" id="atm-plot"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Transmission table</h2><p class="panel-sub">One-way path transmission at standard ranges</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Range</th><th>τ</th><th>τ (%)</th><th>Attenuation (dB)</th></tr></thead>
+          <tbody id="atm-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Koschmieder extinction</h4>
+    <div class="formula">σ = 3.912 / V   [km⁻¹, V = visibility in km]
+τ(R) = e^(−σ·R)
+A(dB) = −10·log₁₀(τ)</div>
+    <p>This is the same extinction model used by the STANAG 4347 calculator (σ = 0.2 km⁻¹ good, 1.0 km⁻¹ limited). It assumes homogeneous, wavelength-independent extinction: no spectral absorption bands, path radiance or turbulence. For a two-way path (e.g. lidar) square the transmission.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-atmosphere.js';
+</script>

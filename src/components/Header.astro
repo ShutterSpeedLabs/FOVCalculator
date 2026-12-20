@@ -5,6 +5,7 @@ import { BASE as base } from '../lib/url.js';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCalc = path.endsWith('FOVCalculator') || path === '/' || path.endsWith('/index');
 const isMethod = path.includes('method');
+const isTools = path.includes('/tools');
 ---
 <header class="topbar no-print">
   <a class="brand" href={base} aria-label="FOVLab home">
@@ -17,6 +18,7 @@ const isMethod = path.includes('method');
 
   <nav class="topnav" aria-label="Primary">
     <a href={base} aria-current={isCalc ? 'page' : undefined}>Calculator</a>
+    <a href={base + 'tools/'} aria-current={isTools ? 'page' : undefined}>Tools</a>
     <a href={base + 'method/'} aria-current={isMethod ? 'page' : undefined}>Method &amp; references</a>
   </nav>
 

@@ -1,0 +1,127 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Laser / LiDAR link budget calculator · FOVLab';
+const description = 'Laser and LiDAR link budget: beam spot size, target fill, received power, signal electrons, SNR and maximum range for a threshold SNR.';
+---
+<ToolLayout title={title} description={description} heading="Laser / LiDAR link budget" sub="Spot size · received power · signal electrons · SNR · maximum range">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Transmitter</h2><p class="group-sub">Power and beam</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Peak power</span><span class="badge">W</span></div>
+            <input type="number" min="0" step="10" value="500" class="field-input" id="lb-peak-power" aria-label="Laser peak power in watts" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Divergence</span><span class="badge">mrad</span></div>
+            <input type="number" min="0.001" step="0.1" value="1" class="field-input" id="lb-div" aria-label="Beam divergence in milliradians" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Pulse width</span><span class="badge">ns</span></div>
+            <input type="number" min="0.001" step="1" value="20" class="field-input" id="lb-pulse" aria-label="Pulse width in nanoseconds" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Optics transmission</span><span class="badge">τ</span></div>
+            <input type="number" min="0" max="1" step="0.05" value="0.8" class="field-input" id="lb-trans" aria-label="Optics transmission" />
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary>
+        <span class="group-num">02</span>
+        <div><h2 class="group-title">Target &amp; receiver</h2><p class="group-sub">Reflectivity, aperture, size</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Target size</span><span class="badge">m</span></div>
+            <input type="number" min="0.001" step="0.5" value="5" class="field-input" id="lb-target" aria-label="Target size in metres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Reflectivity ρ</span><span class="badge">0–1</span></div>
+            <input type="number" min="0" max="1" step="0.05" value="0.1" class="field-input" id="lb-refl" aria-label="Target reflectivity" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Receiver aperture</span><span class="badge">mm</span></div>
+            <input type="number" min="0.1" step="5" value="50" class="field-input" id="lb-aperture" aria-label="Receiver aperture diameter in millimetres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>SNR threshold</span><span class="badge">ratio</span></div>
+            <input type="number" min="0.1" step="1" value="10" class="field-input" id="lb-snr-thresh" aria-label="SNR threshold" />
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary>
+        <span class="group-num">03</span>
+        <div><h2 class="group-title">Detector</h2><p class="group-sub">Quantum efficiency and noise</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Quantum efficiency</span><span class="badge">0–1</span></div>
+            <input type="number" min="0" max="1" step="0.05" value="0.8" class="field-input" id="lb-qe" aria-label="Quantum efficiency" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Read noise</span><span class="badge">e⁻</span></div>
+            <input type="number" min="0" step="1" value="5" class="field-input" id="lb-read" aria-label="Read noise in electrons" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Dark current</span><span class="badge">e⁻/s</span></div>
+            <input type="number" min="0" step="10" value="100" class="field-input" id="lb-dark" aria-label="Dark current in electrons per second" />
+          </div>
+        </div>
+        <p class="hint">Wavelength and range come from the System configuration above. Defaults are illustrative, not a specific product.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Spot at range</div><div class="v" id="lb-spot">—</div><div class="s">θ · R</div></div>
+      <div class="metric"><div class="k">Target fill</div><div class="v" id="lb-fill">—</div><div class="s" id="lb-resolved">—</div></div>
+      <div class="metric"><div class="k">Received power</div><div class="v" id="lb-power">—</div><div class="s">at aperture</div></div>
+      <div class="metric"><div class="k">Signal electrons</div><div class="v" id="lb-electrons">—</div><div class="s">per pulse</div></div>
+      <div class="metric"><div class="k">SNR</div><div class="v" id="lb-snr">—</div><div class="s" id="lb-snr-db">—</div></div>
+      <div class="metric"><div class="k">Maximum range</div><div class="v" id="lb-maxrange">—</div><div class="s" id="lb-maxrange-sub">—</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Range table</h2><p class="panel-sub">Spot, fill, received power, signal and SNR versus range</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Range</th><th>Spot (m)</th><th>Fill</th><th>P_r (nW)</th><th>Electrons</th><th>SNR</th><th>SNR (dB)</th></tr></thead>
+          <tbody id="lb-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Extended-target lidar equation</h4>
+    <div class="formula">P_r = P_t · ρ · A_r · τ² · fill / (π · R²)
+fill = min(1, A_target / A_spot)
+A_spot = π (θ·R / 2)²      A_r = π (D_r / 2)²</div>
+    <p>When the beam spot is smaller than the target the fill is 1 and received power scales as 1/R². When the spot overfills the target, fill scales as 1/R² too, so received power falls as 1/R⁴.</p>
+    <h4>Signal and noise</h4>
+    <div class="formula">photons = P_r · t_pulse / (h·c/λ)
+S = photons · QE
+N = √(S + I_dark·t_pulse + N_read²)
+SNR = S / N</div>
+    <p>Maximum range is found by bisection on SNR(R) = threshold. The model ignores speckle, background irradiance, pulse shape, range-gate losses and detector gain; it is a first-order feasibility check.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-link-budget.js';
+</script>

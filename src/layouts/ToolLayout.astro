@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SystemPanel from '../components/SystemPanel.astro';
+import Icon from '../components/Icon.astro';
+import { BASE as base } from '../lib/url.js';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  sub: string;
+}
+const { title, description, heading, sub } = Astro.props;
+---
+<BaseLayout title={title} description={description} path="tools/">
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>{heading}</h1>
+        <p>{sub}</p>
+      </div>
+      <div class="page-meta"><a href={base + 'tools/'}>All tools</a> · <a href={base}>Calculator</a></div>
+    </div>
+    <div class="layout">
+      <aside class="console no-print" aria-label="Input parameters">
+        <SystemPanel />
+        <slot name="inputs" />
+      </aside>
+      <div class="dashboard">
+        <slot name="results" />
+        <section class="panel method">
+          <details>
+            <summary><Icon name="book" /> Method &amp; assumptions</summary>
+            <div class="method-body"><slot name="method" /></div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

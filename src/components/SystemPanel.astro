@@ -1,0 +1,37 @@
+---
+---
+<details class="group" id="system-panel">
+  <summary>
+    <span class="group-num">SYS</span>
+    <div><h2 class="group-title">System configuration</h2><p class="group-sub">Shared across every tool</p></div>
+  </summary>
+  <div class="group-body">
+    <div class="input-grid">
+      <div class="field">
+        <div class="field-label"><span>Width</span><span class="badge">px</span></div>
+        <input type="number" min="1" class="field-input" id="sys-width" aria-label="Sensor width in pixels" />
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Height</span><span class="badge">px</span></div>
+        <input type="number" min="1" class="field-input" id="sys-height" aria-label="Sensor height in pixels" />
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Pitch</span><span class="badge">µm</span></div>
+        <input type="number" min="0.1" step="0.1" class="field-input" id="sys-pitch" aria-label="Detector pitch in micrometres" />
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Focal</span><span class="badge">mm</span></div>
+        <input type="number" min="0.1" step="0.1" class="field-input" id="sys-focal" aria-label="Focal length in millimetres" />
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Wavelength</span><span class="badge">µm</span></div>
+        <input type="number" min="0.1" step="0.1" class="field-input" id="sys-wl" aria-label="Wavelength in micrometres" />
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Range</span><span class="badge">km</span></div>
+        <input type="number" min="0.001" step="0.1" class="field-input" id="sys-range" aria-label="Range in kilometres" />
+      </div>
+    </div>
+    <p class="hint" id="sys-derived"></p>
+  </div>
+</details>

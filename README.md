@@ -21,6 +21,13 @@ computed entirely in the browser.
   τ = exp(−σR) transmission column
 - **Shareable URLs** that encode the full configuration
 - Exports: **PDF** (print), **CSV** range matrix
+- **Tool suite** (`/tools/`) sharing one System configuration (sensor, lens,
+  wavelength, range) across pages:
+  - **MTF budget** — diffraction × detector × motion MTF, MTF50, contrast at Nyquist
+  - **Atmospheric transmission** — Koschmieder extinction, τ vs range, dB
+  - **Laser / LiDAR link budget** — spot size, received power, electrons, SNR, max range
+  - **Data rate & storage** — raw/compressed bitrate, frame size, capture storage
+  - **Motion blur & stabilization** — blur in pixels, max exposure, motion MTF
 - Dark / light themes, responsive layout, keyboard and screen-reader friendly
 - **PWA**: installable and works offline (service worker)
 - No backend, no database, no cookies, no third-party requests at runtime
@@ -54,15 +61,22 @@ npm run preview  # serve the production build
 ```
 src/
   lib/math.js          pure calculation engine (no DOM) + unit-tested
+  lib/tools.js         pure math for the tool suite (MTF, atmosphere, link budget, data rate, motion)
+  lib/system.js        shared System configuration (localStorage + URL)
   lib/url.js           normalised base path helper
   scripts/calculator.js  DOM wiring, charts, exports, share links
-  components/          Logo, Icon, Header, Footer
+  scripts/system-panel.js  shared System configuration panel
+  scripts/tool-*.js    one controller per tool page
+  components/          Logo, Icon, Header, Footer, SystemPanel
   layouts/BaseLayout.astro  head/meta/OG/JSON-LD/PWA registration
+  layouts/ToolLayout.astro  shell for tool pages (inputs / results / method)
   pages/index.astro    calculator
   pages/method.astro   methodology, assumptions, references, FAQ
+  pages/tools/         tools index and one page per tool
   styles/global.css    design system (dark + light, print)
 public/                favicon, PWA icons, manifest, service worker, OG image
 tests/math.test.mjs    engine tests
+tests/tools.test.mjs   tool math and system config tests
 scripts/generate-assets.mjs  regenerates PNG icons and the OG card via sharp
 ```
 

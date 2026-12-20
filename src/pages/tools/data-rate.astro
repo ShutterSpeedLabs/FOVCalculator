@@ -1,0 +1,84 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Camera data rate & storage calculator · FOVLab';
+const description = 'Camera data rate and storage: raw and compressed bitrate, frame size, MB/s, storage for a capture duration and time to fill a drive.';
+---
+<ToolLayout title={title} description={description} heading="Data rate & storage" sub="Raw vs compressed bitrate · frame size · storage for a capture">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Capture format</h2><p class="group-sub">Depth, rate and compression</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Bit depth</span><span class="badge">bit</span></div>
+            <select class="field-input" id="dr-depth" aria-label="Bit depth">
+              <option value="8">8</option>
+              <option value="10">10</option>
+              <option value="12" selected>12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Frame rate</span><span class="badge">fps</span></div>
+            <input type="number" min="0.01" step="1" value="30" class="field-input" id="dr-fps" aria-label="Frame rate in frames per second" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Compression</span><span class="badge">: 1</span></div>
+            <input type="number" min="1" step="0.5" value="1" class="field-input" id="dr-compression" aria-label="Compression ratio" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Overhead</span><span class="badge">%</span></div>
+            <input type="number" min="0" step="1" value="0" class="field-input" id="dr-overhead" aria-label="Protocol overhead in percent" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="field-label"><span>Capture duration</span><span class="badge">min</span></div>
+          <input type="number" min="0" step="1" value="60" class="field-input" id="dr-duration" aria-label="Capture duration in minutes" />
+        </div>
+        <p class="hint">Resolution comes from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Sensor</div><div class="v" id="dr-mp">—</div><div class="s">megapixels</div></div>
+      <div class="metric"><div class="k">Raw bitrate</div><div class="v" id="dr-raw">—</div><div class="s">Mbps uncompressed</div></div>
+      <div class="metric"><div class="k">Payload bitrate</div><div class="v" id="dr-payload">—</div><div class="s">Mbps with compression</div></div>
+      <div class="metric"><div class="k">Throughput</div><div class="v" id="dr-mb-s">—</div><div class="s">MB/s</div></div>
+      <div class="metric"><div class="k">Storage</div><div class="v" id="dr-storage">—</div><div class="s">for the capture</div></div>
+      <div class="metric"><div class="k">Frames</div><div class="v" id="dr-frames">—</div><div class="s">recorded</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Breakdown</h2><p class="panel-sub">Frame sizes, bitrates and storage</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+          <tbody id="dr-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Bitrate</h4>
+    <div class="formula">raw_bits = W · H · bitDepth
+payload_bits = raw_bits / compression · (1 + overhead)
+bitrate = payload_bits · fps</div>
+    <h4>Storage</h4>
+    <div class="formula">bytes = bitrate · duration / 8
+GB = bytes / 10⁹</div>
+    <p>Decimal GB (10⁹ bytes) is used. Real recorders add container headers, metadata and dropped-frame overhead; use the overhead field to approximate them.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-data-rate.js';
+</script>

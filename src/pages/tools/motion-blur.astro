@@ -1,0 +1,69 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Motion blur & stabilization calculator · FOVLab';
+const description = 'Angular motion blur in pixels, maximum exposure for one pixel of smear, residual jitter and motion MTF at Nyquist for a camera or EO/IR system.';
+---
+<ToolLayout title={title} description={description} heading="Motion blur & stabilization" sub="Angular rate · exposure · jitter → blur in pixels and motion MTF">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Platform motion</h2><p class="group-sub">Rate, exposure, residual jitter</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Angular rate</span><span class="badge">°/s</span></div>
+            <input type="number" min="0" step="0.5" value="10" class="field-input" id="mb-rate" aria-label="Angular rate in degrees per second" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Exposure</span><span class="badge">ms</span></div>
+            <input type="number" min="0.001" step="1" value="10" class="field-input" id="mb-exposure" aria-label="Exposure time in milliseconds" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="field-label"><span>Residual jitter</span><span class="badge">µrad</span></div>
+          <input type="number" min="0" step="1" value="0" class="field-input" id="mb-jitter" aria-label="Residual stabilization jitter in microradians" />
+          <div class="hint">RMS line-of-sight error after stabilization.</div>
+        </div>
+        <p class="hint">Pitch and focal length come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Blur angle</div><div class="v" id="mb-angle">—</div><div class="s">ω · t</div></div>
+      <div class="metric"><div class="k">Blur</div><div class="v" id="mb-px">—</div><div class="s">across the pixel</div></div>
+      <div class="metric"><div class="k">Max exposure</div><div class="v" id="mb-maxexp">—</div><div class="s">for 1 px of smear</div></div>
+      <div class="metric"><div class="k">Motion MTF @ Nyquist</div><div class="v" id="mb-mtf">—</div><div class="s">|sinc|</div></div>
+      <div class="metric"><div class="k">Blur incl. jitter</div><div class="v" id="mb-total">—</div><div class="s">worst case</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Exposure sweep</h2><p class="panel-sub">Blur and MTF at Nyquist for the current angular rate</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Exposure</th><th>Blur angle (mrad)</th><th>Blur (px)</th><th>Motion MTF @ Nyquist</th></tr></thead>
+          <tbody id="mb-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Angular smear</h4>
+    <div class="formula">blur_angle = ω · t      (ω in mrad/s, t in s)
+blur_pixels = blur_angle / IFOV
+t_max = IFOV / ω        (for 1 pixel of smear)</div>
+    <h4>Motion MTF</h4>
+    <div class="formula">MTF_motion(ν) = |sinc(π·ν·blur_angle)|</div>
+    <p>Evaluated at Nyquist, ν = 1/(2·IFOV). Jitter is added linearly to the smear as a worst case; real jitter is RMS and combines in quadrature. The model assumes constant angular rate during exposure and no TDI compensation.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-motion-blur.js';
+</script>
