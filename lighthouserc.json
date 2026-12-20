@@ -1,5 +1,8 @@
 {
   "ci": {
+    "collect": {
+      "staticDistDir": "./dist"
+    },
     "assert": {
       "assertions": {
         "categories:accessibility": ["error", { "minScore": 0.9 }],
