@@ -1,0 +1,17 @@
+{
+  "name": "FOVLab · EO/IR Sensor Performance Calculator",
+  "short_name": "FOVLab",
+  "description": "Field of view, IFOV, STANAG 4347 D/R/I ranges and Johnson criteria for EO/IR sensors.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060a13",
+  "theme_color": "#060a13",
+  "categories": ["science", "utilities", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

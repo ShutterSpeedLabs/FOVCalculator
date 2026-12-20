@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { BASE as base } from '../lib/url.js';
+
+const title = 'Method & references · FOVLab EO/IR range calculation';
+const description = 'How FOVLab computes FOV, IFOV and STANAG 4347 D/R/I ranges: Annex A/B average MRTD intersection, Johnson criteria, MRTD from NETD, assumptions and references.';
+
+const faq = [
+  {
+    q: 'What is IFOV?',
+    a: 'Instantaneous field of view is the angular subtense of a single detector element: IFOV = pitch / focal length. For a 12 µm pitch and 35 mm lens it is about 0.343 mrad (343 µrad).',
+  },
+  {
+    q: 'What is the difference between FOV and IFOV?',
+    a: 'FOV is the total angular coverage of the array (width, height or diagonal); IFOV is the angle seen by one detector element. FOV ≈ IFOV × number of pixels for small angles.',
+  },
+  {
+    q: 'How are STANAG 4347 ranges calculated?',
+    a: 'The range is the distance where the atmosphere-attenuated target contrast ΔT₀·e^(−σR) equals the average MRTD required at the spatial frequency n·R/H, solved numerically by bisection.',
+  },
+  {
+    q: 'What are D, R and I?',
+    a: 'Detection (something is there, 1 line pair per target), Recognition (class can be discerned, 3 line pairs) and Identification (specific class member, 6 line pairs) at 50% probability per STANAG 4347 Ed.1 para 6.',
+  },
+  {
+    q: 'Does this tool replace a laboratory MRTD measurement?',
+    a: 'No. Calculated MRTD is a sampling-limited model from NETD and detector pitch. For procurement or acceptance testing, enter measured MRTD curves from a laboratory measurement instead.',
+  },
+  {
+    q: 'Is any data sent to a server?',
+    a: 'No. All calculation runs in your browser; configurations can be shared as URL parameters and the tool works offline once installed.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<BaseLayout title={title} description={description} path="method/">
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqJsonLd)} />
+  <main id="main" class="doc">
+    <p class="eyebrow">Methodology · references</p>
+    <h1>How FOVLab calculates range performance</h1>
+    <p class="lead">
+      Every output in this tool is derived from two ingredients: the geometry of the
+      detector–lens pair, and the contrast a target presents against its background as a
+      function of range. This page documents the exact method, the standards it follows, and
+      where the model stops being valid.
+    </p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#fov">FOV &amp; IFOV</a>
+      <a href="#stanag">STANAG 4347</a>
+      <a href="#mrtd">MRTD</a>
+      <a href="#johnson">Johnson criteria</a>
+      <a href="#limitations">Assumptions</a>
+      <a href="#references">References</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <h2 id="fov">1 · Field of view and IFOV</h2>
+    <p>For an array of <em>W × H</em> pixels with pitch <em>p</em> and focal length <em>f</em>:</p>
+    <div class="formula">IFOV = p / f            (rad, ~ small-angle)
+HFOV = 2·atan(W·p / 2f)  VFOV = 2·atan(H·p / 2f)
+DFOV = 2·atan(√(W²+H²)·p / 2f)
+ν_Nyquist = 1 / (2·IFOV)   [cycles/mrad]</div>
+    <p>
+      The tool reports HFOV, VFOV and DFOV in degrees, IFOV in µrad and mrad, and the
+      Nyquist spatial frequency in cycles per milliradian. Spatial frequency is the
+      quantity that connects geometry to the MRTD curve: at range <em>R</em>, a target of
+      critical dimension <em>H</em> subtends <em>ν = n·R/H</em> cycles per milliradian for
+      <em>n</em> resolved line pairs.
+    </p>
+
+    <h2 id="stanag">2 · STANAG 4347 (Ed. 1, 18 July 1995)</h2>
+    <p>
+      STANAG 4347 defines standardised criteria for the <strong>nominal static range
+      performance</strong> of thermal imagers against ground targets. The task is static:
+      the target is already in the field of view, no search is required, and the observer
+      has unlimited time. It applies to properly sampled systems in the 3–5 µm or 8–14 µm
+      bands (or parts thereof), where the MRTD concept is defined.
+    </p>
+    <h3>Standard conditions (para 6)</h3>
+    <ul>
+      <li>Reference target 2.3 × 2.3 m.</li>
+      <li>ΔT₀ = 2 K between target and background, related to a 288 K black body.</li>
+      <li>Atmospheric transmission τ(R) = e<sup>−σR</sup> with σ = 0.2 km⁻¹ (good) or 1.0 km⁻¹ (limited).</li>
+      <li>Resolution criteria at 50% probability: detection 1, recognition 3, identification 6 line pairs per target.</li>
+    </ul>
+    <h3>Annex A — performance procedure</h3>
+    <p>
+      The nominal range is where the attenuated contrast equals the threshold contrast of
+      the average eye–display–sensor system:
+    </p>
+    <div class="formula">ΔT(R) = ΔT₀ · e^(−σR)          (contrast at range R)
+MRTDav(ν) = required ΔT at spatial frequency ν
+Solve:  ΔT₀ · e^(−σR) = MRTDav( n·R / H )   for R</div>
+    <p>
+      FOVLab solves this monotonic intersection by bisection (120 iterations after a bracketing
+      search), so the reported range is the standard's nominal static D/R/I range.
+    </p>
+    <h3>Annex B — average MRTD</h3>
+    <div class="formula">SRFh(ΔT), SRFv(ΔT)  = inverse of MRTDh, MRTDv  (ν at ΔT)
+SRFav(ΔT) = √[ SRFh(ΔT) · SRFv(ΔT) ]
+MRTDav(ν) = inverse of SRFav</div>
+    <p>
+      Between tabulated points the tool interpolates log–log, matching the way MRTD data is
+      normally presented. Horizontal and vertical curves are combined as the geometric mean,
+      as Annex B prescribes.
+    </p>
+
+    <h2 id="mrtd">3 · MRTD: measured vs calculated</h2>
+    <p>
+      <strong>Measured</strong> is the defensible route: paste laboratory MRTD(ν, ΔT) points for
+      the horizontal and vertical axes of the actual system. Because a measured curve belongs
+      to one system, STANAG ranges then do not change with focal length.
+    </p>
+    <p>
+      <strong>Calculated</strong> is a quick engineering estimate. FOVLab models a
+      sampling-limited threshold curve from NETD and detector pitch:
+    </p>
+    <div class="formula">νc = 1 / (2·IFOV)
+MRTDh(ν) = NETD · (1 + (ν/νc)²)
+MRTDv(ν) = NETD · (1 + (ν/(0.9·νc))²)</div>
+    <p>
+      Because νc depends on the lens, the calculated curve is built separately for every
+      selected focal length. The model is intentionally simple and monotonic; it does not
+      include optics MTF, noise components, display or observer effects. Treat its outputs
+      as comparative, not contractual.
+    </p>
+
+    <h2 id="johnson">4 · Johnson criteria (legacy)</h2>
+    <div class="formula">R = H / (n · IFOV)      (n = line pairs, IFOV in rad)</div>
+    <p>
+      Johnson's classical criterion uses 1 / 4 / 6.4 line pairs per target for detection,
+      recognition and identification at 50% probability. FOVLab keeps these values from the
+      original calculator for comparison with historical data. The 70% and 90% columns are
+      non-STANAG target-transfer-probability extensions (×1.25 and ×1.56 on the 50% line-pair
+      requirement).
+    </p>
+
+    <h2 id="limitations">5 · Assumptions and limitations</h2>
+    <ul>
+      <li>Observer performance is modelled only through MRTD and the line-pair criteria; no psychophysical TTPF curve is applied beyond the 70/90% scaling.</li>
+      <li>Atmosphere is a single extinction coefficient; no spectral absorption, turbulence or path radiance is modelled.</li>
+      <li>Only detector pitch, resolution and focal length enter the geometry; distortion, fill factor and aberrations are ignored.</li>
+      <li>Target contrast is a fixed ΔT₀ independent of range; real targets may have emissivity or size-dependent contrast.</li>
+      <li>The STANAG reference report always uses the official 2.3 m target and 50% criteria so results remain comparable across configurations.</li>
+    </ul>
+
+    <h2 id="references">6 · References</h2>
+    <ul class="ref-list">
+      <li><strong>STANAG 4347</strong> (Ed. 1), 18 July 1995 — <em>Definition of Nominal Static Range Performance for Thermal Imaging Systems</em>, Annexes A and B.</li>
+      <li><strong>Johnson, J.</strong> (1958) — Analysis of image forming systems. <em>Proceedings of the 1st Image Intensifier Symposium</em>, US Army Engineer Research and Development Laboratories.</li>
+      <li><strong>Lloyd, J. M.</strong> (1975) — <em>Thermal Imaging Systems</em>. Plenum Press, New York.</li>
+      <li><strong>Vollmerhausen, R. &amp; Jacobs, E.</strong> (2004) — The targeting task performance (TTP) metric. <em>US Army NVESD Technical Report AMSEL-NV-230</em>.</li>
+      <li><strong>NATO AECTP-500</strong> / <strong>MIL-STD-1859</strong> (historical) for MRTD measurement practice.</li>
+    </ul>
+
+    <h2 id="faq">7 · FAQ</h2>
+    {faq.map((f) => (
+      <>
+        <h3>{f.q}</h3>
+        <p>{f.a}</p>
+      </>
+    ))}
+
+    <p style="margin-top:28px">
+      <a class="btn btn-primary" href={base}><Icon name="zap" /> Open the calculator</a>
+    </p>
+  </main>
+</BaseLayout>

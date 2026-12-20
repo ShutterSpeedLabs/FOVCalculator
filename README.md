@@ -1,1 +1,94 @@
-# FOVCalculator
+![FOVLab EO/IR sensor performance calculator](public/og-image.png)
+
+# FOVLab · EO/IR Sensor Performance Calculator
+
+A scientific web tool for electro-optical / infrared sensor range performance,
+built on **STANAG 4347 Ed.1** (Annex A/B MRTD intersection) with a **Johnson criteria**
+legacy mode. Field of view, IFOV, D/R/I ranges and a printable STANAG report are
+computed entirely in the browser.
+
+**Live:** https://shutterspeedlabs.github.io/FOVCalculator/
+
+## Features
+
+- **FOV / IFOV** for any array resolution, detector pitch and multiple focal lengths
+- **STANAG 4347** nominal static detection / recognition / identification ranges
+  (Annex A contrast intersection, Annex B average MRTD, 1/3/6 line pairs @ 50%)
+- **Johnson legacy** criteria (1 / 4 / 6.4 line pairs) for historical comparison
+- **MRTD** from measured H/V curves or calculated from NETD + sampling MTF,
+  with a log–log curve plot
+- Multi-target and multi-lens comparison chart, consolidated range matrix and
+  τ = exp(−σR) transmission column
+- **Shareable URLs** that encode the full configuration
+- Exports: **PDF** (print), **TXT** report, **CSV** range matrix
+- Dark / light themes, responsive layout, keyboard and screen-reader friendly
+- **PWA**: installable and works offline (service worker)
+- No backend, no database, no cookies, no third-party requests at runtime
+
+## Method in one line
+
+The nominal range is where the atmosphere-attenuated target contrast equals the
+average MRTD required at that range:
+
+```
+ΔT₀ · e^(−σR) = MRTDav( n · R / H )
+```
+
+solved numerically by bisection. Full derivation, assumptions and references are on
+the site at `/method/` ([source](src/pages/method.astro)).
+
+## Development
+
+Requires Node 24+.
+
+```bash
+npm install
+npm run dev      # http://localhost:4321/FOVCalculator/
+npm test         # unit tests for the math engine (node:test)
+npm run build    # static output in dist/
+npm run preview  # serve the production build
+```
+
+## Project structure
+
+```
+src/
+  lib/math.js          pure calculation engine (no DOM) + unit-tested
+  lib/url.js           normalised base path helper
+  scripts/calculator.js  DOM wiring, charts, exports, share links
+  components/          Logo, Icon, Header, Footer
+  layouts/BaseLayout.astro  head/meta/OG/JSON-LD/PWA registration
+  pages/index.astro    calculator
+  pages/method.astro   methodology, assumptions, references, FAQ
+  styles/global.css    design system (dark + light, print)
+public/                favicon, PWA icons, manifest, service worker, OG image
+tests/math.test.mjs    engine tests
+scripts/generate-assets.mjs  regenerates PNG icons and the OG card via sharp
+```
+
+## Deployment
+
+Pushing to `main` runs tests, builds the site and deploys `dist/` to GitHub Pages
+via `.github/workflows/static.yml`. Repository settings → Pages → Source must be
+**GitHub Actions**.
+
+### Custom domain
+
+1. Add a file `public/CNAME` containing the domain (e.g. `fov.example.com`).
+2. Set `site` to `https://fov.example.com` (and remove `base`) in `astro.config.mjs`.
+3. Configure the DNS record for GitHub Pages.
+
+## Standards & references
+
+- STANAG 4347 (Ed. 1), 18 July 1995 — *Definition of Nominal Static Range Performance for Thermal Imaging Systems*
+- Johnson, J. (1958) — Analysis of image forming systems
+- Lloyd, J. M. (1975) — *Thermal Imaging Systems*
+- Vollmerhausen, R. & Jacobs, E. (2004) — TTP metric, US Army NVESD
+
+## Disclaimer
+
+This tool is an engineering aid. It does not replace laboratory MRTD measurement,
+spectral atmospheric modelling or formal acceptance testing. 70% / 90% values are
+non-STANAG TTPF extensions.
+
+Designed by Puran Dhakrey · © ShutterSpeed Labs

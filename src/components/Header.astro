@@ -1,0 +1,41 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { BASE as base } from '../lib/url.js';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCalc = path.endsWith('FOVCalculator') || path === '/' || path.endsWith('/index');
+const isMethod = path.includes('method');
+---
+<header class="topbar no-print">
+  <a class="brand" href={base} aria-label="FOVLab home">
+    <Logo size={40} />
+    <span class="brand-text">
+      <span class="brand-name">FOV<span class="brand-accent">Lab</span></span>
+      <p class="brand-subtitle">EO/IR sensor performance · STANAG 4347</p>
+    </span>
+  </a>
+
+  <nav class="topnav" aria-label="Primary">
+    <a href={base} aria-current={isCalc ? 'page' : undefined}>Calculator</a>
+    <a href={base + 'method/'} aria-current={isMethod ? 'page' : undefined}>Method &amp; references</a>
+  </nav>
+
+  <div class="topbar-actions">
+    <div class="seg-ico" role="group" aria-label="Colour theme">
+      <button type="button" id="theme-dark" data-theme-value="dark" title="Dark theme" aria-label="Dark theme" aria-pressed="true"><Icon name="moon" /></button>
+      <button type="button" id="theme-light" data-theme-value="light" title="Light theme" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
+    </div>
+    <button type="button" class="btn btn-sm" id="share-button" title="Copy a link to this configuration" aria-label="Share configuration link">
+      <Icon name="share" /><span class="label">Share</span>
+    </button>
+    <button type="button" class="btn btn-sm" id="export-pdf" title="Print or save as PDF" aria-label="Export PDF">
+      <Icon name="print" /><span class="label">PDF</span>
+    </button>
+    <button type="button" class="btn btn-sm" id="download-button" title="Download results as text" aria-label="Download results as text">
+      <Icon name="download" /><span class="label">TXT</span>
+    </button>
+    <button type="button" class="btn btn-sm" id="download-csv" title="Download the range matrix as CSV" aria-label="Download range matrix as CSV">
+      <Icon name="table" /><span class="label">CSV</span>
+    </button>
+  </div>
+</header>
