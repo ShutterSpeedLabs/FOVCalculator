@@ -35,7 +35,7 @@ const description = 'Camera and EO/IR modulation transfer function budget: diffr
     <div class="summary-strip">
       <div class="metric"><div class="k">Diffraction cut-off</div><div class="v" id="mtf-cutoff">—</div><div class="s">cycles/mrad</div></div>
       <div class="metric"><div class="k">MTF at Nyquist</div><div class="v" id="mtf-nyquist">—</div><div class="s" id="mtf-nyquist-sub">ν = 1/(2·IFOV)</div></div>
-      <div class="metric"><div class="k">MTF50</div><div class="v" id="mtf50">—</div><div class="s">cycles/mrad</div></div>
+      <div class="metric"><div class="k">MTF50</div><div class="v" id="mtf50">—</div><div class="s" id="mtf50-sub">cycles/mrad</div></div>
       <div class="metric"><div class="k">Pixels per Airy disk</div><div class="v" id="mtf-airy">—</div><div class="s" id="mtf-airy-sub">2.44·λ·f/# / pitch</div></div>
     </div>
 
@@ -53,7 +53,7 @@ const description = 'Camera and EO/IR modulation transfer function budget: diffr
       </div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Metric</th><th>ν (cy/mrad)</th><th>Total</th><th>Diffraction</th><th>Detector</th><th>Motion</th></tr></thead>
+          <thead><tr><th>Metric</th><th>ν (cy/mrad)</th><th>ν (cy/mm)</th><th>Total</th><th>Diffraction</th><th>Detector</th><th>Motion</th></tr></thead>
           <tbody id="mtf-table"></tbody>
         </table>
       </div>

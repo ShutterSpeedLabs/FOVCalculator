@@ -18,9 +18,10 @@ const site = Astro.site ?? new URL('https://shutterspeedlabs.github.io/');
 const canonical = new URL(base + path, site).href;
 const ogImage = new URL(base + 'og-image.png', site).href;
 
-/* Privacy-friendly analytics (GoatCounter) placeholder.
-   Set the site code below to enable, or leave empty to ship no analytics. */
-const GOATCOUNTER_SITE = '';
+/* Privacy-friendly analytics (GoatCounter), cookie-free and page views only.
+   Set PUBLIC_GOATCOUNTER_SITE (e.g. "fovlab") at build time to enable;
+   unset ships no analytics at all. */
+const GOATCOUNTER_SITE = import.meta.env.PUBLIC_GOATCOUNTER_SITE ?? '';
 
 const jsonLd = {
   '@context': 'https://schema.org',

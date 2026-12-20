@@ -48,7 +48,7 @@ export function initSystemPanel(onChange) {
     }
     state = normalizeSystem(next);
     writeStoredSystem(state);
-    try { window.history.replaceState(null, '', window.location.pathname + systemToSearch(state)); } catch (e) { /* ignore */ }
+    try { window.history.replaceState(null, '', window.location.pathname + systemToSearch(state, window.location.search)); } catch (e) { /* ignore */ }
     derived();
     onChange?.(state);
   };

@@ -8,6 +8,7 @@ import {
   entrancePupilMm, workingFNumber, numericalAperture, paraxialNA, fNumberFromNA, relativeIrradiance,
   coneSolidAngle, etendue, coneHalfAngle, lagrangeInvariant, etendueCoupling,
   airyDiameterUm, airyRadiusUm, rayleighUrad, dawesArcsec, cutoffCyclesPerMm, pixelsPerAiry,
+  airyIntensity, sparrowUrad, angleToImageFrequency,
   hyperfocalMm, depthOfField, sensorSizeMm, imageCircleCoverage, sensorSummary,
   wienPeakUm, planckSpectralRadiance, bandRadiance, bandExitance, bandFraction, totalExitance,
   photonEnergyJ, imageIrradiance, photonFluxPerArea, radiometricChain, wellFill, saturationExposureMs,
@@ -17,7 +18,7 @@ import {
   averagedSnr, unambiguousRangeKm, averagePowerW,
 } from '../src/lib/tools.js';
 import { normalizeSystem, systemFromSearch, systemToSearch, SYSTEM_DEFAULTS } from '../src/lib/system.js';
-import { parseStore, mergeToolSettings, settingsFor, applySettings } from '../src/lib/persist.js';
+import { parseStore, mergeToolSettings, settingsFor, applySettings, toolValuesFromSearch, mergeSearch } from '../src/lib/persist.js';
 
 test('diffraction cut-off is D/λ', () => {
   // 35 mm / f2 → D = 17.5 mm, λ = 10 µm = 0.01 mm → 1.75 cycles/mrad
@@ -155,6 +156,25 @@ test('diffraction and resolution limits', () => {
   assert.ok(Math.abs(dawesArcsec(100) - 1.16) < 1e-9);
   assert.equal(cutoffCyclesPerMm(10), 100);
   assert.ok(Math.abs(pixelsPerAiry(12, 10, 2) - 48.8 / 12) < 1e-9);
+  assert.equal(airyIntensity(0), 1);
+  assert.ok(airyIntensity(3.8317) < 1e-6, 'first zero of the Airy pattern');
+  const arcsecToUrad = (a) => (a / 206264.806) * 1e6;
+  const sparrow = sparrowUrad(0.55, 100);
+  const dawes = arcsecToUrad(dawesArcsec(100));
+  const rayleigh = rayleighUrad(0.55, 100);
+  assert.ok(sparrow > 0 && sparrow < dawes && dawes < rayleigh, `order: ${sparrow} < ${dawes} < ${rayleigh}`);
+  // Dawes scales with wavelength, so the ordering holds in the LWIR too.
+  const wl = 10;
+  const ap = 17.5;
+  const dawesLwir = arcsecToUrad(dawesArcsec(ap, wl));
+  assert.ok(sparrowUrad(wl, ap) < dawesLwir && dawesLwir < rayleighUrad(wl, ap), 'LWIR ordering');
+  assert.ok(Math.abs(dawesArcsec(ap, wl) / dawesArcsec(ap) - wl / 0.55) < 1e-12);
+});
+
+test('angular frequency converts to image plane at detector Nyquist', () => {
+  const ifovMrad = (0.012 / 35) * 1000;
+  const nuNyquist = 1 / (2 * ifovMrad);
+  assert.ok(Math.abs(angleToImageFrequency(nuNyquist, 35) - 1 / (2 * 0.012)) < 1e-9);
 });
 
 test('depth of field: hyperfocal and near/far limits', () => {
@@ -270,6 +290,22 @@ test('tool settings store: parse, merge and apply', () => {
   assert.deepEqual(applySettings({ a: '9', z: '1' }, { a: '1', b: '2' }), { a: '9', b: '2' });
 });
 
+test('tool settings URL: read ids and merge without dropping parameters', () => {
+  const search = '?res=640x480&pitch=12&mtf-fnumber=4&mtf-fill=0.8';
+  assert.deepEqual(toolValuesFromSearch(search, ['mtf-fnumber', 'mtf-fill', 'mtf-blur']), { 'mtf-fnumber': '4', 'mtf-fill': '0.8' });
+  assert.deepEqual(toolValuesFromSearch('', ['mtf-fnumber']), {});
+  const merged = mergeSearch(search, { 'mtf-fnumber': '5.6', 'mtf-blur': '0.2' });
+  const q = new URLSearchParams(merged);
+  assert.equal(q.get('res'), '640x480');
+  assert.equal(q.get('pitch'), '12');
+  assert.equal(q.get('mtf-fnumber'), '5.6');
+  assert.equal(q.get('mtf-blur'), '0.2');
+  assert.equal(q.get('mtf-fill'), '0.8', 'untouched params survive');
+  const removed = new URLSearchParams(mergeSearch(search, { 'mtf-fill': '' }));
+  assert.equal(removed.get('mtf-fill'), null, 'empty values are removed');
+  assert.equal(mergeSearch('', {}), '');
+});
+
 test('system config normalisation and URL round-trip', () => {
   const s = normalizeSystem({ width: '1280', height: '720.4', pitch: '10', focal: '50', wavelength: '4', range: '2.5' });
   assert.deepEqual(s, { width: 1280, height: 720, pitch: 10, focal: 50, wavelength: 4, range: 2.5 });
@@ -277,4 +313,7 @@ test('system config normalisation and URL round-trip', () => {
   const search = systemToSearch(s);
   assert.deepEqual(systemFromSearch(search), s);
   assert.equal(systemFromSearch('?res=640x480&wl=8').wavelength, 8);
+  const merged = systemToSearch(s, '?mtf-fnumber=4');
+  assert.deepEqual(systemFromSearch(merged), s);
+  assert.equal(new URLSearchParams(merged).get('mtf-fnumber'), '4', 'tool params survive a System write');
 });

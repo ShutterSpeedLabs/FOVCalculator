@@ -36,3 +36,24 @@ export function applySettings(saved, current) {
   }
   return next;
 }
+
+/** Read query parameter values for the given element ids. */
+export function toolValuesFromSearch(search, ids) {
+  const q = new URLSearchParams(search);
+  const out = {};
+  for (const id of ids) {
+    if (q.has(id)) out[id] = q.get(id);
+  }
+  return out;
+}
+
+/** Merge values into a search string, keeping unrelated parameters. */
+export function mergeSearch(search, values) {
+  const q = new URLSearchParams(search);
+  for (const [key, value] of Object.entries(values)) {
+    if (value == null || value === '') q.delete(key);
+    else q.set(key, String(value));
+  }
+  const s = q.toString();
+  return s ? '?' + s : '';
+}

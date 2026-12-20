@@ -61,8 +61,9 @@ export function systemFromSearch(search = '') {
   return out;
 }
 
-export function systemToSearch(system) {
-  const q = new URLSearchParams();
+/** System parameters as a query string, merged into any existing search. */
+export function systemToSearch(system, search = '') {
+  const q = new URLSearchParams(search);
   q.set('res', system.width + 'x' + system.height);
   q.set('pitch', String(system.pitch));
   q.set('focal', String(system.focal));

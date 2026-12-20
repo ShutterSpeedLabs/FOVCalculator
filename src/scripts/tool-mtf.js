@@ -1,7 +1,7 @@
 import { initSystemPanel } from './system-panel.js';
 import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
-import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve } from '../lib/tools.js';
+import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve, angleToImageFrequency } from '../lib/tools.js';
 
 const num = (id, fallback = 0) => {
   const el = document.getElementById(id);
@@ -79,6 +79,9 @@ function render(sys) {
   document.getElementById('mtf-nyquist').textContent = atNyq.total.toFixed(3);
   document.getElementById('mtf-nyquist-sub').textContent = 'ν = ' + nyq.toFixed(3) + ' cy/mrad';
   document.getElementById('mtf50').textContent = nu50 > 0 ? nu50.toFixed(3) : '—';
+  document.getElementById('mtf50-sub').textContent = nu50 > 0
+    ? 'cy/mrad · ' + angleToImageFrequency(nu50, c.focalMm).toFixed(1) + ' lp/mm'
+    : 'cy/mrad';
   document.getElementById('mtf-airy').textContent = airyPx.toFixed(2);
   document.getElementById('mtf-airy-sub').textContent = '2.44·λ·f/# / pitch';
 
@@ -91,7 +94,7 @@ function render(sys) {
   ];
   document.getElementById('mtf-table').innerHTML = rows.map(([name, nu]) => {
     const b = mtfBudget(c, Math.min(nu, cutoff));
-    return '<tr><td>' + name + '</td><td>' + nu.toFixed(3) + '</td><td>' + b.total.toFixed(3) + '</td><td>' + b.diffraction.toFixed(3) + '</td><td>' + b.detector.toFixed(3) + '</td><td>' + b.motion.toFixed(3) + '</td></tr>';
+    return '<tr><td>' + name + '</td><td>' + nu.toFixed(3) + '</td><td>' + angleToImageFrequency(nu, c.focalMm).toFixed(1) + '</td><td>' + b.total.toFixed(3) + '</td><td>' + b.diffraction.toFixed(3) + '</td><td>' + b.detector.toFixed(3) + '</td><td>' + b.motion.toFixed(3) + '</td></tr>';
   }).join('');
 }
 

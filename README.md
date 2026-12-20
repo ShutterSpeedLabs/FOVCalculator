@@ -19,7 +19,7 @@ computed entirely in the browser.
   with a log–log curve plot
 - Multi-target and multi-lens comparison chart, consolidated range matrix and
   τ = exp(−σR) transmission column
-- **Shareable URLs** that encode the full configuration
+- **Shareable URLs** that encode the full configuration, plus each tool's settings
 - Exports: **PDF** (print), **CSV** range matrix
 - **Tool suite** (`/tools/`) sharing one System configuration (sensor, lens,
   wavelength, range) across pages, with per-tool settings remembered:
@@ -103,6 +103,13 @@ Pushing to `main` runs tests, builds the site and deploys `dist/` to GitHub Page
 via `.github/workflows/static.yml`. Repository settings → Pages → Source must be
 **GitHub Actions**.
 
+### Analytics (optional)
+
+No analytics ships by default. To enable the privacy-friendly GoatCounter counter,
+set a repository variable `GOATCOUNTER_SITE` (Settings → Variables) or export
+`PUBLIC_GOATCOUNTER_SITE` for a local build (see `.env.example`). GoatCounter is
+cookie-free and counts page views only; the method page documents this.
+
 ### Custom domain
 
 1. Add a file `public/CNAME` containing the domain (e.g. `fov.example.com`).
@@ -115,6 +122,10 @@ via `.github/workflows/static.yml`. Repository settings → Pages → Source mus
 - Johnson, J. (1958) — Analysis of image forming systems
 - Lloyd, J. M. (1975) — *Thermal Imaging Systems*
 - Vollmerhausen, R. & Jacobs, E. (2004) — TTP metric, US Army NVESD
+- Born, M. & Wolf, E. (1999) — *Principles of Optics* (Airy, Rayleigh, Sparrow criteria)
+- Koschmieder, H. (1924) — Theorie der horizontalen Sichtweite
+- CIE 018:2019 / CIE 017:2020 — photopic V(λ) and photometric quantities
+- ISO 12233 — spatial-frequency response (MTF) conventions
 
 ## Disclaimer
 

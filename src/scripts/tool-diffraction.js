@@ -1,6 +1,6 @@
 import { initSystemPanel } from './system-panel.js';
 import { initToolSettings } from './tool-settings.js';
-import { airyDiameterUm, airyRadiusUm, rayleighUrad, dawesArcsec, cutoffCyclesPerMm, pixelsPerAiry } from '../lib/tools.js';
+import { airyDiameterUm, airyRadiusUm, rayleighUrad, dawesArcsec, cutoffCyclesPerMm, pixelsPerAiry, sparrowUrad } from '../lib/tools.js';
 
 const num = (id, fallback) => {
   const el = document.getElementById(id);
@@ -21,7 +21,7 @@ function render(sys) {
   const airy = airyDiameterUm(wl, N);
   const radius = airyRadiusUm(wl, N);
   const rayleigh = rayleighUrad(wl, aperture);
-  const dawes = dawesArcsec(aperture);
+  const dawes = dawesArcsec(aperture, wl);
   const cutoff = cutoffCyclesPerMm(wl);
   const ppa = pixelsPerAiry(system.pitch, wl, N);
 
@@ -29,6 +29,7 @@ function render(sys) {
   document.getElementById('diff-radius').textContent = fmt(radius, 2) + ' µm';
   document.getElementById('diff-rayleigh').textContent = fmt(rayleigh, 1) + ' µrad';
   document.getElementById('diff-dawes').textContent = fmt(dawes, 2) + '″';
+  document.getElementById('diff-sparrow').textContent = fmt(sparrowUrad(wl, aperture), 1) + ' µrad';
   document.getElementById('diff-cutoff').textContent = fmt(cutoff, 1);
   document.getElementById('diff-ppa').textContent = fmt(ppa, 2) + ' px';
 
@@ -36,7 +37,8 @@ function render(sys) {
   document.getElementById('diff-table').innerHTML = series.map((f) => {
     const d = airyDiameterUm(wl, f);
     return '<tr><td>f/' + f + '</td><td>' + fmt(d, 2) + '</td><td>' + fmt(d / system.pitch, 2) +
-      '</td><td>' + fmt(rayleighUrad(wl, system.focal / f), 1) + '</td><td>' + fmt(dawesArcsec(system.focal / f), 2) + '</td></tr>';
+      '</td><td>' + fmt(rayleighUrad(wl, system.focal / f), 1) + '</td><td>' + fmt(sparrowUrad(wl, system.focal / f), 1) +
+      '</td><td>' + fmt(dawesArcsec(system.focal / f, wl), 2) + '</td></tr>';
   }).join('');
 }
 

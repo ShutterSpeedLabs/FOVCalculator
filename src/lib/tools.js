@@ -306,9 +306,9 @@ export function rayleighUrad(wavelengthUm, apertureMm) {
   return (1.22 * wavelengthUm * 1e-3 * 1e6) / apertureMm;
 }
 
-/** Dawes empirical limit (arcsec): 116 / D(mm). */
-export function dawesArcsec(apertureMm) {
-  return apertureMm > 0 ? 116 / apertureMm : Infinity;
+/** Dawes empirical limit (arcsec): 116 / D(mm) at 550 nm, scaled with wavelength. */
+export function dawesArcsec(apertureMm, wavelengthUm = 0.55) {
+  return apertureMm > 0 ? (116 / apertureMm) * (wavelengthUm / 0.55) : Infinity;
 }
 
 /** Diffraction cut-off spatial frequency (cycles/mm): 1 / λ(mm). */
@@ -319,6 +319,63 @@ export function cutoffCyclesPerMm(wavelengthUm) {
 /** Detector pixels across the Airy diameter. */
 export function pixelsPerAiry(pitchUm, wavelengthUm, fNumber) {
   return pitchUm > 0 ? airyDiameterUm(wavelengthUm, fNumber) / pitchUm : Infinity;
+}
+
+/** Angular frequency (cy/mrad) → image-plane frequency (cy/mm) for focal f (mm). */
+export function angleToImageFrequency(nuPerMrad, focalMm) {
+  return focalMm > 0 ? (nuPerMrad * 1000) / focalMm : Infinity;
+}
+
+/** Bessel J1 (series near the axis, asymptotic far out). */
+function besselJ1(x) {
+  const ax = Math.abs(x);
+  if (ax < 12) {
+    let term = x / 2;
+    let sum = term;
+    for (let k = 1; k < 40; k++) {
+      term *= -(x * x) / (4 * k * (k + 1));
+      sum += term;
+      if (Math.abs(term) < 1e-16) break;
+    }
+    return sum;
+  }
+  return Math.sqrt(2 / (Math.PI * ax)) * Math.cos(ax - (3 * Math.PI) / 4) * Math.sign(x || 1);
+}
+
+/** Normalised Airy intensity for x = π·θ·D/λ. */
+export function airyIntensity(x) {
+  if (x === 0) return 1;
+  const v = (2 * besselJ1(x)) / x;
+  return v * v;
+}
+
+/** Sparrow separation in x units (2 × the first inflection of the Airy profile). */
+export function sparrowX() {
+  const second = (x) => airyIntensity(x + 1e-4) - 2 * airyIntensity(x) + airyIntensity(x - 1e-4);
+  let lo = 0.2;
+  let hi = 3.8;
+  let prev = lo;
+  for (let x = lo; x <= hi; x += 0.01) {
+    if (second(prev) < 0 && second(x) >= 0) {
+      lo = prev;
+      hi = x;
+      break;
+    }
+    prev = x;
+  }
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (second(mid) < 0) lo = mid;
+    else hi = mid;
+  }
+  return 2 * ((lo + hi) / 2);
+}
+
+/** Sparrow angular resolution (µrad) for a circular aperture. */
+export function sparrowUrad(wavelengthUm, apertureMm) {
+  if (!(apertureMm > 0)) return Infinity;
+  const thetaRad = (sparrowX() * wavelengthUm * 1e-6) / (Math.PI * apertureMm * 1e-3);
+  return thetaRad * 1e6;
 }
 
 /* ---------------- Depth of field & focus ---------------- */
