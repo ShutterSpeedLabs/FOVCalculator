@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BASE as base } from '../lib/url.js';
+
+const title = 'Page not found · FOVLab';
+const description = 'That page does not exist. Browse the FOVLab EO/IR calculator, the optics and sensor tools, or the method and references.';
+---
+<BaseLayout title={title} description={description} path="404/">
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>404 · Page not found</h1>
+        <p>That page isn't here. It may have moved when FOVLab switched to its own domain.</p>
+      </div>
+    </div>
+
+    <p>Try one of these instead:</p>
+    <ul>
+      <li><a href={base}>EO/IR range performance calculator</a></li>
+      <li><a href={base + 'tools/'}>All optics and sensor tools</a></li>
+      <li><a href={base + 'method/'}>Method &amp; references</a></li>
+    </ul>
+  </main>
+
+  <script is:inline>
+    // Old links may still point at the github.io project path.
+    if (location.hostname.endsWith('github.io')) {
+      location.replace('https://fovlab.shutterspeedlabs.com/');
+    }
+  </script>
+</BaseLayout>

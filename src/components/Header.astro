@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { BASE as base } from '../lib/url.js';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCalc = path.endsWith('FOVCalculator') || path === '/' || path.endsWith('/index');
+const isCalc = path === '/' || path.endsWith('/index');
 const isMethod = path.includes('method');
 const isTools = path.includes('/tools');
 ---

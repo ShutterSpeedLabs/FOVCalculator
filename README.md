@@ -7,7 +7,7 @@ built on **STANAG 4347 Ed.1** (Annex A/B MRTD intersection) with a **Johnson cri
 legacy mode. Field of view, IFOV, D/R/I ranges and a printable STANAG report are
 computed entirely in the browser.
 
-**Live:** https://shutterspeedlabs.github.io/FOVCalculator/
+**Live:** https://fovlab.shutterspeedlabs.com/
 
 ## Features
 
@@ -64,7 +64,7 @@ Requires Node 24+.
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/FOVCalculator/
+npm run dev      # http://localhost:4321/
 npm test         # unit tests for the math engine (node:test)
 npm run build    # static output in dist/
 npm run preview  # serve the production build
@@ -99,8 +99,9 @@ scripts/generate-assets.mjs  regenerates PNG icons and the OG card via sharp
 
 ## Deployment
 
-Pushing to `main` runs tests, builds the site and deploys `dist/` to GitHub Pages
-via `.github/workflows/static.yml`. Repository settings → Pages → Source must be
+Pushing to `main` runs tests and `astro check`, builds the site, checks internal
+links and runs a Lighthouse audit, then deploys `dist/` to GitHub Pages via
+`.github/workflows/static.yml`. Repository settings → Pages → Source must be
 **GitHub Actions**.
 
 ### Analytics (optional)
@@ -112,9 +113,14 @@ cookie-free and counts page views only; the method page documents this.
 
 ### Custom domain
 
-1. Add a file `public/CNAME` containing the domain (e.g. `fov.example.com`).
-2. Set `site` to `https://fov.example.com` (and remove `base`) in `astro.config.mjs`.
-3. Configure the DNS record for GitHub Pages.
+The site is served at `https://fovlab.shutterspeedlabs.com/`:
+
+1. `public/CNAME` contains the domain.
+2. `site` in `astro.config.mjs` is the domain, with no `base` (the site lives at the root).
+3. DNS: a `CNAME` record for `fovlab` pointing at `shutterspeedlabs.github.io`.
+
+GitHub Pages redirects the old `shutterspeedlabs.github.io/FOVCalculator/` URL to the
+custom domain; the 404 page also forwards leftover `github.io` links.
 
 ## Standards & references
 
@@ -133,4 +139,4 @@ This tool is an engineering aid. It does not replace laboratory MRTD measurement
 spectral atmospheric modelling or formal acceptance testing. 70% / 90% values are
 non-STANAG TTPF extensions.
 
-Designed by Puran Dhakrey · © ShutterSpeed Labs
+© ShutterSpeed Labs

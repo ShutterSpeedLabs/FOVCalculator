@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Privacy · FOVLab';
+const description = 'What FOVLab stores and what it does not: no accounts, no advertising cookies, on-device settings only, and privacy-friendly page counts.';
+---
+<BaseLayout title={title} description={description} path="privacy/">
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Privacy</h1>
+        <p>Short version: no accounts, no ads, no tracking cookies.</p>
+      </div>
+    </div>
+
+    <h2>What stays on your device</h2>
+    <p>Theme choice and tool settings are saved in your browser's <code>localStorage</code> so they survive a reload. Share links put the configuration in the URL itself. The service worker caches the app for offline use. None of this is sent anywhere; clearing site data removes it.</p>
+
+    <h2>What is never collected</h2>
+    <p>There are no accounts, no uploads, and no databases of calculations. Everything you enter is computed in your browser, and the PDF and CSV exports are generated locally.</p>
+
+    <h2>Analytics</h2>
+    <p>Page views are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a> when analytics is enabled: aggregate counts only, no cookies, no cross-site tracking, and no profile of individual visitors. Referrers and browser type may be summarised in aggregate.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or corrections: <a href="https://github.com/ShutterSpeedLabs/FOVCalculator/issues" rel="noopener">open an issue on GitHub</a>.</p>
+
+    <p class="mono">Last updated: December 2026</p>
+  </main>
+</BaseLayout>

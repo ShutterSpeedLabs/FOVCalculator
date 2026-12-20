@@ -14,7 +14,7 @@ interface Props {
 }
 const { title, description, path = '' } = Astro.props;
 
-const site = Astro.site ?? new URL('https://shutterspeedlabs.github.io/');
+const site = Astro.site ?? new URL('https://fovlab.shutterspeedlabs.com/');
 const canonical = new URL(base + path, site).href;
 const ogImage = new URL(base + 'og-image.png', site).href;
 
@@ -42,11 +42,10 @@ const jsonLd = {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="author" content="Puran Dhakrey" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href={canonical} />
-  <meta name="theme-color" content="#060a13" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f2f6fc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
 
   <link rel="icon" href={base + 'favicon.svg'} type="image/svg+xml" />
   <link rel="icon" href={base + 'favicon.ico'} sizes="any" />

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shutterspeedlabs.github.io/FOVCalculator/sitemap-index.xml
+Sitemap: https://fovlab.shutterspeedlabs.com/sitemap-index.xml

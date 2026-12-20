@@ -4,16 +4,16 @@
 Free, fully static EO/IR and camera system design calculators for engineers, students and
 integration teams. Deployed on GitHub Pages.
 
-- Live: https://shutterspeedlabs.github.io/FOVCalculator/
+- Live: https://fovlab.shutterspeedlabs.com/
 - Repo: https://github.com/ShutterSpeedLabs/FOVCalculator
-- Brand: FOVLab (blue/cyan). Designed by Puran Dhakrey, © ShutterSpeed Labs.
+- Brand: FOVLab (blue/cyan). © ShutterSpeed Labs.
 
 ## Stack
 - Astro 7 (static output), vanilla JS modules, no framework, no backend, no database.
 - Fonts: Inter Variable + JetBrains Mono via @fontsource.
 - PWA: manifest + service worker (network-first navigations, cache-first hashed assets).
 - Analytics: optional GoatCounter via PUBLIC_GOATCOUNTER_SITE (none by default).
-- Deploy: `.github/workflows/static.yml` → tests → build → GitHub Pages (dist/).
+- Deploy: `.github/workflows/static.yml` → tests + astro check → build → link check + Lighthouse → GitHub Pages (dist/).
 
 ## Layout of the code
 - `src/lib/math.js` — pure EO/IR engine (STANAG 4347, Johnson, MRTD).
@@ -53,8 +53,14 @@ integration teams. Deployed on GitHub Pages.
 - Validation: 36 unit tests, 19 pages, browser checks on every page (no console
   errors), input fuzzing, URL round-trips, persistence, theme toggle, CSV export,
   share fallback, structural accessibility audit.
+- Custom domain migration: fovlab.shutterspeedlabs.com (CNAME, root base), new sensor-chain logo,
+  custom 404 (forwards old github.io links), privacy page, offline link checker, CI gate
+  (tests, astro check, internal links, Lighthouse), Dependabot, pinned Actions.
 - Pushed to remote branch `tools-suite`; `main` deploy pending.
 
 ## Next
-- Push `main` to origin to deploy the current build (user approved deploying).
+- Push `main` to origin to deploy the current build.
+- Set the `GOATCOUNTER_SITE` repository variable if analytics should be live.
+- Watch the Lighthouse budget after the first deploy; it currently warns on performance
+  and fails on accessibility/SEO below 0.9.
 - Possible future work: richer target sets, spectral atmosphere model, more exports.
