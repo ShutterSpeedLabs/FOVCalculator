@@ -20,7 +20,7 @@ computed entirely in the browser.
 - Multi-target and multi-lens comparison chart, consolidated range matrix and
   τ = exp(−σR) transmission column
 - **Shareable URLs** that encode the full configuration
-- Exports: **PDF** (print), **TXT** report, **CSV** range matrix
+- Exports: **PDF** (print), **CSV** range matrix
 - Dark / light themes, responsive layout, keyboard and screen-reader friendly
 - **PWA**: installable and works offline (service worker)
 - No backend, no database, no cookies, no third-party requests at runtime

@@ -13,7 +13,6 @@ import { BASE } from '../lib/url.js';
 let customFocalLengths = [];
 let mrtdH = [];
 let mrtdV = [];
-let lastReport = '';
 let lastChartData = null;
 let lastComputed = null;
 
@@ -119,7 +118,6 @@ function showWarning(message) {
     document.getElementById(id).textContent = '';
   });
   lastChartData = null;
-  lastReport = '';
   lastComputed = null;
   document.getElementById('chart-hint').textContent = '';
   document.getElementById('chart-legend').innerHTML = '';
@@ -562,38 +560,8 @@ function recalculate() {
   document.getElementById('method-content').insertAdjacentHTML('beforeend',
     '<p><a href="' + BASE + 'method/">Read the full method, assumptions and references →</a></p>');
 
-  /* ---- Downloadable report ---- */
-  lastReport = buildReportText(v, result, isStanag, prob);
+  /* ---- Keep the URL in sync so the configuration can be shared ---- */
   writeStateToUrl(v);
-}
-
-function buildReportText(v, result, isStanag, prob) {
-  const { optics, tasks, rows, stanagReport } = result;
-  const lines = [];
-  lines.push('EO/IR Sensor Performance Calculator — Results');
-  lines.push('Generated: ' + new Date().toLocaleString());
-  lines.push('Criteria model: ' + (isStanag ? 'STANAG 4347 Ed.1 (1/3/6 lp @50%)' : 'Johnson legacy (1/4/6.4 lp @50%)'));
-  lines.push('Resolution: ' + v.width + 'x' + v.height + ' px; pitch: ' + fmtNumber(v.pitch) + ' µm');
-  lines.push('Focal lengths (mm): ' + v.focalLengths.map(fmtNumber).join(', '));
-  lines.push('Targets: ' + v.targets.map((t) => t.label + ' (' + t.cd.toFixed(2) + ' m)').join(', '));
-  lines.push('Probability focus: ' + prob + '%' + (prob !== '50' ? ' (non-STANAG extension)' : ''));
-  lines.push('Task set: ' + (v.taskSet === 'dori' ? 'D/O/R/I' : 'D/R/I'));
-  lines.push('Atmosphere: ' + v.atmosphere.label);
-  lines.push('MRTD method: ' + v.mrtdMethod + '; ΔT0 = ' + fmtNumber(v.dt0) + ' K at ' + fmtNumber(v.bg) + ' K');
-  lines.push('');
-  lines.push('FOV/IFOV: ' + optics.map((o) => fmtNumber(o.f) + 'mm ' + o.hFov.toFixed(2) + 'x' + o.vFov.toFixed(2) + 'deg ' + o.ifovMrad.toFixed(3) + 'mrad ' + o.cyPerMrad.toFixed(3) + 'cy/mrad').join(' | '));
-  lines.push('');
-  lines.push('Criteria: ' + tasks.map((t) => t.task + ' ' + [t.lp50, t.lp70, t.lp90].map(fmtPx).join('/') + ' lp').join(' | '));
-  lines.push('');
-  lines.push('Target\tFocal(mm)\tTask\tR50(km)\tR70(km)\tR90(km)\ttau@focus');
-  rows.forEach((r) => lines.push([r.target.label, fmtNumber(r.f), r.task.task,
-    isFinite(r.r50) ? r.r50.toFixed(3) : 'inf',
-    isFinite(r.r70) ? r.r70.toFixed(3) : 'inf',
-    isFinite(r.r90) ? r.r90.toFixed(3) : 'inf',
-    r.tau === null ? '-' : r.tau.toFixed(3)].join('\t')));
-  lines.push('');
-  lines.push('STANAG reference report: D ' + fmtKm(stanagReport.detection) + ', R ' + fmtKm(stanagReport.recognition) + ', I ' + fmtKm(stanagReport.identification) + '; ' + v.atmosphere.label + '; MRTD ' + v.mrtdMethod + '.');
-  return lines.join('\r\n');
 }
 
 function csvEscape(value) {
@@ -813,12 +781,6 @@ function init() {
   document.getElementById('chart-target').addEventListener('change', renderChart);
   document.getElementById('export-pdf').addEventListener('click', () => window.print());
   document.getElementById('calculate-button').addEventListener('click', recalculate);
-  document.getElementById('download-button').addEventListener('click', () => {
-    if (!lastReport) recalculate();
-    if (!lastReport) { toast('Nothing to download — fix the highlighted input errors first.'); return; }
-    download('fov-dri-results.txt', lastReport, 'text/plain');
-    toast('Results downloaded (.txt)');
-  });
   document.getElementById('download-csv').addEventListener('click', () => {
     const csv = buildCsv();
     if (!csv) { toast('Nothing to export yet.'); return; }
