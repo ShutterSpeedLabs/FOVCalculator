@@ -52,9 +52,15 @@ integration teams. Deployed on GitHub Pages.
 - 28 unit tests passing; 14 pages build; all new pages verified in the browser.
 - Pushed to remote branch `tools-suite` (main not pushed: a main push auto-deploys).
 
+- Packs B and C complete: blackbody & band radiance, radiometric chain,
+  exposure/SNR/dynamic range, photometry ↔ radiometry, Gaussian beam propagation.
+- Link-budget extended with pulse train (PRF, averaging, square/Gaussian waveform).
+- Theme toggle moved to a shared script (was calculator-only, dead on tool pages).
+- The full catalog is now live: 17 tools. 34 unit tests, 19 pages, all verified.
+
 ## Next
 - Merge/push `tools-suite` to main (deploys via the Pages workflow) when the user approves.
-- Next pack candidates: B radiometry & photometry, C lasers & beams.
+- Possible future work: per-tool URL state, analytics, more standards.
 
 ## Open questions
 - Default laser/detector values for the link budget (currently illustrative engineering values).

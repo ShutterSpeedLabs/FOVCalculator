@@ -1,0 +1,72 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Photometry ↔ radiometry calculator · FOVLab';
+const description = 'Convert between photometric and radiometric units: photopic luminosity V(λ), luminous efficacy, lux to irradiance, watts to lumens and radiance to luminance for monochromatic light.';
+---
+<ToolLayout title={title} description={description} heading="Photometry ↔ radiometry" sub="V(λ) · luminous efficacy · lux ↔ W/m² · lumens ↔ watts">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Monochromatic light</h2><p class="group-sub">Wavelength and quantities</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="field">
+          <div class="field-label"><span>Wavelength</span><span class="badge">nm</span></div>
+          <input type="number" min="300" step="5" value="550" class="field-input" id="ph-wl" aria-label="Wavelength in nanometres" />
+          <div class="hint">System wavelength: <span id="ph-sys-wl">—</span></div>
+        </div>
+        <div class="input-grid" style="margin-top:10px">
+          <div class="field">
+            <div class="field-label"><span>Illuminance</span><span class="badge">lx</span></div>
+            <input type="number" min="0" step="100" value="1000" class="field-input" id="ph-lux" aria-label="Illuminance in lux" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Radiant flux</span><span class="badge">W</span></div>
+            <input type="number" min="0" step="0.1" value="1" class="field-input" id="ph-watt" aria-label="Radiant flux in watts" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <div class="field-label"><span>Radiance</span><span class="badge">W/m²·sr</span></div>
+          <input type="number" min="0" step="0.1" value="1" class="field-input" id="ph-rad" aria-label="Radiance in watts per square metre per steradian" />
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">V(λ)</div><div class="v" id="ph-v">—</div><div class="s">photopic</div></div>
+      <div class="metric"><div class="k">Efficacy</div><div class="v" id="ph-k">—</div><div class="s">683·V(λ)</div></div>
+      <div class="metric"><div class="k">Lux → irradiance</div><div class="v" id="ph-lux-irr">—</div><div class="s">E = lux / K</div></div>
+      <div class="metric"><div class="k">Watts → lumens</div><div class="v" id="ph-watts-lm">—</div><div class="s">Φ_v = Φ_e·K</div></div>
+      <div class="metric"><div class="k">Radiance → luminance</div><div class="v" id="ph-lum">—</div><div class="s">L_v = L_e·K</div></div>
+      <div class="metric"><div class="k">Round trip</div><div class="v" id="ph-irr-lux">—</div><div class="s">irradiance → lux</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Luminosity series</h2><p class="panel-sub">CIE 1924 photopic function and derived conversions</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>λ</th><th>V(λ)</th><th>K (lm/W)</th><th>W/m² per 1000 lx</th><th>lm per watt</th></tr></thead>
+          <tbody id="ph-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Photometric conversions</h4>
+    <div class="formula">K(λ) = 683 · V(λ)      (lm/W)
+E [W/m²] = lux / K(λ)
+Φ_v [lm] = Φ_e [W] · K(λ)
+L_v [cd/m²] = L_e [W/m²·sr] · K(λ)</div>
+    <p>These conversions are exact only for monochromatic light at the chosen wavelength. For broadband sources the photometric quantity is the spectral integral weighted by V(λ). V(λ) is the CIE 1924 photopic function, interpolated from its 10 nm table.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-photometry.js';
+</script>

@@ -9,6 +9,12 @@ import {
   coneSolidAngle, etendue, coneHalfAngle, lagrangeInvariant, etendueCoupling,
   airyDiameterUm, airyRadiusUm, rayleighUrad, dawesArcsec, cutoffCyclesPerMm, pixelsPerAiry,
   hyperfocalMm, depthOfField, sensorSizeMm, imageCircleCoverage, sensorSummary,
+  wienPeakUm, planckSpectralRadiance, bandRadiance, bandExitance, bandFraction, totalExitance,
+  photonEnergyJ, imageIrradiance, photonFluxPerArea, radiometricChain, wellFill, saturationExposureMs,
+  noiseBudget, dynamicRangeDb, dynamicRangeBits,
+  photopicV, luminousEfficacy, luxToIrradiance, wattToLumens, radianceToLuminance, irradianceToLux,
+  rayleighRangeM, beamRadiusMm, divergenceMrad, peakIntensity, focusedWaistMm,
+  averagedSnr, unambiguousRangeKm, averagePowerW,
 } from '../src/lib/tools.js';
 import { normalizeSystem, systemFromSearch, systemToSearch, SYSTEM_DEFAULTS } from '../src/lib/system.js';
 import { parseStore, mergeToolSettings, settingsFor, applySettings } from '../src/lib/persist.js';
@@ -173,6 +179,83 @@ test('sensor format and image-circle coverage', () => {
   assert.ok(Math.abs(sum.megapixels - 2.0736) < 1e-9);
   assert.equal(sum.aspectLabel, '16:9');
   assert.equal(sensorSummary(640, 480).aspectLabel, '4:3');
+});
+
+test('blackbody: Wien peak, Planck radiance and band fraction', () => {
+  assert.ok(Math.abs(wienPeakUm(300) - 9.6592) < 0.001);
+  assert.ok(wienPeakUm(5800) > 0.4 && wienPeakUm(5800) < 0.6);
+  const L300 = planckSpectralRadiance(300, 10);
+  assert.ok(L300 > 0);
+  assert.ok(planckSpectralRadiance(300, 10) < planckSpectralRadiance(400, 10), 'hotter body radiates more at 10 µm');
+  assert.ok(Math.abs(totalExitance(300) - 5.670374419e-8 * 300 ** 4) < 1e-9);
+  const wide = bandFraction(300, 0.1, 1000, 4000);
+  assert.ok(Math.abs(wide - 1) < 0.01, 'almost all exitance in a huge band, got ' + wide);
+  const lwir = bandFraction(300, 8, 12);
+  assert.ok(lwir > 0 && lwir < wide);
+  assert.ok(bandFraction(300, 8, 12) < bandFraction(300, 4, 20), 'wider band holds more');
+  assert.ok(bandExitance(300, 8, 12) > 0);
+  assert.ok(Math.abs(bandRadiance(300, 12, 8) - bandRadiance(300, 8, 12)) < 1e-12, 'band order does not matter');
+});
+
+test('radiometric chain: irradiance, photons and electrons', () => {
+  const L = 1;
+  assert.ok(Math.abs(imageIrradiance(L, 2, 0, 1) - Math.PI / 16) < 1e-12);
+  assert.ok(imageIrradiance(L, 2, 0, 1) > imageIrradiance(L, 4, 0, 1), 'faster lens, more light');
+  const e = photonEnergyJ(1);
+  assert.ok(Math.abs(e - 1.98644586e-19) < 1e-25);
+  const chain = radiometricChain({ radiance: 1, fNumber: 2, pitchUm: 12, exposureMs: 10, qe: 0.8, wavelengthUm: 10 });
+  assert.ok(chain.photons > 0 && chain.electrons > 0);
+  assert.ok(Math.abs(chain.electrons - chain.photons * 0.8) < 1e-12);
+  assert.equal(wellFill(5000, 10000), 0.5);
+  assert.equal(saturationExposureMs(10000, 5000), 2);
+  assert.equal(saturationExposureMs(10000, 0), Infinity);
+});
+
+test('noise budget and dynamic range', () => {
+  const shotOnly = noiseBudget(100, 0, 0);
+  assert.ok(Math.abs(shotOnly.snr - 10) < 1e-12);
+  const withRead = noiseBudget(100, 5, 0);
+  assert.ok(Math.abs(withRead.total - Math.sqrt(125)) < 1e-12);
+  assert.ok(Math.abs(withRead.snrDb - 20 * Math.log10(100 / Math.sqrt(125))) < 1e-12);
+  const dr = dynamicRangeDb(20000, 5);
+  assert.ok(Math.abs(dr - 72.0412) < 0.001);
+  assert.ok(Math.abs(dynamicRangeBits(dr) - dr / 6.0206) < 1e-3);
+  assert.equal(dynamicRangeDb(20000, 0), Infinity);
+});
+
+test('photometry: photopic V and monochromatic conversions', () => {
+  assert.ok(photopicV(555) > 0.99 && photopicV(555) <= 1);
+  assert.equal(photopicV(300), 0);
+  assert.equal(photopicV(900), 0);
+  assert.ok(photopicV(510) > photopicV(620), 'green is brighter than red per watt');
+  assert.ok(Math.abs(luminousEfficacy(555) - 683 * photopicV(555)) < 1e-12);
+  const irr = luxToIrradiance(679.5, 555);
+  assert.ok(Math.abs(irr - 679.5 / (683 * photopicV(555))) < 1e-12);
+  assert.ok(Math.abs(wattToLumens(2, 555) - 2 * 683 * photopicV(555)) < 1e-12);
+  assert.ok(Math.abs(radianceToLuminance(3, 555) - 3 * 683 * photopicV(555)) < 1e-12);
+  assert.ok(Math.abs(irradianceToLux(irr, 555) - 679.5) < 1e-9);
+  assert.equal(luxToIrradiance(100, 300), Infinity);
+});
+
+test('Gaussian beam: Rayleigh range, expansion and divergence', () => {
+  const zR = rayleighRangeM(1, 1.06);
+  assert.ok(Math.abs(zR - (Math.PI * 1e-6) / 1.06e-6) < 1e-12);
+  assert.ok(Math.abs(beamRadiusMm(1, zR, zR) - Math.SQRT2) < 1e-12);
+  assert.equal(beamRadiusMm(1, 0, zR), 1);
+  const div = divergenceMrad(1, 1.06);
+  assert.ok(Math.abs(div - (1.06e-6 / (Math.PI * 1e-3)) * 1000) < 1e-12);
+  assert.ok(peakIntensity(1, 1.06, 1) > 0);
+  assert.ok(focusedWaistMm(5, 35, 1.06) > 0);
+  assert.ok(focusedWaistMm(5, 35, 1.06) < 5, 'focusing shrinks the waist');
+  assert.ok(Math.abs(focusedWaistMm(1, 35, 10) - 0.111) < 0.005, 'focused waist in mm, got ' + focusedWaistMm(1, 35, 10));
+});
+
+test('link-budget variants: averaging, PRF and average power', () => {
+  assert.equal(averagedSnr(10, 100), 100);
+  assert.equal(averagedSnr(10, 1), 10);
+  assert.ok(Math.abs(unambiguousRangeKm(10000) - 14.9896) < 0.001);
+  assert.equal(unambiguousRangeKm(0), Infinity);
+  assert.ok(Math.abs(averagePowerW(1000, 100, 1000) - 0.1) < 1e-12);
 });
 
 test('tool settings store: parse, merge and apply', () => {

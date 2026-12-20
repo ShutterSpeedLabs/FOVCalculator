@@ -1,0 +1,68 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Blackbody & band radiance calculator · FOVLab';
+const description = 'Planck blackbody calculator: spectral radiance, Wien peak wavelength, band-integrated radiance and exitance, and the fraction of total power in a waveband.';
+---
+<ToolLayout title={title} description={description} heading="Blackbody & band radiance" sub="Planck · Wien peak · in-band radiance and fraction">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Source</h2><p class="group-sub">Temperature and waveband</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="field">
+          <div class="field-label"><span>Temperature</span><span class="badge">K</span></div>
+          <input type="number" min="1" step="10" value="300" class="field-input" id="bb-temp" aria-label="Blackbody temperature in kelvin" />
+        </div>
+        <div class="input-grid" style="margin-top:10px">
+          <div class="field">
+            <div class="field-label"><span>Band start</span><span class="badge">µm</span></div>
+            <input type="number" min="0.05" step="0.5" value="8" class="field-input" id="bb-l1" aria-label="Band start wavelength in micrometres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Band end</span><span class="badge">µm</span></div>
+            <input type="number" min="0.05" step="0.5" value="12" class="field-input" id="bb-l2" aria-label="Band end wavelength in micrometres" />
+          </div>
+        </div>
+        <p class="hint">Spectral radiance is also evaluated at the System wavelength above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Wien peak</div><div class="v" id="bb-peak">—</div><div class="s">2898 / T</div></div>
+      <div class="metric"><div class="k">Lλ at System λ</div><div class="v" id="bb-spectral">—</div><div class="s">W/m²·sr·µm</div></div>
+      <div class="metric"><div class="k">Band radiance</div><div class="v" id="bb-band">—</div><div class="s">W/m²·sr · <span id="bb-band-label">—</span></div></div>
+      <div class="metric"><div class="k">Band exitance</div><div class="v" id="bb-exitance">—</div><div class="s">W/m² (π·L)</div></div>
+      <div class="metric"><div class="k">In-band fraction</div><div class="v" id="bb-fraction">—</div><div class="s">of σT⁴</div></div>
+      <div class="metric"><div class="k">Total exitance</div><div class="v" id="bb-total">—</div><div class="s">σT⁴</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Temperature series</h2><p class="panel-sub">Peak, spectral and band radiance for the current band</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>T</th><th>Wien peak (µm)</th><th>Lλ at System λ</th><th>Band radiance</th><th>In-band fraction</th></tr></thead>
+          <tbody id="bb-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Planck's law</h4>
+    <div class="formula">Lλ(T,λ) = 2hc² / λ⁵ · 1 / (e^(hc/λkT) − 1)
+λ_peak = b / T          (b = 2897.8 µm·K)
+M = π · ∫ Lλ dλ        (Lambertian exitance)
+fraction = M_band / (σT⁴)</div>
+    <p>Band values are integrated numerically with Simpson's rule. The model is an ideal blackbody; real surfaces are scaled by their emissivity ε. A greybody has the same shape multiplied by ε.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-blackbody.js';
+</script>

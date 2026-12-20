@@ -34,6 +34,14 @@ computed entirely in the browser.
   - **Diffraction & resolution** — Airy disk, Rayleigh, Dawes, cut-off, pixel sampling
   - **Depth of field & focus** — hyperfocal, near/far limits, total DoF
   - **Sensor format & coverage** — physical size, diagonal, image-circle coverage, FOV
+  - **Blackbody & band radiance** — Planck, Wien peak, band integration, in-band fraction
+  - **Radiometric chain** — radiance → irradiance → photons → electrons → well fill
+  - **Exposure, SNR & dynamic range** — shot/dark/read noise budget, DR in dB and bits
+  - **Photometry ↔ radiometry** — V(λ), luminous efficacy, lux ↔ W/m², lumens ↔ watts
+  - **Gaussian beam propagation** — Rayleigh range, expansion, divergence, focused waist
+
+  The laser/LiDAR link budget also covers pulse trains: PRF, pulse averaging and
+  square versus Gaussian waveforms.
 - Dark / light themes, responsive layout, keyboard and screen-reader friendly
 - **PWA**: installable and works offline (service worker)
 - No backend, no database, no cookies, no third-party requests at runtime
@@ -74,6 +82,7 @@ src/
   scripts/calculator.js  DOM wiring, charts, exports, share links
   scripts/system-panel.js  shared System configuration panel
   scripts/tool-settings.js  restores and saves each tool's inputs
+  scripts/theme.js     shared dark/light toggle for every page
   scripts/tool-*.js    one controller per tool page
   components/          Logo, Icon, Header, Footer, SystemPanel
   layouts/BaseLayout.astro  head/meta/OG/JSON-LD/PWA registration

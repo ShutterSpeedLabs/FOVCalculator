@@ -412,24 +412,6 @@ function renderMrtdPlot(hCurve, vCurve) {
   el.innerHTML = svg;
 }
 
-/* ---------------- Theme ---------------- */
-function initTheme() {
-  const root = document.documentElement;
-  const apply = (theme) => {
-    root.dataset.theme = theme;
-    const dark = document.getElementById('theme-dark');
-    const light = document.getElementById('theme-light');
-    dark.classList.toggle('active', theme === 'dark');
-    light.classList.toggle('active', theme === 'light');
-    dark.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-    light.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    try { localStorage.setItem('fov-theme', theme); } catch (e) { /* ignore */ }
-  };
-  apply(root.dataset.theme === 'light' ? 'light' : 'dark');
-  document.getElementById('theme-dark').addEventListener('click', () => apply('dark'));
-  document.getElementById('theme-light').addEventListener('click', () => apply('light'));
-}
-
 function initSteppers() {
   document.querySelectorAll('[data-step-target]').forEach((button) => {
     button.addEventListener('click', function () {
@@ -811,7 +793,6 @@ function init() {
     else window.prompt('Copy this link:', url);
   });
 
-  initTheme();
   initSteppers();
   initSegmentedAria();
   updateCriteriaHint();

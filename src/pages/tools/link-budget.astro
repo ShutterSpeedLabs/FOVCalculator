@@ -82,6 +82,33 @@ const description = 'Laser and LiDAR link budget: beam spot size, target fill, r
         <p class="hint">Wavelength and range come from the System configuration above. Defaults are illustrative, not a specific product.</p>
       </div>
     </details>
+
+    <details class="group" open>
+      <summary>
+        <span class="group-num">04</span>
+        <div><h2 class="group-title">Pulse train</h2><p class="group-sub">PRF, averaging, waveform</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>PRF</span><span class="badge">Hz</span></div>
+            <input type="number" min="0" step="100" value="10000" class="field-input" id="lb-prf" aria-label="Pulse repetition frequency in hertz" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Pulses averaged</span><span class="badge">N</span></div>
+            <input type="number" min="1" step="10" value="100" class="field-input" id="lb-navg" aria-label="Number of pulses averaged" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Waveform</span><span class="badge">shape</span></div>
+            <select class="field-input" id="lb-wave" aria-label="Pulse waveform">
+              <option value="square" selected>Square</option>
+              <option value="gaussian">Gaussian (FWHM)</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">Incoherent averaging improves SNR as √N. Unambiguous range is c / (2·PRF).</p>
+      </div>
+    </details>
   </div>
 
   <div slot="results">
@@ -92,6 +119,9 @@ const description = 'Laser and LiDAR link budget: beam spot size, target fill, r
       <div class="metric"><div class="k">Signal electrons</div><div class="v" id="lb-electrons">—</div><div class="s">per pulse</div></div>
       <div class="metric"><div class="k">SNR</div><div class="v" id="lb-snr">—</div><div class="s" id="lb-snr-db">—</div></div>
       <div class="metric"><div class="k">Maximum range</div><div class="v" id="lb-maxrange">—</div><div class="s" id="lb-maxrange-sub">—</div></div>
+      <div class="metric"><div class="k">Averaged SNR</div><div class="v" id="lb-avgsnr">—</div><div class="s" id="lb-avgsnr-sub">SNR · √N</div></div>
+      <div class="metric"><div class="k">Unambiguous range</div><div class="v" id="lb-unamb">—</div><div class="s">c / (2·PRF)</div></div>
+      <div class="metric"><div class="k">Average power</div><div class="v" id="lb-avgpower">—</div><div class="s">E · PRF</div></div>
     </div>
 
     <section class="panel">
@@ -100,7 +130,7 @@ const description = 'Laser and LiDAR link budget: beam spot size, target fill, r
       </div>
       <div class="table-wrap">
         <table class="data">
-          <thead><tr><th>Range</th><th>Spot (m)</th><th>Fill</th><th>P_r (nW)</th><th>Electrons</th><th>SNR</th><th>SNR (dB)</th></tr></thead>
+          <thead><tr><th>Range</th><th>Spot (m)</th><th>Fill</th><th>P_r (nW)</th><th>Electrons</th><th>SNR</th><th>SNR (avg)</th><th>SNR (dB)</th></tr></thead>
           <tbody id="lb-table"></tbody>
         </table>
       </div>
@@ -118,7 +148,11 @@ A_spot = π (θ·R / 2)²      A_r = π (D_r / 2)²</div>
 S = photons · QE
 N = √(S + I_dark·t_pulse + N_read²)
 SNR = S / N</div>
-    <p>Maximum range is found by bisection on SNR(R) = threshold. The model ignores speckle, background irradiance, pulse shape, range-gate losses and detector gain; it is a first-order feasibility check.</p>
+    <h4>Pulse train</h4>
+    <div class="formula">SNR_N = SNR · √N            (incoherent averaging)
+R_unamb = c / (2·PRF)
+P_avg = P_peak · t · PRF · k  (k = waveform energy factor)</div>
+    <p>Maximum range is found by bisection on SNR(R) = threshold. The model ignores speckle, background irradiance, range-gate losses and detector gain; it is a first-order feasibility check. The Gaussian waveform uses the energy factor √(π / 4ln2) ≈ 1.064 relative to a square pulse of the same FWHM.</p>
   </div>
 </ToolLayout>
 

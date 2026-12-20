@@ -19,16 +19,14 @@ const available = [
   { href: base + 'tools/diffraction/', icon: 'grid', name: 'Diffraction & resolution', text: 'Airy disk, Rayleigh and Dawes limits, cut-off and pixels per Airy.', tag: 'Optical foundations' },
   { href: base + 'tools/dof/', icon: 'chart', name: 'Depth of field & focus', text: 'Hyperfocal distance, near and far limits, total DoF.', tag: 'Optical foundations' },
   { href: base + 'tools/sensor/', icon: 'table', name: 'Sensor format & coverage', text: 'Physical sensor size, diagonal, image-circle coverage and FOV.', tag: 'Optical foundations' },
+  { href: base + 'tools/blackbody/', icon: 'sun', name: 'Blackbody & band radiance', text: 'Planck radiance, Wien peak, band integration and in-band fraction.', tag: 'Radiometry & photometry' },
+  { href: base + 'tools/radiometry/', icon: 'zap', name: 'Radiometric chain', text: 'Radiance → irradiance → photons → signal electrons → well fill.', tag: 'Radiometry & photometry' },
+  { href: base + 'tools/exposure/', icon: 'shield', name: 'Exposure, SNR & dynamic range', text: 'Shot, dark and read noise budget, SNR and DR in dB and bits.', tag: 'Radiometry & photometry' },
+  { href: base + 'tools/photometry/', icon: 'chart', name: 'Photometry ↔ radiometry', text: 'V(λ), luminous efficacy, lux ↔ W/m², lumens ↔ watts.', tag: 'Radiometry & photometry' },
+  { href: base + 'tools/gaussian-beam/', icon: 'grid', name: 'Gaussian beam propagation', text: 'Rayleigh range, beam expansion, divergence and focused waist.', tag: 'Lasers & beams' },
 ];
 
-const planned = [
-  ['Blackbody & band radiance', 'Planck, Wien peak, in-band fractions'],
-  ['Radiometric chain', 'Radiance → irradiance → electrons'],
-  ['Exposure, SNR & dynamic range', 'Noise budget, saturation, bit depth'],
-  ['Photometry ↔ radiometry', 'lux, nits, lumens, candela'],
-  ['Gaussian beam propagation', 'Waist, Rayleigh range, divergence'],
-  ['Laser / LiDAR variants', 'PRF, averaging, waveforms'],
-];
+const planned = [];
 ---
 <BaseLayout title={title} description={description} path="tools/">
   <main id="main" class="page">
@@ -42,7 +40,7 @@ const planned = [
 
     <section class="panel" style="margin-bottom:12px">
       <div class="panel-head">
-        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Twelve tools, one shared sensor/lens configuration</p></div>
+        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Seventeen tools, one shared sensor/lens configuration</p></div>
       </div>
       <div class="tool-grid">
         {available.map((t) => (
@@ -55,19 +53,21 @@ const planned = [
       </div>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <div><h2 class="panel-title">Planned</h2><p class="panel-sub">Next packs from the design catalog</p></div>
-      </div>
-      <div class="tool-grid">
-        {planned.map(([name, text]) => (
-          <div class="tool-card" style="opacity:.75">
-            <span class="tool-top"><h3>{name}</h3></span>
-            <p>{text}</p>
-            <span class="tool-tag">Planned</span>
-          </div>
-        ))}
-      </div>
-    </section>
+    {planned.length > 0 && (
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Planned</h2><p class="panel-sub">Next packs from the design catalog</p></div>
+        </div>
+        <div class="tool-grid">
+          {planned.map(([name, text]) => (
+            <div class="tool-card" style="opacity:.75">
+              <span class="tool-top"><h3>{name}</h3></span>
+              <p>{text}</p>
+              <span class="tool-tag">Planned</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
   </main>
 </BaseLayout>

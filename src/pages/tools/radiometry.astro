@@ -1,0 +1,95 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Radiometric chain calculator · FOVLab';
+const description = 'Radiometry calculator: scene radiance to image irradiance, photon flux, photons per pixel, signal electrons and well fill through a lens of a given f-number, transmission and quantum efficiency.';
+---
+<ToolLayout title={title} description={description} heading="Radiometric chain" sub="Radiance → irradiance → photons → electrons">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Scene &amp; optics</h2><p class="group-sub">Radiance, aperture, transmission</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Scene radiance</span><span class="badge">W/m²·sr</span></div>
+            <input type="number" min="0" step="0.001" value="0.01" class="field-input" id="rad-L" aria-label="Scene radiance in watts per square metre per steradian" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>f-number</span><span class="badge">f/#</span></div>
+            <input type="number" min="0.7" step="0.1" value="2" class="field-input" id="rad-fnumber" aria-label="f-number" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Magnification</span><span class="badge">m</span></div>
+            <input type="number" min="0" step="0.1" value="0" class="field-input" id="rad-mag" aria-label="Magnification" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Transmission</span><span class="badge">τ</span></div>
+            <input type="number" min="0" max="1" step="0.05" value="0.8" class="field-input" id="rad-tau" aria-label="Optical transmission" />
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="group" open>
+      <summary>
+        <span class="group-num">02</span>
+        <div><h2 class="group-title">Detector</h2><p class="group-sub">QE, exposure, well</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Quantum efficiency</span><span class="badge">0–1</span></div>
+            <input type="number" min="0" max="1" step="0.05" value="0.8" class="field-input" id="rad-qe" aria-label="Quantum efficiency" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Exposure</span><span class="badge">ms</span></div>
+            <input type="number" min="0" step="0.1" value="0.5" class="field-input" id="rad-exp" aria-label="Exposure in milliseconds" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Full well</span><span class="badge">e⁻</span></div>
+            <input type="number" min="1" step="1000" value="10000" class="field-input" id="rad-well" aria-label="Full well capacity in electrons" />
+          </div>
+        </div>
+        <p class="hint">Pixel pitch and wavelength come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Image irradiance</div><div class="v" id="rad-irr">—</div><div class="s">π·L·τ / 4N_w²</div></div>
+      <div class="metric"><div class="k">Photons / pixel</div><div class="v" id="rad-photons">—</div><div class="s">in the exposure</div></div>
+      <div class="metric"><div class="k">Signal electrons</div><div class="v" id="rad-electrons">—</div><div class="s">photons · QE</div></div>
+      <div class="metric"><div class="k">Well fill</div><div class="v" id="rad-fill">—</div><div class="s">of the full well</div></div>
+      <div class="metric"><div class="k">Saturation exposure</div><div class="v" id="rad-sat">—</div><div class="s">at the current rate</div></div>
+      <div class="metric"><div class="k">Photon energy</div><div class="v" id="rad-e-photon">—</div><div class="s">hc / λ</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Chain breakdown</h2><p class="panel-sub">Each stage with its value</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Stage</th><th>Value</th></tr></thead>
+          <tbody id="rad-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Radiometric chain</h4>
+    <div class="formula">E = π·L·τ / (4·N_w²)        (image irradiance)
+Φ = E / (hc/λ)              (photon flux)
+photons = Φ · A_pixel · t
+electrons = photons · QE</div>
+    <p>The extended-source camera equation assumes a Lambertian scene and a uniform image. Well fill is the signal divided by the full-well capacity; saturation exposure is where fill reaches 100%. Dark current and read noise are handled on the Exposure &amp; SNR page.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-radiometry.js';
+</script>

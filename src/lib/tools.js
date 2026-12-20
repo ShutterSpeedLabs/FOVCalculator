@@ -3,6 +3,199 @@
    MTF budget · atmosphere · link budget · data rate · motion
    ============================================================ */
 
+/* ---------------- Physical constants ---------------- */
+const PLANCK_H = 6.62607015e-34;
+const C = 299792458;
+const KB = 1.380649e-23;
+const SIGMA_SB = 5.670374419e-8;
+
+/* ---------------- Blackbody & band radiance ---------------- */
+/** Wien peak wavelength (µm) for a blackbody at T (K). */
+export function wienPeakUm(T) {
+  return T > 0 ? 2897.771955 / T : Infinity;
+}
+
+/** Planck spectral radiance, W/(m²·sr·µm). */
+export function planckSpectralRadiance(T, wavelengthUm) {
+  if (!(T > 0) || !(wavelengthUm > 0)) return 0;
+  const l = wavelengthUm * 1e-6; // m
+  const x = (PLANCK_H * C) / (l * KB * T);
+  if (x > 700) return 0;
+  const L = (2 * PLANCK_H * C * C) / (l ** 5 * (Math.exp(x) - 1)); // W/(m²·sr·m)
+  return L * 1e-6; // per µm
+}
+
+/** Band radiance W/(m²·sr) between two wavelengths (µm), Simpson integration. */
+export function bandRadiance(T, l1Um, l2Um, steps = 200) {
+  const lo = Math.min(l1Um, l2Um);
+  const hi = Math.max(l1Um, l2Um);
+  if (!(T > 0) || !(hi > lo) || !(lo > 0)) return 0;
+  const n = steps % 2 === 0 ? steps : steps + 1;
+  const h = (hi - lo) / n;
+  let sum = planckSpectralRadiance(T, lo) + planckSpectralRadiance(T, hi);
+  for (let i = 1; i < n; i++) sum += planckSpectralRadiance(T, lo + i * h) * (i % 2 ? 4 : 2);
+  return (sum * h) / 3;
+}
+
+/** Lambertian exitance W/m² of the band. */
+export function bandExitance(T, l1Um, l2Um, steps = 200) {
+  return Math.PI * bandRadiance(T, l1Um, l2Um, steps);
+}
+
+/** Fraction of the total blackbody exitance (σT⁴) inside the band. */
+export function bandFraction(T, l1Um, l2Um, steps = 200) {
+  if (!(T > 0)) return 0;
+  return bandExitance(T, l1Um, l2Um, steps) / (SIGMA_SB * T ** 4);
+}
+
+/** Total blackbody exitance W/m² (Stefan–Boltzmann). */
+export function totalExitance(T) {
+  return T > 0 ? SIGMA_SB * T ** 4 : 0;
+}
+
+/* ---------------- Radiometric chain ---------------- */
+/** Photon energy (J) at a wavelength (µm). */
+export function photonEnergyJ(wavelengthUm) {
+  return wavelengthUm > 0 ? (PLANCK_H * C) / (wavelengthUm * 1e-6) : Infinity;
+}
+
+/** Image irradiance W/m² from scene radiance W/(m²·sr): π·L·τ / (4·N_w²). */
+export function imageIrradiance(radiance, fNumber, m = 0, transmission = 1) {
+  const nw = fNumber * (1 + m);
+  return nw > 0 ? (Math.PI * radiance * transmission) / (4 * nw * nw) : 0;
+}
+
+/** Photon flux per unit area, photons/(s·m²). */
+export function photonFluxPerArea(irradiance, wavelengthUm) {
+  const e = photonEnergyJ(wavelengthUm);
+  return e > 0 ? irradiance / e : 0;
+}
+
+/** The chain radiance → irradiance → photons → electrons for one pixel. */
+export function radiometricChain({ radiance, fNumber, m = 0, transmission = 1, pitchUm, exposureMs, qe = 1, wavelengthUm }) {
+  const irradiance = imageIrradiance(radiance, fNumber, m, transmission);
+  const photonFlux = photonFluxPerArea(irradiance, wavelengthUm);
+  const pixelArea = (pitchUm * 1e-6) ** 2;
+  const photons = photonFlux * pixelArea * (exposureMs / 1000);
+  const electrons = photons * qe;
+  return { irradiance, photonFlux, pixelArea, photons, electrons, photonEnergy: photonEnergyJ(wavelengthUm) };
+}
+
+/** Fraction of the full well used: e / full-well. */
+export function wellFill(electrons, fullWell) {
+  return fullWell > 0 ? electrons / fullWell : Infinity;
+}
+
+/** Exposure (ms) that just fills the well at a given electron rate (e⁻/ms). */
+export function saturationExposureMs(fullWell, electronRatePerMs) {
+  return electronRatePerMs > 0 ? fullWell / electronRatePerMs : Infinity;
+}
+
+/* ---------------- Exposure, SNR & dynamic range ---------------- */
+/** Shot/dark/read noise budget for a signal (e⁻). */
+export function noiseBudget(signal, readNoise, darkElectrons = 0) {
+  const s = Math.max(0, signal);
+  const shot = Math.sqrt(s);
+  const dark = Math.sqrt(Math.max(0, darkElectrons));
+  const read = Math.max(0, readNoise);
+  const total = Math.hypot(shot, dark, read);
+  const snr = total > 0 ? s / total : Infinity;
+  return { shot, dark, read, total, snr, snrDb: Number.isFinite(snr) && snr > 0 ? 20 * Math.log10(snr) : Infinity };
+}
+
+/** Dynamic range in dB from full well and read noise. */
+export function dynamicRangeDb(fullWell, readNoise) {
+  return readNoise > 0 && fullWell > 0 ? 20 * Math.log10(fullWell / readNoise) : Infinity;
+}
+
+/** Dynamic range expressed in bits (stops). */
+export function dynamicRangeBits(drDb) {
+  return drDb / (20 * Math.log10(2));
+}
+
+/* ---------------- Photometry ↔ radiometry ---------------- */
+/** CIE 1924 photopic luminosity V(λ) at 10 nm steps, 380–780 nm. */
+const PHOTOPIC_V = [
+  0.00004, 0.00012, 0.0004, 0.0012, 0.004, 0.0116, 0.023, 0.038, 0.06, 0.091,
+  0.139, 0.208, 0.323, 0.503, 0.71, 0.862, 0.954, 0.995, 0.995, 0.952,
+  0.87, 0.757, 0.631, 0.503, 0.381, 0.265, 0.175, 0.107, 0.061, 0.032,
+  0.017, 0.0082, 0.0041, 0.0021, 0.00105, 0.00052, 0.00025, 0.00012, 0.00006, 0.00003, 0.000015,
+];
+
+/** Photopic luminosity function V(λ), λ in nm, linearly interpolated. */
+export function photopicV(lambdaNm) {
+  const lo = 380;
+  const hi = 780;
+  if (!(lambdaNm >= lo) || lambdaNm > hi) return 0;
+  const x = (lambdaNm - lo) / 10;
+  const i = Math.floor(x);
+  const t = x - i;
+  const a = PHOTOPIC_V[Math.min(i, PHOTOPIC_V.length - 1)];
+  const b = PHOTOPIC_V[Math.min(i + 1, PHOTOPIC_V.length - 1)];
+  return a + (b - a) * t;
+}
+
+/** Luminous efficacy of monochromatic radiation (lm/W): 683·V(λ). */
+export function luminousEfficacy(lambdaNm) {
+  return 683 * photopicV(lambdaNm);
+}
+
+/** Illuminance (lux) → irradiance (W/m²) for monochromatic light. */
+export function luxToIrradiance(lux, lambdaNm) {
+  const k = luminousEfficacy(lambdaNm);
+  return k > 0 ? lux / k : Infinity;
+}
+
+/** Radiant flux (W) → luminous flux (lm) for monochromatic light. */
+export function wattToLumens(watts, lambdaNm) {
+  return watts * luminousEfficacy(lambdaNm);
+}
+
+/** Radiance (W/m²/sr) → luminance (cd/m²) for monochromatic light. */
+export function radianceToLuminance(radiance, lambdaNm) {
+  return radiance * luminousEfficacy(lambdaNm);
+}
+
+/** Irradiance (W/m²) → illuminance (lux) for monochromatic light. */
+export function irradianceToLux(irradiance, lambdaNm) {
+  return irradiance * luminousEfficacy(lambdaNm);
+}
+
+/* ---------------- Gaussian beam propagation ---------------- */
+/** Rayleigh range (m) for a waist (mm) at a wavelength (µm). */
+export function rayleighRangeM(waistMm, wavelengthUm) {
+  const w = waistMm * 1e-3;
+  const l = wavelengthUm * 1e-6;
+  return l > 0 && w > 0 ? (Math.PI * w * w) / l : Infinity;
+}
+
+/** Beam radius (mm) at a distance z (m) from the waist. */
+export function beamRadiusMm(waistMm, zM, zR) {
+  return waistMm * Math.sqrt(1 + (zR > 0 ? (zM / zR) ** 2 : 0));
+}
+
+/** Far-field half-angle divergence (mrad). */
+export function divergenceMrad(waistMm, wavelengthUm) {
+  const w = waistMm * 1e-3;
+  const l = wavelengthUm * 1e-6;
+  return w > 0 && l > 0 ? (l / (Math.PI * w)) * 1000 : Infinity;
+}
+
+/** Peak on-axis intensity (W/m²) of a Gaussian beam carrying P watts. */
+export function peakIntensity(waistMm, wavelengthUm, powerW) {
+  const w = waistMm * 1e-3;
+  return w > 0 ? (2 * powerW) / (Math.PI * w * w) : Infinity;
+}
+
+/** Focused waist (mm) when a lens of focal f (mm) focuses an input waist. */
+export function focusedWaistMm(inputWaistMm, focalMm, wavelengthUm) {
+  const zR = rayleighRangeM(inputWaistMm, wavelengthUm);
+  const wLensM = beamRadiusMm(inputWaistMm, focalMm / 1000, zR) * 1e-3; // mm → m
+  const l = wavelengthUm * 1e-6;
+  const f = focalMm * 1e-3;
+  return wLensM > 0 ? ((f * l) / (Math.PI * wLensM)) * 1000 : 0; // m → mm
+}
+
 /* ---------------- Lens & imaging equation ---------------- */
 /** Thin-lens image distance (mm) for focal length f (mm) and object distance s (mm). */
 export function imageDistance(fMm, sMm) {
@@ -300,9 +493,6 @@ export function motionBlur({ rateDegPerSec, exposureMs, ifovMrad }) {
 }
 
 /* ---------------- Laser / LiDAR link budget ---------------- */
-const PLANCK_H = 6.62607015e-34;
-const C = 299792458;
-
 export function linkBudget({ powerW, divergenceMrad, rangeKm, targetSizeM, reflectivity, apertureMm, transmission: tau = 0.8, wavelengthUm, qe = 0.7, pulseNs = 100, readNoise = 50, darkCurrent = 0 }) {
   const rangeM = rangeKm * 1000;
   const spotM = divergenceMrad * rangeKm; // mrad × km = m
@@ -330,6 +520,21 @@ export function linkBudget({ powerW, divergenceMrad, rangeKm, targetSizeM, refle
     snrDb: snr > 0 ? 20 * Math.log10(snr) : -Infinity,
     targetResolved: fill >= 1,
   };
+}
+
+/** SNR after incoherently averaging n pulses: SNR·√n. */
+export function averagedSnr(snr, n) {
+  return snr * Math.sqrt(Math.max(1, n));
+}
+
+/** Unambiguous range (km) for a pulse repetition frequency: c / (2·PRF). */
+export function unambiguousRangeKm(prfHz) {
+  return prfHz > 0 ? C / (2 * prfHz) / 1000 : Infinity;
+}
+
+/** Average optical power (W) from peak power, pulse width, PRF and waveform energy factor. */
+export function averagePowerW(peakW, pulseNs, prfHz, waveformFactor = 1) {
+  return peakW * pulseNs * 1e-9 * prfHz * waveformFactor;
 }
 
 /** Maximum range where SNR reaches the threshold (bisection). */

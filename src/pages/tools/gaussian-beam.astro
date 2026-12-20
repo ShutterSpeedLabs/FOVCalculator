@@ -1,0 +1,69 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Gaussian beam propagation calculator · FOVLab';
+const description = 'Gaussian beam calculator: Rayleigh range, beam radius and diameter versus distance, far-field divergence, peak intensity and the waist focused by a lens.';
+---
+<ToolLayout title={title} description={description} heading="Gaussian beam propagation" sub="Rayleigh range · beam expansion · divergence · focused waist">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Beam</h2><p class="group-sub">Waist, distance, power</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Waist radius</span><span class="badge">mm</span></div>
+            <input type="number" min="0.001" step="0.1" value="1" class="field-input" id="gb-w0" aria-label="Beam waist radius in millimetres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Distance</span><span class="badge">m</span></div>
+            <input type="number" min="0" step="10" value="100" class="field-input" id="gb-z" aria-label="Propagation distance in metres" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Beam power</span><span class="badge">W</span></div>
+            <input type="number" min="0" step="0.1" value="1" class="field-input" id="gb-power" aria-label="Beam power in watts" />
+          </div>
+        </div>
+        <p class="hint">Wavelength and focusing lens focal length come from the System configuration above.</p>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">Rayleigh range</div><div class="v" id="gb-zr">—</div><div class="s">π w₀² / λ</div></div>
+      <div class="metric"><div class="k">Beam radius at z</div><div class="v" id="gb-w">—</div><div class="s">1/e² intensity</div></div>
+      <div class="metric"><div class="k">Diameter at z</div><div class="v" id="gb-d">—</div><div class="s">2w</div></div>
+      <div class="metric"><div class="k">Divergence</div><div class="v" id="gb-div">—</div><div class="s">half-angle, far field</div></div>
+      <div class="metric"><div class="k">Peak intensity</div><div class="v" id="gb-intensity">—</div><div class="s">2P / π w₀²</div></div>
+      <div class="metric"><div class="k">Focused waist</div><div class="v" id="gb-focus">—</div><div class="s">at the System focal length</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Propagation table</h2><p class="panel-sub">Radius, diameter and average intensity versus distance</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>z</th><th>z / z_R</th><th>w (mm)</th><th>2w (mm)</th><th>Avg. intensity (W/m²)</th></tr></thead>
+          <tbody id="gb-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>Gaussian propagation</h4>
+    <div class="formula">z_R = π w₀² / λ
+w(z) = w₀ √(1 + (z / z_R)²)
+θ = λ / (π w₀)          (half-angle)
+I₀ = 2P / (π w₀²)
+w₀′ ≈ f·λ / (π·w_lens)  (focused waist)</div>
+    <p>w is the 1/e² intensity radius of a TEM₀₀ beam. Beyond the Rayleigh range the beam expands linearly with the half-angle θ. The lens formula uses the beam radius at the lens and the paraxial approximation; aberration is ignored.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-gaussian-beam.js';
+</script>

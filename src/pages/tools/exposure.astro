@@ -1,0 +1,87 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+const title = 'Exposure, SNR & dynamic range calculator · FOVLab';
+const description = 'Camera exposure and noise calculator: SNR from shot, dark and read noise, noise budget, dynamic range in dB and bits, and well fill for a given signal.';
+---
+<ToolLayout title={title} description={description} heading="Exposure, SNR & dynamic range" sub="Shot · dark · read noise → SNR → dynamic range">
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Signal &amp; noise</h2><p class="group-sub">Electrons, read, dark, well</p></div>
+      </summary>
+      <div class="group-body">
+        <div class="input-grid">
+          <div class="field">
+            <div class="field-label"><span>Signal</span><span class="badge">e⁻</span></div>
+            <input type="number" min="0" step="100" value="5000" class="field-input" id="snr-signal" aria-label="Signal in electrons" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Read noise</span><span class="badge">e⁻</span></div>
+            <input type="number" min="0" step="1" value="5" class="field-input" id="snr-read" aria-label="Read noise in electrons" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Dark current</span><span class="badge">e⁻/s</span></div>
+            <input type="number" min="0" step="10" value="100" class="field-input" id="snr-dark" aria-label="Dark current in electrons per second" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Exposure</span><span class="badge">ms</span></div>
+            <input type="number" min="0" step="1" value="10" class="field-input" id="snr-exp" aria-label="Exposure in milliseconds" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Full well</span><span class="badge">e⁻</span></div>
+            <input type="number" min="1" step="1000" value="20000" class="field-input" id="snr-well" aria-label="Full well capacity in electrons" />
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      <div class="metric"><div class="k">SNR</div><div class="v" id="snr-value">—</div><div class="s">S / √(S + D + R²)</div></div>
+      <div class="metric"><div class="k">SNR</div><div class="v" id="snr-db">—</div><div class="s">decibels</div></div>
+      <div class="metric"><div class="k">Total noise</div><div class="v" id="snr-noise">—</div><div class="s">e⁻ RMS</div></div>
+      <div class="metric"><div class="k">Dynamic range</div><div class="v" id="snr-dr">—</div><div class="s">20·log₁₀(well / read)</div></div>
+      <div class="metric"><div class="k">DR in bits</div><div class="v" id="snr-bits">—</div><div class="s">stops</div></div>
+      <div class="metric"><div class="k">Well fill</div><div class="v" id="snr-fill">—</div><div class="s">signal / well</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Noise budget</h2><p class="panel-sub">Where the noise comes from</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Term</th><th>Value</th></tr></thead>
+          <tbody id="snr-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">Signal sweep</h2><p class="panel-sub">SNR versus signal for the current noise terms</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Signal</th><th>Shot</th><th>Read</th><th>Total</th><th>SNR</th><th>SNR (dB)</th></tr></thead>
+          <tbody id="snr-sweep"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    <h4>SNR and noise</h4>
+    <div class="formula">N = √(S + I_d·t + R²)
+SNR = S / N
+DR = 20·log₁₀(full well / read noise)
+bits = DR / 20·log₁₀(2)</div>
+    <p>Shot noise follows Poisson statistics on the signal electrons, dark noise on the dark signal I_d·t and read noise is added in quadrature. Dynamic range is the full well divided by the read-noise floor; in bits it is the equivalent linear bit depth.</p>
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-exposure.js';
+</script>
