@@ -439,7 +439,7 @@ function recalculate() {
   const focusCls = (p) => (p === prob ? ' class="focus-col"' : '');
 
   /* ---- FOV table ---- */
-  let fovHtml = '<div class="table-wrap"><table class="data"><thead><tr>' +
+  let fovHtml = '<div class="table-wrap" tabindex="0"><table class="data"><thead><tr>' +
     '<th>Focal length</th><th>H FOV</th><th>V FOV</th><th>Diagonal FOV</th>' +
     '<th>IFOV (µrad)</th><th>IFOV (mrad)</th><th>Spatial freq.</th></tr></thead><tbody>';
   optics.forEach((o) => {
@@ -462,7 +462,7 @@ function recalculate() {
     : 'MRTD data is used only in STANAG mode.';
 
   /* ---- Criteria (once) ---- */
-  let criteriaHtml = '<div class="table-wrap"><table class="data compact"><thead><tr>' +
+  let criteriaHtml = '<div class="table-wrap" tabindex="0"><table class="data compact"><thead><tr>' +
     '<th>Task</th><th' + focusCls('50') + '>50%</th><th' + focusCls('70') + '>70% <span class="extension">ext.</span></th>' +
     '<th' + focusCls('90') + '>90% <span class="extension">ext.</span></th></tr></thead><tbody>';
   tasks.forEach((t) => {
@@ -480,7 +480,7 @@ function recalculate() {
   document.getElementById('criteria-content').innerHTML = criteriaHtml;
 
   /* ---- Consolidation range table ---- */
-  let rangeHtml = '<div class="table-wrap"><table class="data compact"><thead><tr>' +
+  let rangeHtml = '<div class="table-wrap" tabindex="0"><table class="data compact"><thead><tr>' +
     '<th>Target</th><th>Focal</th>' +
     tasks.map((t) => '<th>' + t.task + ' <span class="tiny">50/70/90%</span></th>').join('') +
     '<th' + focusCls(prob) + '>τ @ ' + prob + '% <span class="tiny">' + tasks.map((t) => t.task.charAt(0)).join('/') + '</span></th></tr></thead><tbody>';
