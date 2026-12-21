@@ -63,3 +63,30 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  hostinger:
+    name: Deploy to Hostinger (FTP)
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.FTP_SERVER_DIR != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build for the subdomain root
+        run: npm run build
+        env:
+          SITE_URL: https://fovlab.shutterspeedlabs.com
+          SITE_BASE: /
+          PUBLIC_GOATCOUNTER_SITE: ${{ vars.GOATCOUNTER_SITE }}
+      - name: Upload dist/ to Hostinger
+        uses: SamKirkland/FTP-Deploy-Action@3a9c65ae0fc12ac924ccef8afc26941cc43aad0b # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR }}

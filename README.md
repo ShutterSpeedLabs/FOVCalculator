@@ -111,17 +111,28 @@ set a repository variable `GOATCOUNTER_SITE` (Settings → Variables) or export
 `PUBLIC_GOATCOUNTER_SITE` for a local build (see `.env.example`). GoatCounter is
 cookie-free and counts page views only; the method page documents this.
 
-### Custom domain (pending)
+### Hostinger (target: https://fovlab.shutterspeedlabs.com/)
 
-The site is still served from the project path above. To move it to
-`https://fovlab.shutterspeedlabs.com/`:
+The Astro config reads the host from the environment, so one repo builds for both:
 
-1. Add a DNS `CNAME` record: `fovlab` → `shutterspeedlabs.github.io`.
-2. Set the custom domain in repository Settings → Pages, and enable HTTPS.
-3. Then set `site` to the domain and remove `base` in `astro.config.mjs`, and
-   update `public/robots.txt`.
+- GitHub Pages (mirror): defaults, base `/FOVCalculator`.
+- Hostinger: `SITE_URL=https://fovlab.shutterspeedlabs.com SITE_BASE=/`.
 
-Until step 3, the build must keep the `/FOVCalculator` base or its CSS/JS 404.
+The `hostinger` job in `static.yml` builds the root variant and uploads `dist/`
+over FTP. Configure it once:
+
+1. In Hostinger hPanel, create the subdomain `fovlab`, set its document root to
+   a folder (e.g. `public_html/fovlab`) and enable the free SSL certificate.
+2. Create an FTP account (or use the main one) and note host, user and password.
+3. In GitHub → Settings → Secrets and variables → Actions, add the secrets
+   `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` and the variable
+   `FTP_SERVER_DIR` (e.g. `public_html/fovlab/`, with a trailing slash).
+
+`public/.htaccess` is deployed with the build: custom 404, HTTPS/www redirects,
+caching, compression and security headers (Apache/LiteSpeed only, ignored by
+GitHub Pages).
+
+The GitHub Pages mirror stays live at the project path above.
 
 ## Standards & references
 

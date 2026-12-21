@@ -9,10 +9,8 @@ const dist = resolve('dist');
 const pages = [];
 
 // The build can live under a base path (e.g. /FOVCalculator on a project site);
-// strip it so absolute hrefs map onto files in dist/.
-const config = readFileSync('astro.config.mjs', 'utf8');
-const baseMatch = config.match(/base:\s*'([^']*)'/);
-const base = (baseMatch?.[1] ?? '/').replace(/\/$/, '');
+// strip it so absolute hrefs map onto files in dist/. Mirrors astro.config.mjs.
+const base = (process.env.SITE_BASE ?? '/FOVCalculator').replace(/\/$/, '');
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {

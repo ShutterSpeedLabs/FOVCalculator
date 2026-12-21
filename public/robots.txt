@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://shutterspeedlabs.github.io/FOVCalculator/sitemap-index.xml
