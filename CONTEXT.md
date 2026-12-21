@@ -13,7 +13,7 @@ integration teams. Deployed on GitHub Pages.
 - Fonts: Inter Variable + JetBrains Mono via @fontsource.
 - PWA: manifest + service worker (network-first navigations, cache-first hashed assets).
 - Analytics: optional GoatCounter via PUBLIC_GOATCOUNTER_SITE (none by default).
-- Deploy: `.github/workflows/static.yml` → tests + astro check → build → link check + Lighthouse → GitHub Pages (dist/).
+- Deploy: `.github/workflows/static.yml` → tests + astro check → build → link check + SEO check + Lighthouse (20 pages) → GitHub Pages (dist/).
 
 ## Layout of the code
 - `src/lib/math.js` — pure EO/IR engine (STANAG 4347, Johnson, MRTD).
@@ -27,8 +27,9 @@ integration teams. Deployed on GitHub Pages.
 - `src/scripts/tool-settings.js` — restores/saves each tool's inputs (URL wins over storage).
 - `src/layouts/ToolLayout.astro` — shell for every tool page.
 - `src/pages/index.astro` (calculator), `method.astro`, `tools/*.astro`.
-- `tests/*.test.mjs` — node:test; 36 tests passing.
+- `tests/*.test.mjs` — node:test; 42 tests passing.
 - `scripts/generate-assets.mjs` — regenerates icons, favicon.ico and OG card with sharp.
+- `scripts/check-links.mjs` / `scripts/check-seo.mjs` — build-output gates for internal links and metadata.
 
 ## User decisions
 - Astro rebuild, full redesign, all feature upgrades, privacy-friendly analytics.
@@ -57,13 +58,15 @@ integration teams. Deployed on GitHub Pages.
   not configured yet (root-base build broke the github.io deployment). The new sensor-chain
   logo, custom 404, privacy page, offline link checker, CI gate (tests, astro check,
   internal links, Lighthouse), Dependabot and pinned Actions stayed.
-- Pushed to remote branch `tools-suite`; `main` deploy pending.
+- Bug/SEO/quality pass: header actions on every page, per-page canonical URLs, URL and
+  empty-input edge cases, per-page schema, noindex 404, shared input helper, dead code removed.
+- Test and CI hardening: 42 unit tests, SEO build check, Lighthouse on all 20 pages via LHCI;
+  Actions pinned and bumped to current majors; Dependabot; branch protection on `main`;
+  Pages source switched to GitHub Actions; vulnerability alerts enabled.
 
 ## Next
-- Push `main` to origin to deploy the current build.
+- Provide the GoatCounter site code, then set the `GOATCOUNTER_SITE` repository variable.
 - Subdomain move to fovlab.shutterspeedlabs.com is pending DNS: add the CNAME
   record, set the domain in Pages settings, then drop `base` and update `site`.
-- Set the `GOATCOUNTER_SITE` repository variable if analytics should be live.
-- Watch the Lighthouse budget after the first deploy; it currently warns on performance
-  and fails on accessibility/SEO below 0.9.
+- Dependabot TypeScript 7 PR is on hold until Astro supports it.
 - Possible future work: richer target sets, spectral atmosphere model, more exports.
