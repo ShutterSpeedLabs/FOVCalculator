@@ -1,7 +1,30 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist"
+      "startServerCommand": "npm run preview -- --port 8080 --host 127.0.0.1",
+      "url": [
+        "http://127.0.0.1:8080/FOVCalculator/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/",
+        "http://127.0.0.1:8080/FOVCalculator/method/",
+        "http://127.0.0.1:8080/FOVCalculator/privacy/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/atmosphere/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/blackbody/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/data-rate/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/diffraction/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/dof/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/etendue/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/exposure/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/gaussian-beam/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/lens/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/link-budget/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/motion-blur/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/mtf/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/photometry/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/radiometry/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/sensor/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/stops/"
+      ],
+      "numberOfRuns": 1
     },
     "assert": {
       "assertions": {

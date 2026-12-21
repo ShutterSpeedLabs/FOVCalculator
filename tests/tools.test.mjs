@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   diffractionCutoff, diffractionMtf, detectorMtf, motionMtf, mtfBudget, mtfCrossing, mtfCurve,
   extinctionFromVisibility, transmission, rangeForTransmission, attenuationDb,
-  dataRate, storageGb, motionBlur, linkBudget, linkBudgetMaxRange,
+  dataRate, storageGb, motionBlur, linkBudget, linkBudgetMaxRange, hoursToFillTb,
   imageDistance, magnification, objectDistanceForMagnification, imageDistanceForMagnification, imageHeight,
   entrancePupilMm, workingFNumber, numericalAperture, paraxialNA, fNumberFromNA, relativeIrradiance,
   coneSolidAngle, etendue, coneHalfAngle, lagrangeInvariant, etendueCoupling,
@@ -316,4 +316,10 @@ test('system config normalisation and URL round-trip', () => {
   const merged = systemToSearch(s, '?mtf-fnumber=4');
   assert.deepEqual(systemFromSearch(merged), s);
   assert.equal(new URLSearchParams(merged).get('mtf-fnumber'), '4', 'tool params survive a System write');
+});
+
+test('time to fill a 1 TB drive', () => {
+  // 800 Mbps = 100 MB/s = 360 GB/h, so 1 TB takes 1000/360 hours.
+  assert.ok(Math.abs(hoursToFillTb(800) - 1000 / 360) < 1e-12);
+  assert.equal(hoursToFillTb(0), Infinity);
 });

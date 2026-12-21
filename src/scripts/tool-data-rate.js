@@ -1,6 +1,6 @@
 import { initSystemPanel } from './system-panel.js';
 import { initToolSettings } from './tool-settings.js';
-import { dataRate, storageGb } from '../lib/tools.js';
+import { dataRate, storageGb, hoursToFillTb } from '../lib/tools.js';
 
 const num = (id, fallback) => {
   const el = document.getElementById(id);
@@ -28,7 +28,7 @@ function render(sys) {
   const seconds = minutes * 60;
   const storage = storageGb(d.payloadMbps, seconds);
   const tbPerHour = storageGb(d.payloadMbps, 3600) / 1000;
-  const hoursToOneTb = tbPerHour > 0 ? 1 / tbPerHour : Infinity;
+  const hoursToOneTb = hoursToFillTb(d.payloadMbps);
   const frames = Math.round(fps * seconds);
 
   document.getElementById('dr-mp').textContent = d.megapixels.toFixed(2) + ' MP';

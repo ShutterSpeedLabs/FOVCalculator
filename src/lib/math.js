@@ -169,7 +169,9 @@ export function mrtdAverage(nu, hCurve, vCurve) {
   let hi = Math.max(...dts) * 100;
   for (let i = 0; i < 80; i++) {
     const mid = Math.sqrt(lo * hi);
-    if (srfAverage(mid, hCurve, vCurve) < nu) lo = mid;
+    const s = srfAverage(mid, hCurve, vCurve);
+    if (!isFinite(s)) return NaN;
+    if (s < nu) lo = mid;
     else hi = mid;
   }
   return Math.sqrt(lo * hi);

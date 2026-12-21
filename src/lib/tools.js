@@ -534,6 +534,12 @@ export function storageGb(mbps, seconds) {
   return ((mbps * 1e6) / 8 * seconds) / 1e9;
 }
 
+/** Hours to fill a 1 TB drive at a constant payload bitrate (Mbps). */
+export function hoursToFillTb(mbps) {
+  const gbPerHour = storageGb(mbps, 3600);
+  return gbPerHour > 0 ? 1000 / gbPerHour : Infinity;
+}
+
 /* ---------------- Motion blur ---------------- */
 export function motionBlur({ rateDegPerSec, exposureMs, ifovMrad }) {
   const rateMradPerSec = rateDegPerSec * (Math.PI / 180) * 1000;

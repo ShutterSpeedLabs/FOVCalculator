@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   parseFractional, validateRange, validateResolution, opticsFor,
   mrtdCurvesFromNetd, srf, srfAverage, mrtdAverage, stanagRange, compute,
-  TARGETS, sortedCurve,
+  TARGETS, sortedCurve, logInterp, parseResolution, fmtNumber, fmtPx, fmtKm,
 } from '../src/lib/math.js';
 
 test('parseFractional accepts decimals, fractions and vulgar fractions', () => {
@@ -133,4 +133,41 @@ test('compute Johnson legacy range is H/(n·IFOV) and tau is null without atmosp
   assert.ok(Math.abs(det.r50 - expected) < 0.01);
   assert.equal(det.tau, null);
   assert.equal(TARGETS.Stanag.cd, 2.3);
+});
+
+test('logInterp rejects non-positive or non-finite x', () => {
+  assert.ok(Number.isNaN(logInterp([1, 2], [10, 20], 0)));
+  assert.ok(Number.isNaN(logInterp([1, 2], [10, 20], -1)));
+  assert.ok(Number.isNaN(logInterp([1, 2], [10, 20], NaN)));
+  assert.equal(logInterp([1], [10], 5), 10);
+});
+
+test('srf needs at least two points', () => {
+  assert.ok(Number.isNaN(srf([{ nu: 1, dt: 0.1 }], 0.1)));
+  assert.ok(Number.isNaN(srf([], 0.1)));
+});
+
+test('stanagRange handles degenerate MRTD curves', () => {
+  const h = [{ nu: 1, dt: 0.1 }, { nu: 2, dt: 0.2 }];
+  assert.equal(stanagRange(2.3, 1, 0.2, 2, [], []), Infinity);
+  assert.equal(stanagRange(2.3, 1, 0.2, 2, h, []), Infinity);
+});
+
+test('compute requires at least one focal length', () => {
+  assert.throws(() => compute({
+    width: 640, height: 480, pitch: 12, focalLengths: [], targets: [],
+    mode: 'stanag', probability: '50', taskSet: 'dri', mrtdMethod: 'calculated',
+    netd: 0.05, mrtdH: [], mrtdV: [], sigma: null, dt0: 2, bg: 288,
+  }), /at least one focal length/);
+});
+
+test('parseResolution and the formatters', () => {
+  assert.deepEqual(parseResolution('1920x1080'), [1920, 1080]);
+  assert.deepEqual(parseResolution(' 640 × 480 '), [640, 480]);
+  assert.equal(fmtNumber(12.3456), '12.346');
+  assert.equal(fmtNumber(3), '3');
+  assert.equal(fmtPx(0.343), '0.34');
+  assert.equal(fmtKm(0.5), '500 m');
+  assert.equal(fmtKm(2), '2.00 km');
+  assert.equal(fmtKm(Infinity), '—');
 });
