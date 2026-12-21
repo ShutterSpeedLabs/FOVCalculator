@@ -1,13 +1,9 @@
 import { initSystemPanel } from './system-panel.js';
+import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { motionBlur } from '../lib/tools.js';
 
-const num = (id, fallback) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
 const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
 
 let system = null;

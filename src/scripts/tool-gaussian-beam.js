@@ -1,12 +1,8 @@
 import { initSystemPanel } from './system-panel.js';
+import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { rayleighRangeM, beamRadiusMm, divergenceMrad, peakIntensity, focusedWaistMm } from '../lib/tools.js';
 
-const num = (id, fallback) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
 const fmt = (v, d = 3) => {
   if (!Number.isFinite(v)) return '∞';
   if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
@@ -26,7 +22,7 @@ function render(sys) {
   const zR = rayleighRangeM(w0, wl);
   const w = beamRadiusMm(w0, z, zR);
   const div = divergenceMrad(w0, wl);
-  const intensity = peakIntensity(w0, wl, power);
+  const intensity = peakIntensity(w0, power);
   const focus = focusedWaistMm(w0, system.focal, wl);
 
   document.getElementById('gb-zr').textContent = Number.isFinite(zR) ? fmt(zR, 2) + ' m' : '∞';

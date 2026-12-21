@@ -182,7 +182,7 @@ export function divergenceMrad(waistMm, wavelengthUm) {
 }
 
 /** Peak on-axis intensity (W/m²) of a Gaussian beam carrying P watts. */
-export function peakIntensity(waistMm, wavelengthUm, powerW) {
+export function peakIntensity(waistMm, powerW) {
   const w = waistMm * 1e-3;
   return w > 0 ? (2 * powerW) / (Math.PI * w * w) : Infinity;
 }

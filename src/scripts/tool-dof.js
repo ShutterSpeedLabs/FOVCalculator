@@ -1,12 +1,8 @@
 import { initSystemPanel } from './system-panel.js';
+import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { depthOfField, hyperfocalMm, diffractionCocUm } from '../lib/tools.js';
 
-const num = (id, fallback) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
 const fmt = (v, d = 2) => {
   if (!Number.isFinite(v)) return '∞';
   if (v !== 0 && (Math.abs(v) >= 1000 || Math.abs(v) < 0.01)) return v.toExponential(2);

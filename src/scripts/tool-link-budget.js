@@ -1,13 +1,9 @@
 import { initSystemPanel } from './system-panel.js';
+import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { linkBudget, linkBudgetMaxRange, averagedSnr, unambiguousRangeKm, averagePowerW } from '../lib/tools.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const num = (id, fallback) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
 const fmt = (v, d = 2) => {
   if (Number.isNaN(v)) return '—';
   if (!Number.isFinite(v)) return v < 0 ? '-∞' : '∞';

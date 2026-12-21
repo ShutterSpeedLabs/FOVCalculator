@@ -2,12 +2,7 @@ import { initSystemPanel } from './system-panel.js';
 import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve, angleToImageFrequency } from '../lib/tools.js';
-
-const num = (id, fallback = 0) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
+import { inputNumber as num } from '../lib/inputs.js';
 
 let system = null;
 

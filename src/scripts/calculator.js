@@ -4,7 +4,7 @@
    ============================================================ */
 import {
   TARGETS, FOCAL_LENGTHS, parseFractional, validateRange, validateResolution,
-  fmtNumber, fmtPx, fmtKm, sortedCurve, mrtdAverage, srfAverage,
+  fmtNumber, fmtPx, fmtKm, sortedCurve,
   mrtdCurvesFromNetd, compute,
 } from '../lib/math.js';
 import { BASE } from '../lib/url.js';
@@ -35,7 +35,6 @@ function iconSvg(name) {
 function readStateFromUrl() {
   const q = new URLSearchParams(window.location.search);
   if (![...q.keys()].length) return null;
-  const num = (k) => { const s = q.get(k); return s === null ? undefined : parseFractional(s); };
   const list = (k) => q.get(k) ? q.get(k).split(',').map(parseFractional).filter(isFinite) : undefined;
   const str = (k) => q.get(k) || undefined;
   return {

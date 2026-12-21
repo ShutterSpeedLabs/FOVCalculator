@@ -1,12 +1,8 @@
 import { initSystemPanel } from './system-panel.js';
+import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { extinctionFromVisibility, transmission, rangeForTransmission, attenuationDb } from '../lib/tools.js';
 
-const num = (id, fallback) => {
-  const el = document.getElementById(id);
-  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
-  return Number.isFinite(n) ? n : fallback;
-};
 
 let system = null;
 

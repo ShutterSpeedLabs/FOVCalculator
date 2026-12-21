@@ -11,14 +11,14 @@ import {
   airyIntensity, sparrowUrad, angleToImageFrequency,
   hyperfocalMm, depthOfField, sensorSizeMm, imageCircleCoverage, sensorSummary,
   wienPeakUm, planckSpectralRadiance, bandRadiance, bandExitance, bandFraction, totalExitance,
-  photonEnergyJ, imageIrradiance, photonFluxPerArea, radiometricChain, wellFill, saturationExposureMs,
+  photonEnergyJ, imageIrradiance, radiometricChain, wellFill, saturationExposureMs,
   noiseBudget, dynamicRangeDb, dynamicRangeBits,
   photopicV, luminousEfficacy, luxToIrradiance, wattToLumens, radianceToLuminance, irradianceToLux,
   rayleighRangeM, beamRadiusMm, divergenceMrad, peakIntensity, focusedWaistMm,
   averagedSnr, unambiguousRangeKm, averagePowerW,
 } from '../src/lib/tools.js';
 import { normalizeSystem, systemFromSearch, systemToSearch, SYSTEM_DEFAULTS } from '../src/lib/system.js';
-import { parseStore, mergeToolSettings, settingsFor, applySettings, toolValuesFromSearch, mergeSearch } from '../src/lib/persist.js';
+import { parseStore, mergeToolSettings, settingsFor, toolValuesFromSearch, mergeSearch } from '../src/lib/persist.js';
 
 test('diffraction cut-off is D/λ', () => {
   // 35 mm / f2 → D = 17.5 mm, λ = 10 µm = 0.01 mm → 1.75 cycles/mrad
@@ -264,7 +264,7 @@ test('Gaussian beam: Rayleigh range, expansion and divergence', () => {
   assert.equal(beamRadiusMm(1, 0, zR), 1);
   const div = divergenceMrad(1, 1.06);
   assert.ok(Math.abs(div - (1.06e-6 / (Math.PI * 1e-3)) * 1000) < 1e-12);
-  assert.ok(peakIntensity(1, 1.06, 1) > 0);
+  assert.ok(peakIntensity(1, 1) > 0);
   assert.ok(focusedWaistMm(5, 35, 1.06) > 0);
   assert.ok(focusedWaistMm(5, 35, 1.06) < 5, 'focusing shrinks the waist');
   assert.ok(Math.abs(focusedWaistMm(1, 35, 10) - 0.111) < 0.005, 'focused waist in mm, got ' + focusedWaistMm(1, 35, 10));
@@ -287,7 +287,6 @@ test('tool settings store: parse, merge and apply', () => {
   assert.deepEqual(store.mtf, { a: '1', b: '2' });
   assert.deepEqual(settingsFor(store, 'mtf'), { a: '1', b: '2' });
   assert.deepEqual(settingsFor(store, 'missing'), {});
-  assert.deepEqual(applySettings({ a: '9', z: '1' }, { a: '1', b: '2' }), { a: '9', b: '2' });
 });
 
 test('tool settings URL: read ids and merge without dropping parameters', () => {

@@ -28,15 +28,6 @@ export function settingsFor(store, tool) {
   return value && typeof value === 'object' ? value : {};
 }
 
-/** Apply saved settings onto a map of element id → current value. */
-export function applySettings(saved, current) {
-  const next = { ...current };
-  for (const [id, value] of Object.entries(saved || {})) {
-    if (id in next && value != null) next[id] = value;
-  }
-  return next;
-}
-
 /** Read query parameter values for the given element ids. */
 export function toolValuesFromSearch(search, ids) {
   const q = new URLSearchParams(search);
