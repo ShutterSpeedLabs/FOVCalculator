@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Deployed to GitHub Pages with the custom domain in public/CNAME:
-//   https://fovlab.shutterspeedlabs.com/
-// The site is served at the domain root, so there is no `base` path.
+// Deployed to the GitHub Pages project site:
+//   https://shutterspeedlabs.github.io/FOVCalculator/
+// The move to https://fovlab.shutterspeedlabs.com/ needs its DNS CNAME first;
+// once the custom domain is configured, set `site` to the domain and drop `base`.
 export default defineConfig({
-  site: 'https://fovlab.shutterspeedlabs.com',
+  site: 'https://shutterspeedlabs.github.io',
+  base: '/FOVCalculator',
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'auto' },
   integrations: [sitemap()],

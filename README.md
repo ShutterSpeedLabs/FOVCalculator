@@ -7,7 +7,7 @@ built on **STANAG 4347 Ed.1** (Annex A/B MRTD intersection) with a **Johnson cri
 legacy mode. Field of view, IFOV, D/R/I ranges and a printable STANAG report are
 computed entirely in the browser.
 
-**Live:** https://fovlab.shutterspeedlabs.com/
+**Live:** https://shutterspeedlabs.github.io/FOVCalculator/
 
 ## Features
 
@@ -64,7 +64,7 @@ Requires Node 24+.
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321/
+npm run dev      # http://localhost:4321/FOVCalculator/
 npm test         # unit tests for the math engine (node:test)
 npm run build    # static output in dist/
 npm run preview  # serve the production build
@@ -111,16 +111,17 @@ set a repository variable `GOATCOUNTER_SITE` (Settings → Variables) or export
 `PUBLIC_GOATCOUNTER_SITE` for a local build (see `.env.example`). GoatCounter is
 cookie-free and counts page views only; the method page documents this.
 
-### Custom domain
+### Custom domain (pending)
 
-The site is served at `https://fovlab.shutterspeedlabs.com/`:
+The site is still served from the project path above. To move it to
+`https://fovlab.shutterspeedlabs.com/`:
 
-1. `public/CNAME` contains the domain.
-2. `site` in `astro.config.mjs` is the domain, with no `base` (the site lives at the root).
-3. DNS: a `CNAME` record for `fovlab` pointing at `shutterspeedlabs.github.io`.
+1. Add a DNS `CNAME` record: `fovlab` → `shutterspeedlabs.github.io`.
+2. Set the custom domain in repository Settings → Pages, and enable HTTPS.
+3. Then set `site` to the domain and remove `base` in `astro.config.mjs`, and
+   update `public/robots.txt`.
 
-GitHub Pages redirects the old `shutterspeedlabs.github.io/FOVCalculator/` URL to the
-custom domain; the 404 page also forwards leftover `github.io` links.
+Until step 3, the build must keep the `/FOVCalculator` base or its CSS/JS 404.
 
 ## Standards & references
 

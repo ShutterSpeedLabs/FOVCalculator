@@ -14,7 +14,7 @@ interface Props {
 }
 const { title, description, path = '' } = Astro.props;
 
-const site = Astro.site ?? new URL('https://fovlab.shutterspeedlabs.com/');
+const site = Astro.site ?? new URL('https://shutterspeedlabs.github.io/');
 const canonical = new URL(base + path, site).href;
 const ogImage = new URL(base + 'og-image.png', site).href;
 

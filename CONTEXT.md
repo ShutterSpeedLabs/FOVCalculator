@@ -4,7 +4,7 @@
 Free, fully static EO/IR and camera system design calculators for engineers, students and
 integration teams. Deployed on GitHub Pages.
 
-- Live: https://fovlab.shutterspeedlabs.com/
+- Live: https://shutterspeedlabs.github.io/FOVCalculator/
 - Repo: https://github.com/ShutterSpeedLabs/FOVCalculator
 - Brand: FOVLab (blue/cyan). © ShutterSpeed Labs.
 
@@ -53,13 +53,16 @@ integration teams. Deployed on GitHub Pages.
 - Validation: 36 unit tests, 19 pages, browser checks on every page (no console
   errors), input fuzzing, URL round-trips, persistence, theme toggle, CSV export,
   share fallback, structural accessibility audit.
-- Custom domain migration: fovlab.shutterspeedlabs.com (CNAME, root base), new sensor-chain logo,
-  custom 404 (forwards old github.io links), privacy page, offline link checker, CI gate
-  (tests, astro check, internal links, Lighthouse), Dependabot, pinned Actions.
+- Subdomain prep: fovlab.shutterspeedlabs.com config was tried and reverted because DNS is
+  not configured yet (root-base build broke the github.io deployment). The new sensor-chain
+  logo, custom 404, privacy page, offline link checker, CI gate (tests, astro check,
+  internal links, Lighthouse), Dependabot and pinned Actions stayed.
 - Pushed to remote branch `tools-suite`; `main` deploy pending.
 
 ## Next
 - Push `main` to origin to deploy the current build.
+- Subdomain move to fovlab.shutterspeedlabs.com is pending DNS: add the CNAME
+  record, set the domain in Pages settings, then drop `base` and update `site`.
 - Set the `GOATCOUNTER_SITE` repository variable if analytics should be live.
 - Watch the Lighthouse budget after the first deploy; it currently warns on performance
   and fails on accessibility/SEO below 0.9.

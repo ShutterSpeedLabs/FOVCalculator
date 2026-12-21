@@ -10,7 +10,7 @@ const description = 'That page does not exist. Browse the FOVLab EO/IR calculato
     <div class="page-head">
       <div>
         <h1>404 · Page not found</h1>
-        <p>That page isn't here. It may have moved when FOVLab switched to its own domain.</p>
+        <p>That page isn't here. Check the address, or start from one of the links below.</p>
       </div>
     </div>
 
@@ -21,11 +21,4 @@ const description = 'That page does not exist. Browse the FOVLab EO/IR calculato
       <li><a href={base + 'method/'}>Method &amp; references</a></li>
     </ul>
   </main>
-
-  <script is:inline>
-    // Old links may still point at the github.io project path.
-    if (location.hostname.endsWith('github.io')) {
-      location.replace('https://fovlab.shutterspeedlabs.com/');
-    }
-  </script>
 </BaseLayout>

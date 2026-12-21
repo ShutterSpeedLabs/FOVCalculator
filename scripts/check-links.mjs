@@ -8,6 +8,12 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 const dist = resolve('dist');
 const pages = [];
 
+// The build can live under a base path (e.g. /FOVCalculator on a project site);
+// strip it so absolute hrefs map onto files in dist/.
+const config = readFileSync('astro.config.mjs', 'utf8');
+const baseMatch = config.match(/base:\s*'([^']*)'/);
+const base = (baseMatch?.[1] ?? '/').replace(/\/$/, '');
+
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
@@ -35,7 +41,11 @@ for (const page of pages) {
     const clean = raw.split('#')[0].split('?')[0];
     if (!clean) continue;
 
-    const target = decodeURIComponent(clean.startsWith('/') ? join(dist, clean) : resolve(dirname(page), clean));
+    let pathname = clean;
+    if (pathname.startsWith('/') && base && (pathname === base || pathname.startsWith(base + '/'))) {
+      pathname = pathname.slice(base.length) || '/';
+    }
+    const target = decodeURIComponent(pathname.startsWith('/') ? join(dist, pathname) : resolve(dirname(page), pathname));
     const candidates = [target];
     if (clean.endsWith('/') || !extname(target)) {
       candidates.push(join(target, 'index.html'), target + '.html');

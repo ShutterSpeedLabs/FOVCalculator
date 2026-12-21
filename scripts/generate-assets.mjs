@@ -88,7 +88,7 @@ const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" vi
     <text x="510" y="528">Johnson criteria</text>
   </g>
 
-  <text x="94" y="592" font-family="Consolas, monospace" font-size="16" fill="#5d6f8b">fovlab.shutterspeedlabs.com</text>
+  <text x="94" y="592" font-family="Consolas, monospace" font-size="16" fill="#5d6f8b">shutterspeedlabs.github.io/FOVCalculator</text>
 </svg>`;
 
 await sharp(Buffer.from(og)).png().toFile(`${out}/og-image.png`);
