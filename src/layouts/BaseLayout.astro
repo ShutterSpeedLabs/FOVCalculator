@@ -11,28 +11,35 @@ interface Props {
   title: string;
   description: string;
   path?: string;
+  noindex?: boolean;
+  schema?: 'app' | 'article' | 'webpage';
 }
-const { title, description, path } = Astro.props;
+const { title, description, path, noindex = false, schema = 'app' } = Astro.props;
 
 const site = Astro.site ?? new URL('https://shutterspeedlabs.github.io/');
 const canonical = new URL(path ? base + path : Astro.url.pathname, site).href;
 const ogImage = new URL(base + 'og-image.png', site).href;
+const pageName = title.split(' · ')[0];
 
 /* Privacy-friendly analytics (GoatCounter), cookie-free and page views only.
    Set PUBLIC_GOATCOUNTER_SITE (e.g. "fovlab") at build time to enable;
    unset ships no analytics at all. */
 const GOATCOUNTER_SITE = import.meta.env.PUBLIC_GOATCOUNTER_SITE ?? '';
 
+const schemaType = schema === 'article' ? 'TechArticle' : schema === 'webpage' ? 'WebPage' : 'WebApplication';
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'FOVLab EO/IR Sensor Performance Calculator',
+  '@type': schemaType,
+  name: pageName,
   url: canonical,
-  applicationCategory: 'EngineeringApplication',
-  operatingSystem: 'Any (web browser)',
   description,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-  creator: { '@type': 'Organization', name: 'ShutterSpeed Labs' },
+  ...(schema === 'article' ? { headline: pageName } : {}),
+  ...(schema === 'app' ? {
+    applicationCategory: 'EngineeringApplication',
+    operatingSystem: 'Any (web browser)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    creator: { '@type': 'Organization', name: 'ShutterSpeed Labs' },
+  } : {}),
 };
 ---
 <!DOCTYPE html>
@@ -42,8 +49,14 @@ const jsonLd = {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href={canonical} />
+  {noindex ? (
+    <meta name="robots" content="noindex, follow" />
+  ) : (
+    <>
+      <meta name="robots" content="index, follow" />
+      <link rel="canonical" href={canonical} />
+    </>
+  )}
   <meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)" />
 
@@ -54,16 +67,19 @@ const jsonLd = {
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FOVLab" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FOVLab - EO/IR sensor performance and optics calculators" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content="FOVLab - EO/IR sensor performance and optics calculators" />
 
   <script is:inline>
     try {

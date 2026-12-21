@@ -43,7 +43,7 @@ const faqJsonLd = {
   })),
 };
 ---
-<BaseLayout title={title} description={description} path="method/">
+<BaseLayout title={title} description={description} path="method/" schema="article">
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqJsonLd)} />
   <main id="main" class="doc">
     <p class="eyebrow">Methodology · references</p>
