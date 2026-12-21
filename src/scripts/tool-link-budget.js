@@ -5,11 +5,12 @@ import { linkBudget, linkBudgetMaxRange, averagedSnr, unambiguousRangeKm, averag
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const num = (id, fallback) => {
   const el = document.getElementById(id);
-  const n = el ? Number(el.value) : NaN;
+  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
   return Number.isFinite(n) ? n : fallback;
 };
 const fmt = (v, d = 2) => {
-  if (!Number.isFinite(v)) return '∞';
+  if (Number.isNaN(v)) return '—';
+  if (!Number.isFinite(v)) return v < 0 ? '-∞' : '∞';
   if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
   return v.toFixed(d);
 };
@@ -54,7 +55,7 @@ function render(sys) {
   document.getElementById('lb-power').textContent = fmt(r.receivedW * 1e9, 3) + ' nW';
   document.getElementById('lb-electrons').textContent = fmt(r.signalElectrons, 1) + ' e⁻';
   document.getElementById('lb-snr').textContent = Number.isFinite(r.snr) ? r.snr.toFixed(2) : '∞';
-  document.getElementById('lb-snr-db').textContent = Number.isFinite(r.snrDb) ? r.snrDb.toFixed(1) + ' dB' : '∞ dB';
+  document.getElementById('lb-snr-db').textContent = fmt(r.snrDb, 1) + ' dB';
   document.getElementById('lb-maxrange').textContent = Number.isFinite(maxRange) ? maxRange.toFixed(2) + ' km' : '∞';
   document.getElementById('lb-maxrange-sub').textContent = 'SNR ≥ ' + threshold + ' · avg ' + (Number.isFinite(avgMaxRange) ? avgMaxRange.toFixed(2) : '∞') + ' km';
   document.getElementById('lb-resolved').textContent = r.targetResolved ? 'resolved' : 'underfilled';
@@ -69,7 +70,7 @@ function render(sys) {
     return '<tr><td>' + km + ' km</td><td>' + fmt(row.spotM, 1) + '</td><td>' + (row.fill * 100).toFixed(1) + ' %</td><td>' +
       fmt(row.receivedW * 1e9, 3) + '</td><td>' + fmt(row.signalElectrons, 1) + '</td><td>' + fmt(row.snr, 2) + '</td><td>' +
       fmt(averagedSnr(row.snr, navg), 1) + '</td><td>' +
-      (Number.isFinite(row.snrDb) ? row.snrDb.toFixed(1) : '∞') + '</td></tr>';
+      fmt(row.snrDb, 1) + '</td></tr>';
   }).join('');
 }
 

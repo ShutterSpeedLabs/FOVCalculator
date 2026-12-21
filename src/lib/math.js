@@ -90,7 +90,7 @@ export function validateRange(value, min, max, unit) {
   const n = parseFractional(value);
   if (!isFinite(n)) return 'Enter a valid number or fraction (e.g. 3 1/2, 3/4)';
   if (n < min) return 'Must be at least ' + min + ' ' + unit;
-  if (n > max) return 'Must be less than ' + max + ' ' + unit;
+  if (n > max) return 'Must be at most ' + max + ' ' + unit;
   return null;
 }
 
@@ -125,6 +125,8 @@ export function sortedCurve(curve) {
 }
 
 export function logInterp(xs, ys, x) {
+  if (!xs.length) return NaN;
+  if (!(x > 0) || !Number.isFinite(x)) return NaN;
   if (xs.length === 1) return ys[0];
   const lx = Math.log(x);
   if (lx <= Math.log(xs[0])) {
@@ -181,14 +183,18 @@ export function stanagRange(H, n, sigma, dt0, hCurve, vCurve) {
   let found = false;
   for (let i = 0; i < 60; i++) {
     hi *= 1.35;
-    if (!isFinite(f(hi)) || f(hi) < 0) {
+    const fHi = f(hi);
+    if (!isFinite(fHi)) break; // no usable bracket (NaN or infinite curves)
+    if (fHi < 0) {
       found = true;
       break;
     }
     if (hi > 500) break;
   }
   if (!found) return Infinity;
-  if (f(lo) <= 0) return 0;
+  const f0 = f(lo);
+  if (!isFinite(f0)) return NaN;
+  if (f0 <= 0) return 0;
   for (let i = 0; i < 120; i++) {
     const mid = (lo + hi) / 2;
     if (f(mid) > 0) lo = mid;
@@ -258,6 +264,7 @@ export function compute(input) {
     mrtdH, mrtdV, sigma, dt0, bg,
   } = input;
 
+  if (!focalLengths.length) throw new Error('compute() needs at least one focal length');
   const optics = opticsFor([width, height], pitch, focalLengths);
   const isStanag = mode === 'stanag';
   const tasks = tasksFor(mode, taskSet);

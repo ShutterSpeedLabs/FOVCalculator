@@ -4,7 +4,7 @@ import { sensorSizeMm, sensorSummary, imageCircleCoverage } from '../lib/tools.j
 
 const num = (id, fallback) => {
   const el = document.getElementById(id);
-  const n = el ? Number(el.value) : NaN;
+  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
   return Number.isFinite(n) ? n : fallback;
 };
 const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');

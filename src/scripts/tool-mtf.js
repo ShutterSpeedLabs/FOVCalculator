@@ -5,7 +5,7 @@ import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve, angleToImageFreque
 
 const num = (id, fallback = 0) => {
   const el = document.getElementById(id);
-  const n = el ? Number(el.value) : NaN;
+  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
   return Number.isFinite(n) ? n : fallback;
 };
 

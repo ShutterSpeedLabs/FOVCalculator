@@ -22,7 +22,7 @@ test('parseFractional accepts decimals, fractions and vulgar fractions', () => {
 test('validateRange and validateResolution report errors', () => {
   assert.equal(validateRange('12', 0.1, 100, 'µm'), null);
   assert.match(validateRange('0.01', 0.1, 100, 'µm'), /at least/);
-  assert.match(validateRange('101', 0.1, 100, 'µm'), /less than/);
+  assert.match(validateRange('101', 0.1, 100, 'µm'), /at most/);
   assert.match(validateRange('x', 0.1, 100, 'µm'), /valid number/);
   assert.equal(validateResolution('1920x1080'), null);
   assert.equal(validateResolution('1920×1080'), null);

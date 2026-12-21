@@ -8,9 +8,11 @@ import {
   mrtdCurvesFromNetd, compute,
 } from '../lib/math.js';
 import { BASE } from '../lib/url.js';
+import { toast } from './toast.js';
 
 /* ---------------- Local state ---------------- */
 let customFocalLengths = [];
+let initialChartTarget = null;
 let mrtdH = [];
 let mrtdV = [];
 let lastChartData = null;
@@ -27,16 +29,7 @@ function iconSvg(name) {
   return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.target) + '</svg>';
 }
 
-/* ---------------- Toast ---------------- */
-let toastTimer = null;
-function toast(message) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-}
+/* Toast lives in scripts/toast.js, shared with the header actions. */
 
 /* ---------------- Shared URL state ---------------- */
 function readStateFromUrl() {
@@ -86,12 +79,20 @@ function writeStateToUrl(v) {
 }
 
 /* ---------------- Generic helpers ---------------- */
+function findButton(groupId, value) {
+  const group = document.getElementById(groupId);
+  if (!group) return null;
+  return Array.from(group.querySelectorAll('button')).find((b) => b.getAttribute('data-value') === value) || null;
+}
 function selectButton(groupId, value) {
+  // Ignore unknown values so a bad URL parameter cannot clear the selection.
+  if (!findButton(groupId, value)) return false;
   document.getElementById(groupId).querySelectorAll('button').forEach((b) => {
     const on = b.getAttribute('data-value') === value;
     b.classList.toggle('selected', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  return true;
 }
 function showError(inputId, message) {
   const input = document.getElementById(inputId);
@@ -243,7 +244,10 @@ function getAtmosphere() {
   if (v === 'custom') {
     const raw = document.getElementById('atmosphere-visibility').value;
     const err = validateRange(raw, 0.1, 100, 'km');
-    if (err) { showError('atmosphere-visibility', err); return { sigma: null, label: 'None', stanag: false }; }
+    if (err) {
+      showError('atmosphere-visibility', err);
+      return { error: 'Enter a visibility between 0.1 and 100 km, or choose another transmission option.' };
+    }
     clearError('atmosphere-visibility');
     const vis = parseFractional(raw);
     return { sigma: 3.912 / vis, label: 'Visibility ' + fmtNumber(vis) + ' km (σ = ' + (3.912 / vis).toFixed(3) + ' km⁻¹)', stanag: false };
@@ -266,6 +270,7 @@ function getValues() {
   const bg = parseFractional(document.getElementById('bg-temp').value);
   if (!isFinite(bg) || bg <= 0) return { error: 'Please enter a valid background temperature (K).' };
   const atmosphere = getAtmosphere();
+  if (atmosphere.error) return { error: atmosphere.error };
   const netd = parseFractional(document.getElementById('netd').value);
   readMrtdTables();
   const mrtdMethod = getSelectedValue('mrtd-method-buttons') || 'calculated';
@@ -317,6 +322,10 @@ function populateChartControls(v) {
     '<option value="' + i + '">' + t.label + '</option>'
   ).join('');
   if (Array.from(targetSel.options).some((o) => o.value === prevTarget)) targetSel.value = prevTarget;
+  if (initialChartTarget !== null) {
+    if (Array.from(targetSel.options).some((o) => o.value === initialChartTarget)) targetSel.value = initialChartTarget;
+    initialChartTarget = null;
+  }
 }
 
 function renderChart() {
@@ -611,8 +620,7 @@ function updateCriteriaHint() {
 function applyUrlState(s) {
   if (!s) return;
   if (s.resolution) {
-    const preset = document.querySelector('#resolution-buttons button[data-value="' + s.resolution + '"]');
-    if (preset) selectButton('resolution-buttons', s.resolution);
+    if (findButton('resolution-buttons', s.resolution)) selectButton('resolution-buttons', s.resolution);
     else {
       selectButton('resolution-buttons', 'custom');
       document.getElementById('resolution-input-group').classList.add('visible');
@@ -620,8 +628,7 @@ function applyUrlState(s) {
     }
   }
   if (s.pitch) {
-    const preset = document.querySelector('#pixel-pitch-buttons button[data-value="' + s.pitch + '"]');
-    if (preset) selectButton('pixel-pitch-buttons', s.pitch);
+    if (findButton('pixel-pitch-buttons', s.pitch)) selectButton('pixel-pitch-buttons', s.pitch);
     else {
       selectButton('pixel-pitch-buttons', 'custom');
       document.getElementById('pixel-pitch-input-group').classList.add('visible');
@@ -642,13 +649,13 @@ function applyUrlState(s) {
   if (s.dt0) document.getElementById('dt0').value = s.dt0;
   if (s.bg) document.getElementById('bg-temp').value = s.bg;
   if (s.atmosphere) {
-    const preset = document.querySelector('#atmosphere-buttons button[data-value="' + s.atmosphere + '"]');
-    if (preset) selectButton('atmosphere-buttons', s.atmosphere);
+    if (findButton('atmosphere-buttons', s.atmosphere)) selectButton('atmosphere-buttons', s.atmosphere);
     if (s.atmosphere === 'custom') {
       document.getElementById('atmosphere-custom-group').classList.add('visible');
       if (s.visibility) document.getElementById('atmosphere-visibility').value = s.visibility;
     }
   }
+  if (s.chartTarget !== undefined) initialChartTarget = s.chartTarget;
 }
 
 function initSegmentedAria() {
@@ -761,36 +768,12 @@ function init() {
     recalculate();
   });
   document.getElementById('chart-target').addEventListener('change', renderChart);
-  document.getElementById('export-pdf').addEventListener('click', () => window.print());
   document.getElementById('calculate-button').addEventListener('click', recalculate);
   document.getElementById('download-csv').addEventListener('click', () => {
     const csv = buildCsv();
     if (!csv) { toast('Nothing to export yet.'); return; }
     download('fov-dri-range-matrix.csv', csv, 'text/csv');
     toast('Range matrix downloaded (.csv)');
-  });
-  document.getElementById('share-button').addEventListener('click', async () => {
-    const url = window.location.href;
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      copied = true;
-    } catch (e) {
-      /* clipboard permission denied → fall back to a hidden textarea */
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = url;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        copied = document.execCommand('copy');
-        ta.remove();
-      } catch (e2) { copied = false; }
-    }
-    if (copied) toast('Link copied to clipboard');
-    else window.prompt('Copy this link:', url);
   });
 
   initSteppers();

@@ -2,7 +2,7 @@
    - navigations: network-first (so a new deploy is picked up), offline fallback
    - hashed build assets: cache-first (immutable)
 */
-const CACHE = 'fovlab-v2';
+const CACHE = 'fovlab-v3';
 const SHELL = ['./', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -32,11 +32,11 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           if (response.ok) {
-            caches.open(CACHE).then((cache) => cache.put('./', response.clone()));
+            caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
           }
           return response;
         })
-        .catch(() => caches.match('./'))
+        .catch(async () => (await caches.match(request)) || caches.match('./'))
     );
     return;
   }

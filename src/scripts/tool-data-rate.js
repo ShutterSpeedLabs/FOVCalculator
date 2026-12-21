@@ -4,7 +4,7 @@ import { dataRate, storageGb } from '../lib/tools.js';
 
 const num = (id, fallback) => {
   const el = document.getElementById(id);
-  const n = el ? Number(el.value) : NaN;
+  const n = el && el.value.trim() !== '' ? Number(el.value) : NaN;
   return Number.isFinite(n) ? n : fallback;
 };
 const fmt = (v, d = 2) => {
@@ -28,7 +28,7 @@ function render(sys) {
   const seconds = minutes * 60;
   const storage = storageGb(d.payloadMbps, seconds);
   const tbPerHour = storageGb(d.payloadMbps, 3600) / 1000;
-  const hoursToOneTb = d.payloadMbps > 0 ? 1000 / tbPerHour : Infinity;
+  const hoursToOneTb = tbPerHour > 0 ? 1 / tbPerHour : Infinity;
   const frames = Math.round(fps * seconds);
 
   document.getElementById('dr-mp').textContent = d.megapixels.toFixed(2) + ' MP';

@@ -12,10 +12,10 @@ interface Props {
   description: string;
   path?: string;
 }
-const { title, description, path = '' } = Astro.props;
+const { title, description, path } = Astro.props;
 
 const site = Astro.site ?? new URL('https://shutterspeedlabs.github.io/');
-const canonical = new URL(base + path, site).href;
+const canonical = new URL(path ? base + path : Astro.url.pathname, site).href;
 const ogImage = new URL(base + 'og-image.png', site).href;
 
 /* Privacy-friendly analytics (GoatCounter), cookie-free and page views only.
@@ -73,6 +73,7 @@ const jsonLd = {
   </script>
   <script>
     import '../scripts/theme.js';
+    import '../scripts/header-actions.js';
   </script>
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   {GOATCOUNTER_SITE && (

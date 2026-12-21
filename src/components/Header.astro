@@ -3,7 +3,8 @@ import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { BASE as base } from '../lib/url.js';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isCalc = path === '/' || path.endsWith('/index');
+const root = base.replace(/\/$/, '') || '/';
+const isCalc = path === '/' || path === root || path.endsWith('/index');
 const isMethod = path.includes('method');
 const isTools = path.includes('/tools');
 ---
@@ -33,8 +34,10 @@ const isTools = path.includes('/tools');
     <button type="button" class="btn btn-sm" id="export-pdf" title="Print or save as PDF" aria-label="Export PDF">
       <Icon name="print" /><span class="label">PDF</span>
     </button>
-    <button type="button" class="btn btn-sm" id="download-csv" title="Download the range matrix as CSV" aria-label="Download range matrix as CSV">
-      <Icon name="table" /><span class="label">CSV</span>
-    </button>
+    {isCalc && (
+      <button type="button" class="btn btn-sm" id="download-csv" title="Download the range matrix as CSV" aria-label="Download range matrix as CSV">
+        <Icon name="table" /><span class="label">CSV</span>
+      </button>
+    )}
   </div>
 </header>
