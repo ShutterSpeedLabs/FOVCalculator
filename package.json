@@ -27,6 +27,6 @@
     "@astrojs/check": "^0.9.12",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   }
 }
