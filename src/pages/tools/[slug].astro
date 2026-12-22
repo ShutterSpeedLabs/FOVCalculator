@@ -1,0 +1,463 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+
+interface Field {
+  id: string; label: string; badge: string;
+  type?: 'number' | 'select' | 'range';
+  min?: number; max?: number; step?: number; value?: string;
+  options?: { value: string; label: string }[];
+  hint?: string;
+}
+interface Metric { id: string; label: string; sub: string }
+interface ToolDef {
+  slug: string; title: string; description: string; heading: string; sub: string;
+  inputs: Field[]; metrics: Metric[]; plotTitle: string; plotSub: string;
+  tableTitle: string; columns: string[]; formula?: string; method: string[];
+}
+
+const TOOLS: ToolDef[] = [
+  {
+    slug: 'optimal-aperture', title: 'Optimal aperture finder · FOVLab',
+    description: 'Find the aperture that balances the Airy disk against depth of field for your pixel pitch and wavelength, with a per f-number table.',
+    heading: 'Optimal aperture finder', sub: 'Diffraction size vs depth of field · pixel-matched f-number',
+    inputs: [{ id: 'oa-focus', label: 'Focus distance', badge: 'm', min: 0.05, step: 0.5, value: '5' }],
+    metrics: [
+      { id: 'oa-rec', label: 'Recommended', sub: 'largest f/# with Airy ≤ 1 px' },
+      { id: 'oa-pixelmatched', label: 'Pixel-matched', sub: 'Airy diameter = pitch' },
+      { id: 'oa-airy', label: 'Airy at recommended', sub: 'µm' },
+      { id: 'oa-dof', label: 'Total DoF there', sub: 'at focus distance' },
+    ],
+    plotTitle: 'Airy diameter vs f-number', plotSub: 'Compare against the pixel pitch (dashed line in the table)',
+    tableTitle: 'Per f-number', columns: ['f/#', 'Airy (µm)', 'px per Airy', 'Total DoF (m)'],
+    formula: 'Airy diameter = 2.44 · λ · N\nPixel-matched N = pitch / (2.44 · λ)',
+    method: [
+      'Stopping down grows the Airy disk linearly with f-number, while depth of field grows roughly with N². The pixel-matched f-number is where the Airy diameter equals one pixel pitch: below it you are sampling-limited, above it diffraction eats resolution.',
+      'The recommendation scans standard f-numbers and picks the smallest whose Airy disk fits in one pixel, favouring light gathering and depth of field. For very fine pixels in the LWIR there may be no such f-number — then the widest aperture is recommended and the table shows how fast diffraction grows. Total DoF uses a circle of confusion equal to the pixel pitch.',
+    ],
+  },
+  {
+    slug: 'rolling-shutter', title: 'Rolling-shutter distortion calculator · FOVLab',
+    description: 'Estimate rolling-shutter skew in pixels from readout time and angular rate, with the maximum rate for sub-pixel skew.',
+    heading: 'Rolling-shutter distortion', sub: 'Readout time × angular rate → skew in pixels',
+    inputs: [
+      { id: 'rs-readout', label: 'Readout time (full frame)', badge: 'ms', min: 0, step: 1, value: '10' },
+      { id: 'rs-rate', label: 'Angular rate', badge: '°/s', min: 0, step: 1, value: '10' },
+      { id: 'rs-exposure', label: 'Exposure time', badge: 'ms', min: 0, step: 1, value: '5' },
+    ],
+    metrics: [
+      { id: 'rs-skew', label: 'Skew top→bottom', sub: 'pixels across the frame' },
+      { id: 'rs-angle', label: 'Skew angle', sub: 'total during readout' },
+      { id: 'rs-exposurepx', label: 'Exposure smear', sub: 'pixels per exposure' },
+      { id: 'rs-maxrate', label: 'Max rate for <1 px skew', sub: '°/s' },
+    ],
+    plotTitle: 'Frame skew visualisation', plotSub: 'A rectangle sheared by the readout skew (capped for display)',
+    tableTitle: 'Skew vs rate', columns: ['Rate (°/s)', 'Skew (px)', 'Exposure smear (px)'],
+    formula: 'skew angle = rate × readout time\nskew px = skew angle / IFOV',
+    method: [
+      'A rolling shutter exposes row by row, so during the frame readout time the camera pans by rate × readout time. A vertical edge therefore appears sheared: top and bottom rows are offset by that angle, expressed in pixels via the IFOV from the System configuration.',
+      'Exposure smear is the same product with the exposure time instead of the readout time. Global-reset and global-shutter sensors avoid the skew (at a sensitivity cost); the scene drawing exaggerates large skews so the shape stays readable.',
+    ],
+  },
+  {
+    slug: 'bit-depth', title: 'Bit-depth & quantisation planner · FOVLab',
+    description: 'ADC quantisation step, quantisation noise, SQNR and effective bits for a given full well and read noise.',
+    heading: 'Bit-depth & quantisation', sub: 'Step size, SQNR and effective bits vs ADC resolution',
+    inputs: [
+      { id: 'bd-bits', label: 'ADC bits', badge: 'bit', min: 8, max: 16, step: 1, value: '12' },
+      { id: 'bd-well', label: 'Full well', badge: 'e⁻', min: 1, step: 100, value: '20000' },
+      { id: 'bd-read', label: 'Read noise', badge: 'e⁻', min: 0, step: 0.5, value: '5' },
+    ],
+    metrics: [
+      { id: 'bd-step', label: 'Quantisation step', sub: 'electrons per code' },
+      { id: 'bd-quantnoise', label: 'Quantisation noise', sub: 'e⁻ RMS (step/√12)' },
+      { id: 'bd-snr', label: 'SQNR (full-scale sine)', sub: '6.02·N + 1.76 dB' },
+      { id: 'bd-effbits', label: 'Effective bits', sub: 'full well / noise floor' },
+    ],
+    plotTitle: 'Effective bits vs ADC bits', plotSub: 'Crossing the read-noise floor caps the usable resolution',
+    tableTitle: 'Per bit depth', columns: ['Bits', 'Step (e⁻)', 'Quant. noise (e⁻)', 'Effective bits'],
+    formula: 'step = full well / 2^N\nquantisation noise = step / √12\nSQNR = 6.02·N + 1.76 dB',
+    method: [
+      'An N-bit ADC divides the full well into 2^N codes. The quantisation step is the full well divided by the number of codes, and uniform quantisation noise is step/√12. For a full-scale sine wave the signal-to-quantisation-noise ratio is the classic 6.02·N + 1.76 dB.',
+      'Effective bits here compares the full well with the combined read + quantisation noise floor: once quantisation noise falls well below read noise, extra ADC bits add nothing — and if read noise dominates, fewer bits may be smarter once bandwidth is priced in.',
+    ],
+  },
+  {
+    slug: 'pixel-binning', title: 'Pixel binning calculator · FOVLab',
+    description: 'Effect of 2×2, 3×3 and 4×4 pixel binning on effective pitch, IFOV, Nyquist frequency, megapixels and data rate.',
+    heading: 'Pixel binning', sub: 'Mode, effective pitch, sampling and data rate',
+    inputs: [
+      { id: 'pb-mode', label: 'Binning mode', badge: '×', type: 'select', value: '2', options: [{ value: '1', label: '1×1 (none)' }, { value: '2', label: '2×2' }, { value: '3', label: '3×3' }, { value: '4', label: '4×4' }] },
+      { id: 'pb-fps', label: 'Frame rate', badge: 'fps', min: 0.01, step: 1, value: '30' },
+      { id: 'pb-depth', label: 'Bit depth', badge: 'bit', type: 'select', value: '12', options: [{ value: '8', label: '8' }, { value: '10', label: '10' }, { value: '12', label: '12' }, { value: '14', label: '14' }, { value: '16', label: '16' }] },
+    ],
+    metrics: [
+      { id: 'pb-pitch', label: 'Effective pitch', sub: 'µm per binned pixel' },
+      { id: 'pb-mp', label: 'Effective resolution', sub: 'megapixels after binning' },
+      { id: 'pb-ifov', label: 'IFOV', sub: 'mrad per binned pixel' },
+      { id: 'pb-data', label: 'Raw data rate', sub: 'Mbps at frame rate' },
+    ],
+    plotTitle: 'Raw data rate vs binning mode', plotSub: 'Megapixels fall as 1/m²; the IFOV grows linearly',
+    tableTitle: 'Per binning mode', columns: ['Mode', 'Eff. pitch (µm)', 'IFOV (mrad)', 'MP', 'Raw (Mbps)'],
+    formula: 'effective pitch = pitch × m\nresolution = ceil(W/m) × ceil(H/m)',
+    method: [
+      'Binning sums (or averages) an m×m block of pixels into one super-pixel. The effective pitch grows by m, the IFOV grows by m and the pixel count falls by roughly m², which cuts the raw data rate by the same factor.',
+      'Charge-domain binning can improve SNR at low light; digital binning after readout mainly saves bandwidth. Either way the sampling Nyquist frequency drops by m, so check the MTF and range tools before binning a long-range sensor.',
+    ],
+  },
+  {
+    slug: 'cra-mismatch', title: 'Chief-ray angle mismatch calculator · FOVLab',
+    description: 'Lens vs sensor chief-ray angle mismatch, approximate relative illumination fall-off and a risk grade.',
+    heading: 'Chief-ray angle mismatch', sub: 'Lens CRA vs sensor CRA acceptance',
+    inputs: [
+      { id: 'cm-lens', label: 'Lens CRA at corner', badge: '°', min: 0, step: 0.5, value: '15' },
+      { id: 'cm-sensor', label: 'Sensor CRA acceptance', badge: '°', min: 0, step: 0.5, value: '12' },
+    ],
+    metrics: [
+      { id: 'cm-delta', label: 'Mismatch ΔCRA', sub: 'degrees' },
+      { id: 'cm-illum', label: 'Relative illumination', sub: 'cos⁴(Δ) model' },
+      { id: 'cm-risk', label: 'Risk grade', sub: 'shading / colour shift' },
+      { id: 'cm-loss', label: 'Signal loss', sub: 'corner vs centre' },
+    ],
+    plotTitle: 'Relative illumination vs mismatch', plotSub: 'cos⁴ fall-off is a first-order model of CRA shading',
+    tableTitle: 'Mismatch sweep', columns: ['ΔCRA (°)', 'Relative illumination', 'Note'],
+    formula: 'relative illumination ≈ cos⁴(ΔCRA)',
+    method: [
+      'Microlenses on a CMOS sensor are tilted to accept chief rays up to a chief-ray angle (CRA). If the lens delivers corner rays steeper than the sensor accepts, light is lost at the pixel level and colour shading appears — before any mechanical vignetting.',
+      'This tool models the extra loss as cos⁴ of the mismatch (on top of the usual cos⁴ image fall-off) and grades the risk: under 2° is usually benign, over 5° needs the sensor and lens datasheets checked against each other.',
+    ],
+  },
+  {
+    slug: 'ttp-curves', title: 'TTP detection probability curves · FOVLab',
+    description: 'Probability of detection, recognition and identification versus range, around the Johnson R50 ranges for your IFOV.',
+    heading: 'TTP probability curves', sub: 'P(detection/recognition/identification) vs range',
+    inputs: [{ id: 'tt-cd', label: 'Target critical dimension', badge: 'm', min: 0.01, step: 0.1, value: '1.8' }],
+    metrics: [
+      { id: 'tt-det', label: 'R50 detection', sub: '1 line pair, km' },
+      { id: 'tt-rec', label: 'R50 recognition', sub: '3 line pairs, km' },
+      { id: 'tt-id', label: 'R50 identification', sub: '6 line pairs, km' },
+    ],
+    plotTitle: 'Probability vs range', plotSub: 'Logistic in log-range around each R50 (illustrative TTP shape)',
+    tableTitle: 'Probability at range', columns: ['Range (km)', 'P(detect)', 'P(recognise)', 'P(identify)'],
+    formula: 'R50 = CD / (2 · n · IFOV)\nP(R) = 1 / (1 + (R/R50)^4.5)',
+    method: [
+      'Johnson criteria give the range where a task succeeds 50% of the time for a given number of line pairs across the target. The Target Transfer Probability (TTP) generalises this to a full probability-versus-range curve; NVESD-style models use measured observer performance, here it is approximated by a logistic in log-range centred on each R50.',
+      'Use it for trade studies ("how steep is the fall-off beyond R50?") rather than certification: real TTP curves depend on MRTD, atmosphere, display and observer. The main calculator remains the place for STANAG 4347 nominal ranges.',
+    ],
+  },
+  {
+    slug: 'thermal-contrast', title: 'Thermal contrast with emissivity · FOVLab',
+    description: 'Apparent thermal contrast including target emissivity, reflected ambient radiation and atmospheric attenuation.',
+    heading: 'Thermal contrast & emissivity', sub: 'Apparent ΔT with reflection and atmosphere',
+    inputs: [
+      { id: 'tc-target', label: 'Target temperature', badge: 'K', min: 1, step: 1, value: '310' },
+      { id: 'tc-bg', label: 'Background temperature', badge: 'K', min: 1, step: 1, value: '288' },
+      { id: 'tc-emissivity', label: 'Target emissivity', badge: 'ε', min: 0, step: 0.01, value: '0.95' },
+      { id: 'tc-ambient', label: 'Reflected ambient temp', badge: 'K', min: 1, step: 1, value: '288' },
+      { id: 'tc-sigma', label: 'Atmospheric extinction σ', badge: 'km⁻¹', min: 0, step: 0.05, value: '0.2' },
+    ],
+    metrics: [
+      { id: 'tc-intrinsic', label: 'Intrinsic ΔT', sub: 'target − background' },
+      { id: 'tc-apparent', label: 'Apparent ΔT at range', sub: 'at System range' },
+      { id: 'tc-tau', label: 'Transmittance τ', sub: 'at System range' },
+      { id: 'tc-targetapp', label: 'Apparent target temp', sub: 'background + apparent ΔT' },
+    ],
+    plotTitle: 'Apparent ΔT vs range', plotSub: 'Extinction τ = e^(−σR) plus path radiance',
+    tableTitle: 'Contrast vs range', columns: ['Range (km)', 'τ', 'Apparent ΔT (K)'],
+    formula: 'L = τ·[ε·σT⁴ + (1−ε)·σTamb⁴] + (1−τ)·σTatm⁴',
+    method: [
+      'A real surface emits ε·σT⁴ and reflects (1−ε) of the ambient surroundings. The atmosphere then attenuates that radiance by τ = e^(−σR) and adds its own path radiance. The apparent ΔT is the difference of the two brightness temperatures.',
+      'Low-emissivity targets (polished metal, ε ≈ 0.1) can show almost no contrast — or a strong false contrast when reflecting a hot or cold environment. The background is treated as a blackbody; set the ambient temperature to the sky or surroundings the target reflects.',
+    ],
+  },
+  {
+    slug: 'turbulence', title: 'Atmospheric turbulence seeing calculator · FOVLab',
+    description: 'Fried parameter r0, seeing angle in µrad and pixels from Cn² and range, for horizontal-path thermal imaging.',
+    heading: 'Turbulence & seeing', sub: 'Fried parameter r₀ and angular blur vs range',
+    inputs: [
+      { id: 'tb-cn2', label: 'Cn² strength', badge: 'm^-⅔', type: 'select', value: '1e-14', options: [{ value: '1e-15', label: 'Weak · 10⁻¹⁵' }, { value: '1e-14', label: 'Moderate · 10⁻¹⁴' }, { value: '1e-13', label: 'Strong · 10⁻¹³' }, { value: '1e-12', label: 'Extreme · 10⁻¹²' }] },
+      { id: 'tb-fnumber', label: 'f-number (diffraction ref)', badge: 'f/#', min: 0.7, step: 0.1, value: '2' },
+    ],
+    metrics: [
+      { id: 'tb-r0', label: 'Fried parameter r₀', sub: 'cm at System range' },
+      { id: 'tb-seeing', label: 'Seeing angle', sub: 'µrad at System range' },
+      { id: 'tb-seeingpx', label: 'Seeing blur', sub: 'pixels at System range' },
+      { id: 'tb-totalpx', label: 'Seeing + diffraction', sub: 'pixels, in quadrature' },
+    ],
+    plotTitle: 'Seeing blur vs range', plotSub: 'r₀ shrinks as R^(−3/5); compare with the pixel IFOV in the table',
+    tableTitle: 'Seeing vs range', columns: ['Range (km)', 'r₀ (cm)', 'Seeing (µrad)', 'Seeing (px)'],
+    formula: 'r₀ = [0.423 · k² · Cn² · L]^(−3/5)\nseeing ≈ 0.98 · λ / r₀',
+    method: [
+      'For a horizontal path the Fried coherence diameter is r₀ = [0.423 k²Cn²L]^(−3/5). The long-exposure seeing blur is about 0.98λ/r₀ radians. When r₀ approaches the aperture diameter, turbulence — not diffraction — sets the resolution.',
+      'Cn² varies enormously with height above ground, time of day and surface. Near the ground on a sunny day 10⁻¹³–10⁻¹² m^(−2/3) is common over kilometres, which is why long-range thermal identification often stalls: check the seeing in pixels against your IFOV before blaming the lens.',
+    ],
+  },
+  {
+    slug: 'spectral-bands', title: 'Spectral band transmission chart · FOVLab',
+    description: 'Illustrative broadband transmittance versus range for visible, SWIR, MWIR and LWIR windows at adjustable humidity.',
+    heading: 'Spectral band transmission', sub: 'Visible / SWIR / MWIR / LWIR vs range',
+    inputs: [{ id: 'sb-humidity', label: 'Humidity extinction scale', badge: '×', min: 0.1, step: 0.1, value: '1' }],
+    metrics: [
+      { id: 'sb-vis', label: 'Visible τ', sub: 'at System range' },
+      { id: 'sb-swir', label: 'SWIR τ', sub: 'at System range' },
+      { id: 'sb-mwir', label: 'MWIR τ', sub: 'at System range' },
+      { id: 'sb-lwir', label: 'LWIR τ', sub: 'at System range' },
+    ],
+    plotTitle: 'Transmittance vs range by band', plotSub: 'Broadband Koschmieder-style model — for band selection, not spectral prediction',
+    tableTitle: 'Transmittance by band', columns: ['Range (km)', 'Visible', 'SWIR', 'MWIR', 'LWIR'],
+    formula: 'τ(R) = e^(−σ · humidity · R)',
+    method: [
+      'Each atmospheric window is approximated by a single broadband extinction coefficient: visible ≈ 0.08, SWIR ≈ 0.12, MWIR ≈ 0.20 and LWIR ≈ 0.18 km⁻¹ at the reference humidity, scaled by your humidity factor. Real spectra have strong lines (CO₂ at 4.3 µm, ozone, water vapour bands) that only a line-by-line model resolves.',
+      'Use the chart to compare bands at a glance — e.g. why SWIR often wins in haze while LWIR wins on thermal contrast — then take candidates to a spectral model (MODTRAN-class) for engineering numbers.',
+    ],
+  },
+  {
+    slug: 'laser-safety', title: 'Laser eye safety estimator · FOVLab',
+    description: 'Beam irradiance versus range, ratio to a user-set MPE and nominal ocular hazard distance. Estimation aid only.',
+    heading: 'Laser eye safety estimator', sub: 'Irradiance vs range and NOHD — not for compliance',
+    inputs: [
+      { id: 'ls-power', label: 'Beam power', badge: 'W', min: 0, step: 0.5, value: '10' },
+      { id: 'ls-div', label: 'Divergence (full angle)', badge: 'mrad', min: 0.01, step: 0.05, value: '1' },
+      { id: 'ls-trans', label: 'Atmospheric transmission (one-way)', badge: 'τ', min: 0, step: 0.05, value: '0.9' },
+      { id: 'ls-mpe', label: 'MPE limit', badge: 'mW/cm²', min: 0.001, step: 0.1, value: '1' },
+    ],
+    metrics: [
+      { id: 'ls-irr', label: 'Irradiance at range', sub: 'mW/cm² on axis' },
+      { id: 'ls-ratio', label: '× MPE at range', sub: 'above 1 = over the limit' },
+      { id: 'ls-nohd', label: 'Nominal ocular hazard distance', sub: 'km to reach the MPE' },
+      { id: 'ls-spot', label: 'Spot diameter', sub: 'at System range, m' },
+    ],
+    plotTitle: 'Irradiance vs range', plotSub: 'Falls as 1/R² once the spot is resolved; NOHD marks the MPE crossing',
+    tableTitle: 'Irradiance vs range', columns: ['Range (km)', 'Spot (m)', 'Irradiance (mW/cm²)', '× MPE'],
+    formula: 'E = P·τ / A_spot,  A_spot = π·(θ·R)²/4\nNOHD solves E(R) = MPE',
+    method: [
+      'The beam power is spread over the growing spot area π(θR)²/4, so on-axis irradiance falls as 1/R². The NOHD is the range where that irradiance drops to your MPE value.',
+      'IMPORTANT: this is a sizing aid, not a safety assessment. Real MPEs (IEC 60825-1 / ANSI Z136) depend on wavelength, pulse duration, exposure time and viewing optics (7 mm pupil, telescopic viewing can worsen the NOHD by orders of magnitude). Never use this tool to declare an exposure safe.',
+    ],
+  },
+  {
+    slug: 'lidar-density', title: 'LiDAR point density calculator · FOVLab',
+    description: 'Points per revolution, horizontal and vertical spacing and points per m² versus range from PRF, scan rate and channels.',
+    heading: 'LiDAR point density', sub: 'PRF, scan rate and channels → spacing at range',
+    inputs: [
+      { id: 'ld-prf', label: 'Pulse repetition frequency', badge: 'Hz', min: 100, step: 1000, value: '100000' },
+      { id: 'ld-scan', label: 'Scan rate', badge: 'Hz', min: 0.1, step: 1, value: '10' },
+      { id: 'ld-channels', label: 'Vertical channels', badge: '#', min: 1, step: 1, value: '32' },
+      { id: 'ld-vfov', label: 'Vertical field of view', badge: 'mrad', min: 1, step: 1, value: '30' },
+    ],
+    metrics: [
+      { id: 'ld-density', label: 'Point density', sub: 'points/m² at System range' },
+      { id: 'ld-phrev', label: 'Pulses per revolution', sub: 'PRF / scan rate' },
+      { id: 'ld-hspace', label: 'Horizontal spacing', sub: 'm at System range' },
+      { id: 'ld-vspace', label: 'Vertical spacing', sub: 'm at System range' },
+    ],
+    plotTitle: 'Point density vs range', plotSub: 'Falls as 1/R² for a fixed angular sampling',
+    tableTitle: 'Density vs range', columns: ['Range (km)', 'H spacing (m)', 'V spacing (m)', 'Points/m²'],
+    formula: 'Δθ_az = 2π·scan / PRF\nspacing = R · Δθ,  density = 1/(Δh · Δv)',
+    method: [
+      'A spinning LiDAR samples azimuth every 2π·scan/PRF radians. At range R the horizontal spot-to-spot spacing is R·Δθ, and the vertical spacing is the vertical FOV divided by the channel count, again times R. Density is one point per spacing rectangle.',
+      'Real sensors distribute channels non-uniformly and use oscillating or multi-return patterns, so treat this as the uniform-grid equivalent. Compare the spacing with your target size and required detection probability before choosing PRF and scan rate.',
+    ],
+  },
+  {
+    slug: 'strehl-ratio', title: 'Strehl ratio calculator · FOVLab',
+    description: 'Strehl ratio from RMS wavefront error via the Maréchal approximation, with the diffraction-limited criterion.',
+    heading: 'Strehl ratio & wavefront error', sub: 'Maréchal approximation from RMS σ in waves',
+    inputs: [{ id: 'st-rms', label: 'RMS wavefront error', badge: 'waves', min: 0, step: 0.005, value: '0.07' }],
+    metrics: [
+      { id: 'st-strehl', label: 'Strehl ratio', sub: 'peak PSF vs ideal' },
+      { id: 'st-pv', label: 'Approx. peak-to-valley', sub: '≈ 4σ, waves' },
+      { id: 'st-verdict', label: 'Maréchal criterion', sub: 'σ ≤ λ/14 is diffraction-limited' },
+      { id: 'st-mtf', label: 'Approx. MTF factor', sub: '√Strehl (rough guide)' },
+    ],
+    plotTitle: 'Strehl vs RMS wavefront error', plotSub: 'The λ/14 criterion sits at Strehl ≈ 0.8',
+    tableTitle: 'Strehl sweep', columns: ['RMS σ (waves)', 'Strehl', '√Strehl'],
+    formula: 'Strehl ≈ exp(−(2πσ)²)   (Maréchal)',
+    method: [
+      'The Strehl ratio compares the aberrated point-spread peak with the ideal diffraction-limited peak. For small aberrations the Maréchal approximation Strehl ≈ exp(−(2πσ)²) with σ the RMS wavefront error in waves is accurate; σ = λ/14 gives Strehl ≈ 0.8, the usual diffraction-limited threshold.',
+      'Strehl is a single number: two systems with the same RMS error but different aberration mixes (e.g. spherical vs coma) have different MTF shapes. Use it for tolerance budgeting, then confirm with a real PSF/MTF calculation at your field points.',
+    ],
+  },
+  {
+    slug: 'stereo-depth', title: 'Stereo depth error calculator · FOVBas'.replace('Bas', 'Lab'),
+    description: 'Depth error versus range for a stereo pair from baseline, focal length, pitch and disparity accuracy.',
+    heading: 'Stereo depth error', sub: 'Disparity accuracy → depth uncertainty vs range',
+    inputs: [
+      { id: 'sd-baseline', label: 'Baseline', badge: 'm', min: 0.01, step: 0.01, value: '0.12' },
+      { id: 'sd-accuracy', label: 'Disparity accuracy', badge: 'px', min: 0.01, step: 0.05, value: '0.2' },
+      { id: 'sd-range', label: 'Evaluation range', badge: 'm', min: 0.1, step: 1, value: '20' },
+    ],
+    metrics: [
+      { id: 'sd-disp', label: 'Disparity at range', sub: 'pixels, evaluation range' },
+      { id: 'sd-error', label: 'Depth error at range', sub: 'm (1σ, disparity term only)' },
+      { id: 'sd-rel', label: 'Relative error', sub: '% of range' },
+      { id: 'sd-fb', label: 'f·B product', sub: 'mm·m, bigger is better' },
+    ],
+    plotTitle: 'Depth error vs range', plotSub: 'Note: error grows with R² — double the range, quadruple the error',
+    tableTitle: 'Error vs range', columns: ['Range (m)', 'Disparity (px)', 'Error (m)', 'Relative (%)'],
+    formula: 'Z = f·B / d\ndZ = Z²/(f·B) · δd',
+    method: [
+      'For a rectified stereo pair, depth Z = f·B/d with baseline B and disparity d. Differentiating, a disparity uncertainty δd (from matching noise, calibration and texture) gives a depth error δZ = Z²/(f·B)·δd — quadratic in range.',
+      'Only the disparity term is modelled; calibration error, lens distortion residuals and rolling-shutter mismatch usually dominate in practice. Widen the baseline before reaching for sub-pixel heroics: error scales as 1/B.',
+    ],
+  },
+  {
+    slug: 'swap-budget', title: 'SWaP power budget calculator · FOVLab',
+    description: 'Average electrical power, battery life and heat dissipation for a camera payload: sensor, processor, transmitter duty cycle and cooling.',
+    heading: 'SWaP power budget', sub: 'Average watts, battery life and heat load',
+    inputs: [
+      { id: 'sw-sensor', label: 'Sensor + front-end', badge: 'W', min: 0, step: 0.5, value: '3' },
+      { id: 'sw-processor', label: 'Processor / ISP', badge: 'W', min: 0, step: 1, value: '8' },
+      { id: 'sw-transmitter', label: 'Transmitter (peak)', badge: 'W', min: 0, step: 1, value: '20' },
+      { id: 'sw-duty', label: 'Transmitter duty cycle', badge: '%', min: 0, step: 5, value: '20' },
+      { id: 'sw-cooling', label: 'Cooling heat load', badge: 'W', min: 0, step: 0.5, value: '5' },
+      { id: 'sw-cop', label: 'Cooler COP', badge: 'W/W', min: 0.1, step: 0.1, value: '2' },
+      { id: 'sw-battery', label: 'Battery capacity', badge: 'Wh', min: 0, step: 10, value: '200' },
+    ],
+    metrics: [
+      { id: 'sw-total', label: 'Average total power', sub: 'W' },
+      { id: 'sw-batteryh', label: 'Battery life', sub: 'hours at average load' },
+      { id: 'sw-heat', label: 'Heat to dissipate', sub: 'W (excl. transmitted)' },
+      { id: 'sw-txavg', label: 'Transmitter average', sub: 'W after duty cycle' },
+    ],
+    plotTitle: 'Average power by load', plotSub: 'Cooling electrical power = heat load / COP',
+    tableTitle: 'Load breakdown', columns: ['Load', 'Average (W)'],
+    formula: 'P_avg = P_sensor + P_proc + P_tx·duty + P_cool/COP + P_misc',
+    method: [
+      'Average power sums the always-on loads (sensor, processor), the duty-cycled transmitter, and the cooler electrical draw (heat load divided by the coefficient of performance). Battery life is capacity divided by average power; nearly all of it ends up as heat in the enclosure.',
+      'For cooled IR detectors the TEC load is usually the dominant term and grows steeply with hot-side temperature — budget COP at your worst-case ambient, not the datasheet nominal.',
+    ],
+  },
+  {
+    slug: 'slanted-edge', title: 'Slanted-edge MTF simulator · FOVLab',
+    description: 'Oversampling and effective sample spacing from edge angle, with a synthetic edge-spread visualisation.',
+    heading: 'Slanted-edge MTF', sub: 'Oversampling factor and synthetic edge spread',
+    inputs: [
+      { id: 'se-angle', label: 'Edge angle to pixel grid', badge: '°', min: 0.5, step: 0.5, value: '5' },
+      { id: 'se-sigma', label: 'Edge blur σ', badge: 'px', min: 0.1, step: 0.1, value: '1' },
+    ],
+    metrics: [
+      { id: 'se-over', label: 'Oversampling factor', sub: '1 / sin θ' },
+      { id: 'se-spacing', label: 'Sample spacing', sub: 'pixels along the edge normal' },
+      { id: 'se-gain', label: 'Nyquist gain', sub: 'vs axis-aligned edge' },
+      { id: 'se-effpitch', label: 'Effective pitch', sub: 'µm along the normal' },
+    ],
+    plotTitle: 'Synthetic edge-spread samples', plotSub: 'Each pixel integrates the blurred edge at its sub-pixel offset',
+    tableTitle: 'Edge-spread samples', columns: ['Offset (px)', 'Intensity'],
+    formula: 'oversampling = 1 / sin θ\nspacing = pitch · sin θ',
+    method: [
+      'ISO 12233 slanted-edge SFR measurement tilts the edge a few degrees so successive rows sample the edge at finely shifted sub-pixel offsets. The oversampling factor is 1/sin θ and the effective sample spacing along the edge normal is pitch·sin θ.',
+      'The picture renders a Gaussian-blurred step edge integrated per pixel: change σ to see the edge spread function widen. In real measurements the oversampled ESF is differentiated to the LSF and Fourier-transformed to MTF, with windowing and binning choices that matter at high frequencies.',
+    ],
+  },
+  {
+    slug: 'aspect-area', title: 'Projected target area vs aspect · FOVLab',
+    description: 'Projected area and effective critical dimension of a box-shaped target versus azimuth and elevation.',
+    heading: 'Projected area vs aspect', sub: 'Box target: area and effective CD vs viewing angle',
+    inputs: [
+      { id: 'aa-length', label: 'Length', badge: 'm', min: 0.01, step: 0.1, value: '6' },
+      { id: 'aa-width', label: 'Width', badge: 'm', min: 0.01, step: 0.1, value: '2.5' },
+      { id: 'aa-height', label: 'Height', badge: 'm', min: 0.01, step: 0.1, value: '2' },
+      { id: 'aa-azimuth', label: 'Azimuth', badge: '°', type: 'range', min: 0, max: 360, step: 1, value: '45' },
+      { id: 'aa-elevation', label: 'Elevation', badge: '°', type: 'range', min: -90, max: 90, step: 1, value: '0' },
+    ],
+    metrics: [
+      { id: 'aa-area', label: 'Projected area', sub: 'm² toward the sensor' },
+      { id: 'aa-cd', label: 'Effective critical dimension', sub: '√area, m' },
+      { id: 'aa-frac', label: 'Fraction of max', sub: 'over all aspects' },
+      { id: 'aa-max', label: 'Maximum area', sub: 'corner aspect, m²' },
+    ],
+    plotTitle: 'Top view at this azimuth', plotSub: 'Rectangle rotated to the viewing azimuth',
+    tableTitle: 'Area vs azimuth', columns: ['Azimuth (°)', 'Area (m²)', 'Effective CD (m)'],
+    formula: 'A = W·H·|vx| + L·H·|vy| + L·W·|vz|',
+    method: [
+      'For a box target the projected (silhouette) area is each face area times the absolute cosine between its normal and the view direction, summed over the three visible face orientations. The effective critical dimension √A is the square-target size with the same area.',
+      'Real vehicles and aircraft are not boxes — turrets, wings and rotors break the symmetry — but the box model captures the main effect: critical dimension in Johnson/STANAG calculations should be the dimension presented to the sensor at that aspect, not the brochure length.',
+    ],
+  },
+];
+
+export function getStaticPaths() {
+  // Astro lifts this function into its own chunk, so the slug list is inlined
+  // here; the full definitions live in TOOLS below.
+  const slugs = [
+    'optimal-aperture', 'rolling-shutter', 'bit-depth', 'pixel-binning',
+    'cra-mismatch', 'ttp-curves', 'thermal-contrast', 'turbulence',
+    'spectral-bands', 'laser-safety', 'lidar-density', 'strehl-ratio',
+    'stereo-depth', 'swap-budget', 'slanted-edge', 'aspect-area',
+  ];
+  return slugs.map((slug) => ({ params: { slug }, props: { slug } }));
+}
+
+const { slug } = Astro.props as { slug: string };
+const tool = TOOLS.find((t) => t.slug === slug)!;
+---
+<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub}>
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Inputs</h2><p class="group-sub">System configuration above is shared</p></div>
+      </summary>
+      <div class="group-body">
+        {tool.inputs.map((f) => (
+          <div class="field">
+            <div class="field-label"><span>{f.label}</span><span class="badge">{f.badge}</span></div>
+            {f.type === 'select' ? (
+              <select class="field-input" id={f.id} aria-label={f.label}>
+                {f.options!.map((o) => <option value={o.value} selected={o.value === f.value}>{o.label}</option>)}
+              </select>
+            ) : (
+              <input
+                type={f.type === 'range' ? 'range' : 'number'}
+                class="field-input"
+                id={f.id}
+                min={f.min}
+                max={f.max}
+                step={f.step}
+                value={f.value}
+                aria-label={f.label}
+              />
+            )}
+            {f.hint && <div class="hint">{f.hint}</div>}
+          </div>
+        ))}
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      {tool.metrics.map((m) => (
+        <div class="metric"><div class="k">{m.label}</div><div class="v" id={m.id}>—</div><div class="s">{m.sub}</div></div>
+      ))}
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">{tool.plotTitle}</h2><p class="panel-sub">{tool.plotSub}</p></div>
+      </div>
+      <div class="plot-wrap" id="x-plot" aria-label={tool.plotTitle}></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">{tool.tableTitle}</h2><p class="panel-sub">Computed from the inputs and System configuration</p></div>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table class="data">
+          <thead><tr>{tool.columns.map((c) => <th>{c}</th>)}</tr></thead>
+          <tbody id="x-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    {tool.formula && <div class="formula">{tool.formula}</div>}
+    {tool.method.map((p) => <p>{p}</p>)}
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-extra.js';
+</script>

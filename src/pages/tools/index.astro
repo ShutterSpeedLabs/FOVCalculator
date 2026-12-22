@@ -24,6 +24,22 @@ const available = [
   { href: base + 'tools/exposure/', icon: 'shield', name: 'Exposure, SNR & dynamic range', text: 'Shot, dark and read noise budget, SNR and DR in dB and bits.', tag: 'Radiometry & photometry' },
   { href: base + 'tools/photometry/', icon: 'chart', name: 'Photometry ↔ radiometry', text: 'V(λ), luminous efficacy, lux ↔ W/m², lumens ↔ watts.', tag: 'Radiometry & photometry' },
   { href: base + 'tools/gaussian-beam/', icon: 'grid', name: 'Gaussian beam propagation', text: 'Rayleigh range, beam expansion, divergence and focused waist.', tag: 'Lasers & beams' },
+  { href: base + 'tools/optimal-aperture/', icon: 'target', name: 'Optimal aperture finder', text: 'Airy disk vs depth of field, pixel-matched f-number and a per-stop table.', tag: 'Optical foundations' },
+  { href: base + 'tools/rolling-shutter/', icon: 'layers', name: 'Rolling-shutter distortion', text: 'Readout time × angular rate → skew in pixels, with a sheared-frame view.', tag: 'System performance' },
+  { href: base + 'tools/bit-depth/', icon: 'table', name: 'Bit-depth & quantisation', text: 'ADC step, quantisation noise, SQNR and effective bits vs full well.', tag: 'System performance' },
+  { href: base + 'tools/pixel-binning/', icon: 'grid', name: 'Pixel binning', text: '2×2–4×4 binning: effective pitch, IFOV, megapixels and data rate.', tag: 'System performance' },
+  { href: base + 'tools/cra-mismatch/', icon: 'target', name: 'Chief-ray angle mismatch', text: 'Lens vs sensor CRA, cos⁴ illumination loss and a shading risk grade.', tag: 'Optical foundations' },
+  { href: base + 'tools/ttp-curves/', icon: 'chart', name: 'TTP probability curves', text: 'P(detect/recognise/identify) versus range around the Johnson R50 ranges.', tag: 'EO/IR analysis' },
+  { href: base + 'tools/thermal-contrast/', icon: 'sun', name: 'Thermal contrast & emissivity', text: 'Apparent ΔT with emissivity, reflected ambient and atmospheric path.', tag: 'Radiometry & photometry' },
+  { href: base + 'tools/turbulence/', icon: 'wifi', name: 'Turbulence & seeing', text: 'Fried parameter r₀ and seeing blur in µrad and pixels versus range.', tag: 'EO/IR analysis' },
+  { href: base + 'tools/spectral-bands/', icon: 'chart', name: 'Spectral band transmission', text: 'Visible, SWIR, MWIR and LWIR transmittance versus range.', tag: 'EO/IR analysis' },
+  { href: base + 'tools/laser-safety/', icon: 'zap', name: 'Laser eye safety estimator', text: 'Irradiance vs range, ×MPE and nominal ocular hazard distance (estimate only).', tag: 'Lasers & beams' },
+  { href: base + 'tools/lidar-density/', icon: 'grid', name: 'LiDAR point density', text: 'Points per revolution, spacing and points/m² from PRF, scan and channels.', tag: 'Lasers & beams' },
+  { href: base + 'tools/strehl-ratio/', icon: 'target', name: 'Strehl ratio & wavefront error', text: 'Maréchal Strehl from RMS σ in waves, with the λ/14 criterion.', tag: 'Optical foundations' },
+  { href: base + 'tools/stereo-depth/', icon: 'ruler', name: 'Stereo depth error', text: 'Disparity accuracy → depth error versus range for a stereo pair.', tag: 'System performance' },
+  { href: base + 'tools/swap-budget/', icon: 'zap', name: 'SWaP power budget', text: 'Average watts, battery life and heat load: sensor, processor, TX duty, cooling.', tag: 'System performance' },
+  { href: base + 'tools/slanted-edge/', icon: 'chart', name: 'Slanted-edge MTF simulator', text: 'Oversampling 1/sin θ and a synthetic edge-spread sample grid.', tag: 'System performance' },
+  { href: base + 'tools/aspect-area/', icon: 'grid', name: 'Projected area vs aspect', text: 'Box-target projected area and effective critical dimension vs azimuth.', tag: 'EO/IR analysis' },
 ];
 
 const planned: [string, string][] = [];
@@ -40,7 +56,7 @@ const planned: [string, string][] = [];
 
     <section class="panel" style="margin-bottom:12px">
       <div class="panel-head">
-        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Seventeen tools, one shared sensor/lens configuration</p></div>
+        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">Thirty-three tools, one shared sensor/lens configuration</p></div>
       </div>
       <div class="tool-grid">
         {available.map((t) => (

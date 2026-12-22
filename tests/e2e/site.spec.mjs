@@ -56,3 +56,11 @@ test('segmented controls support arrow keys and a roving tab index', async ({ pa
   await expect(first).toHaveAttribute('tabindex', '-1');
   await expect(second).toHaveAttribute('tabindex', '0');
 });
+
+test('extended tools render metrics from the shared System config', async ({ page }) => {
+  await page.goto('tools/ttp-curves/');
+  await expect(page.locator('#tt-det')).not.toHaveText('—');
+  await expect(page.locator('#tt-id')).not.toHaveText('—');
+  await expect(page.locator('#x-plot svg')).toBeVisible();
+  await expect(page.locator('#x-table tr').first()).toBeVisible();
+});

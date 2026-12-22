@@ -27,7 +27,8 @@ integration teams. Deployed on GitHub Pages.
 - `src/scripts/tool-settings.js` — restores/saves each tool's inputs (URL wins over storage).
 - `src/layouts/ToolLayout.astro` — shell for every tool page.
 - `src/pages/index.astro` (calculator), `method.astro`, `tools/*.astro`.
-- `tests/*.test.mjs` — node:test; 42 tests passing.
+- `tests/*.test.mjs` — node:test; 58 unit tests + 7 Playwright E2E tests passing.
+- `src/lib/tools2.js` + `tool-extra.js` + `pages/tools/[slug].astro` — the 16 extended tools (one dynamic route, shared System config).
 - `scripts/generate-assets.mjs` — regenerates icons, favicon.ico and OG card with sharp.
 - `scripts/check-links.mjs` / `scripts/check-seo.mjs` — build-output gates for internal links and metadata.
 
@@ -63,6 +64,11 @@ integration teams. Deployed on GitHub Pages.
 - Test and CI hardening: 42 unit tests, SEO build check, Lighthouse on all 20 pages via LHCI;
   Actions pinned and bumped to current majors; Dependabot; branch protection on `main`;
   Pages source switched to GitHub Actions; vulnerability alerts enabled.
+- Release v2.0.0, Astro 7.5.3, Hostinger root-build + FTP job + .htaccess, per-page OG cards,
+  Playwright E2E (7 tests), keyboard segmented controls, performance pass (~8× faster compute).
+- Extended catalog: 16 more tools (aperture finder, rolling shutter, bit-depth, binning, CRA,
+  TTP curves, thermal contrast, turbulence, spectral bands, laser safety, LiDAR density,
+  Strehl, stereo depth, SWaP, slanted edge, projected area) — 37 pages, 58 unit tests.
 
 ## Next
 - Provide the GoatCounter site code, then set the `GOATCOUNTER_SITE` repository variable.
