@@ -7,6 +7,8 @@
    Pure functions; first-order models are stated in the pages.
    ============================================================ */
 
+import { planckSpectralRadiance, sensorSizeMm } from './tools.js';
+
 /* ---------------- 1. FOV solver ---------------- */
 /** Object field of view from sensor geometry and working distance; also the
  *  focal length that would give a requested object width at that distance. */
@@ -181,5 +183,229 @@ export function encoderSync({ encoderPulsesPerMm, objectPxUm }) {
     ticksPerPx,
     oversampling: ticksPerPx,
     divider: isFinite(ticksPerPx) ? Math.max(1, Math.round(ticksPerPx)) : NaN,
+  };
+}
+
+/* ==================== Machine-vision extensions ==================== */
+
+/* ---------------- 15. Camera interface bandwidth ---------------- */
+export const INTERFACES = {
+  gige: { label: 'GigE Vision (1 GbE)', mbps: 1000 },
+  usb3: { label: 'USB3 Vision', mbps: 5000 },
+  cameralink: { label: 'Camera Link Base', mbps: 2040 },
+  coaxpress: { label: 'CoaXPress 6', mbps: 6250 },
+};
+
+export function interfaceBandwidth({ interfaceKey = 'gige', widthPx, heightPx, bitDepth, fps = 1, overhead = 0 }) {
+  const iface = INTERFACES[interfaceKey] ?? INTERFACES.gige;
+  const frameBits = widthPx * heightPx * bitDepth * (1 + overhead);
+  return {
+    ifaceLabel: iface.label,
+    ifaceMbps: iface.mbps,
+    frameMb: frameBits / 1e6,
+    bytesPerFrame: frameBits / 8,
+    maxFps: frameBits > 0 ? (iface.mbps * 1e6) / frameBits : Infinity,
+    utilisation: frameBits > 0 ? (fps * frameBits) / (iface.mbps * 1e6) : Infinity,
+  };
+}
+
+/* ---------------- 16. Colour pipeline ---------------- */
+export const BAYER_PATTERNS = ['RGGB', 'BGGR', 'GRBG', 'GBRG'];
+
+export function colourPipeline({ widthPx, heightPx, bayer = 'RGGB', qeR = 0.45, qeG = 0.55, qeB = 0.35, illuminantK = 5000 }) {
+  const pattern = BAYER_PATTERNS.includes(bayer) ? bayer : 'RGGB';
+  const pixels = widthPx * heightPx;
+  const radiance = {
+    r: planckSpectralRadiance(illuminantK, 0.6),
+    g: planckSpectralRadiance(illuminantK, 0.55),
+    b: planckSpectralRadiance(illuminantK, 0.45),
+  };
+  const response = { r: qeR * radiance.r, g: qeG * radiance.g, b: qeB * radiance.b };
+  const wb = { r: response.g / response.r, g: 1, b: response.g / response.b };
+  return {
+    pattern,
+    pixels,
+    pixelsPerColour: pixels / 4,
+    greenPixels: pixels / 2,
+    relativeQe: { r: qeR, g: qeG, b: qeB },
+    whiteBalanceGain: wb,
+    wbGainDb: { r: 20 * Math.log10(wb.r), g: 0, b: 20 * Math.log10(wb.b) },
+  };
+}
+
+/* ---------------- 17. Trigger & timing ---------------- */
+export function triggerTiming({ latencyUs, jitterUs, strobeDelayUs, speedMmS, mmPerPx, exposureUs }) {
+  const totalDelayUs = latencyUs + strobeDelayUs;
+  return {
+    jitterPx: mmPerPx > 0 ? (speedMmS * jitterUs) / 1e6 / mmPerPx : Infinity,
+    latencyDistanceMm: (speedMmS * latencyUs) / 1e6,
+    totalDelayUs,
+    delayDistanceMm: (speedMmS * totalDelayUs) / 1e6,
+    maxLineRateHz: exposureUs > 0 ? 1e6 / exposureUs : Infinity,
+  };
+}
+
+/* ---------------- 18. Lens–sensor compatibility ---------------- */
+export function lensSensorCompatibility({ imageCircleMm, widthPx, heightPx, pitchUm, mountFlangeMm, lensFlangeMm }) {
+  const size = sensorSizeMm(widthPx, heightPx, pitchUm);
+  return {
+    diagonalMm: size.diagonalMm,
+    coverage: imageCircleMm > 0 ? Math.min(1, imageCircleMm / size.diagonalMm) : 0,
+    fits: imageCircleMm >= size.diagonalMm,
+    backFocusMarginMm: lensFlangeMm - mountFlangeMm,
+    maskHeightMm: Math.min(size.heightMm, imageCircleMm),
+  };
+}
+
+/* ---------------- 19. Telecentric vs entocentric ---------------- */
+export function telecentricComparison({ heightMm, fovMm, focalMm, widthPx, pitchUm }) {
+  const sensorW = (widthPx * pitchUm) / 1000;
+  const workingDistanceMm = focalMm > 0 ? (fovMm * focalMm) / sensorW : Infinity;
+  const entocentricShiftMm = workingDistanceMm > 0 ? (heightMm * fovMm) / (2 * workingDistanceMm) : Infinity;
+  const mmPerPx = widthPx > 0 ? fovMm / widthPx : Infinity;
+  return {
+    workingDistanceMm,
+    entocentricShiftMm,
+    entocentricShiftPx: mmPerPx > 0 ? entocentricShiftMm / mmPerPx : Infinity,
+    telecentricShiftMm: 0,
+    advantagePx: mmPerPx > 0 ? entocentricShiftMm / mmPerPx : Infinity,
+  };
+}
+
+/* ---------------- 20. Polarisation ---------------- */
+export function polarisation({ i0, i45, i90, i135 }) {
+  const s0 = (i0 + i45 + i90 + i135) / 2;
+  const s1 = i0 - i90;
+  const s2 = i45 - i135;
+  const doP = s0 > 0 ? Math.min(1, Math.hypot(s1, s2) / s0) : 0;
+  return {
+    s0, s1, s2, doP,
+    angleDeg: (0.5 * Math.atan2(s2, s1) * 180) / Math.PI,
+    crossedTransmission: 1 - doP,
+    contrastRatio: (1 + doP) / Math.max(1e-12, 1 - doP),
+  };
+}
+
+/* ---------------- 21. Filter selector ---------------- */
+export function filterSelector({ bandLowNm, bandHighNm, signalNm, ndDensity, polariserLossPct }) {
+  const pass = signalNm >= bandLowNm && signalNm <= bandHighNm ? 1 : 0;
+  const ndFactor = 10 ** -ndDensity;
+  const polarFactor = Math.max(0, 1 - polariserLossPct / 100);
+  const total = pass * ndFactor * polarFactor;
+  return {
+    pass, ndFactor, polarFactor, total,
+    exposureFactor: total > 0 ? 1 / total : Infinity,
+    stopsLost: total > 0 ? -Math.log2(total) : Infinity,
+  };
+}
+
+/* ---------------- 22. Lateral chromatic aberration ---------------- */
+export function chromaticAberration({ lateralCaUm, pitchUm, fieldHalfMm }) {
+  const shiftPx = pitchUm > 0 ? lateralCaUm / pitchUm : Infinity;
+  return {
+    shiftPx,
+    shiftAtHalfFieldPx: shiftPx / 2,
+    umAtHalfField: lateralCaUm / 2,
+    fieldHalfMm,
+  };
+}
+
+/* ---------------- 23. Resolution selector ---------------- */
+export function resolutionSelector({ fovWidthMm, minFeatureMm, requiredPxPerFeature = 3, widthPx, heightPx }) {
+  const requiredPxWidth = minFeatureMm > 0 ? (fovWidthMm / minFeatureMm) * requiredPxPerFeature : Infinity;
+  const aspect = widthPx > 0 ? heightPx / widthPx : 1;
+  const mmPerPx = widthPx > 0 ? fovWidthMm / widthPx : Infinity;
+  const currentPxPerFeature = mmPerPx > 0 ? minFeatureMm / mmPerPx : 0;
+  return {
+    requiredPxWidth,
+    requiredHeight: requiredPxWidth * aspect,
+    requiredMp: (requiredPxWidth * requiredPxWidth * aspect) / 1e6,
+    currentPxPerFeature,
+    passes: currentPxPerFeature >= requiredPxPerFeature,
+  };
+}
+
+/* ---------------- 24. Defect detectability ---------------- */
+export function defectDetectability({ defectMm, mmPerPx, contrastPct, signalElectrons, noiseElectrons }) {
+  const defectPx = mmPerPx > 0 ? defectMm / mmPerPx : Infinity;
+  const contrast = Math.min(1, Math.max(0, contrastPct / 100));
+  const signal = contrast * signalElectrons;
+  const snr = noiseElectrons > 0 ? signal / noiseElectrons : Infinity;
+  return {
+    defectPx,
+    areaPx: defectPx * defectPx,
+    signalElectrons: signal,
+    snr,
+    detectable: defectPx >= 3 && snr >= 5,
+  };
+}
+
+/* ---------------- 25. Occlusion / view through opening ---------------- */
+export function occlusionCheck({ featureDepthMm, openingMm, cameraAngleDeg, workingDistanceMm = 0 }) {
+  const theta = (cameraAngleDeg * Math.PI) / 180;
+  const offsetMm = Math.abs(featureDepthMm) * Math.tan(theta);
+  const clearanceMm = openingMm / 2 - offsetMm;
+  return {
+    offsetMm,
+    clearanceMm,
+    requiredOpeningMm: 2 * offsetMm,
+    visible: clearanceMm > 1e-6,
+    viewAngleLimitDeg: featureDepthMm > 0 ? (Math.atan(openingMm / (2 * Math.abs(featureDepthMm))) * 180) / Math.PI : 90,
+    workingDistanceMm,
+  };
+}
+
+/* ---------------- 26. Calibration uncertainty budget ---------------- */
+export function calibrationBudget({ targetPitchErrorUm, residualPx, mmPerPx, points, repeatabilityPx }) {
+  const residualMm = residualPx * mmPerPx;
+  const repeatMm = repeatabilityPx * mmPerPx;
+  const targetMm = targetPitchErrorUm / 1000;
+  const totalMm = Math.sqrt(residualMm ** 2 / Math.max(1, points) + repeatMm ** 2 + targetMm ** 2);
+  return {
+    residualMm,
+    repeatMm,
+    targetMm,
+    totalMm,
+    ppm: mmPerPx > 0 ? (totalMm / mmPerPx) * 1e6 : Infinity,
+  };
+}
+
+/* ---------------- 27. Gauge R&R ---------------- */
+export function gaugeRR({ repeatabilityMm, reproducibilityMm, toleranceMm }) {
+  const grrMm = Math.hypot(repeatabilityMm, reproducibilityMm);
+  const pctTolerance = toleranceMm > 0 ? (grrMm / toleranceMm) * 100 : Infinity;
+  return {
+    grrMm,
+    pctTolerance,
+    ndc: grrMm > 0 ? 1.41 * (toleranceMm / grrMm) : Infinity,
+    verdict: pctTolerance < 10 ? 'excellent' : pctTolerance < 30 ? 'acceptable' : 'fail',
+  };
+}
+
+/* ---------------- 28. Throughput & cycle time ---------------- */
+export function throughput({ exposureUs, processingMs, transferMs = 0, partsPerFrame = 1 }) {
+  const cycleMs = exposureUs / 1000 + processingMs + transferMs;
+  return {
+    cycleMs,
+    partsPerHour: cycleMs > 0 ? (3600 / (cycleMs / 1000)) * partsPerFrame : Infinity,
+    exposureShare: cycleMs > 0 ? (exposureUs / 1000 / cycleMs) * 100 : 0,
+  };
+}
+
+/* ---------------- 29. Inspection ROI ---------------- */
+export function inspectionRoi({ manualSeconds, autoSeconds, hourlyCost, setupHours = 0, systemCost = 0, partsPerYear }) {
+  const savedSeconds = Math.max(0, manualSeconds - autoSeconds);
+  const savedHoursPerPart = savedSeconds / 3600;
+  const hourlySaving = savedHoursPerPart * hourlyCost;
+  const annualHours = savedHoursPerPart * partsPerYear;
+  const annualSaving = annualHours * hourlyCost;
+  return {
+    savedSeconds,
+    savedHoursPerPart,
+    hourlySaving,
+    annualHours,
+    annualSaving,
+    netAnnual: annualSaving - setupHours * hourlyCost,
+    paybackHours: hourlySaving > 0 ? systemCost / hourlySaving + setupHours : Infinity,
   };
 }

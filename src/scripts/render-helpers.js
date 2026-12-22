@@ -3,6 +3,7 @@
 export const fmt = (v, d = 2) => {
   if (Number.isNaN(v)) return '—';
   if (!Number.isFinite(v)) return v < 0 ? '-∞' : '∞';
+  if (Math.abs(v) < 1e-12) v = 0;
   if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
   return v.toFixed(d);
 };

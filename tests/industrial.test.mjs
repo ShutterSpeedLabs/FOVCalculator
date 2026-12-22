@@ -5,6 +5,10 @@ import {
   thermalExpansion, MATERIALS, usaf1951, telecentricRange, closeUpRings,
   distortionVignetting, illuminationGeometry, laserTriangulation,
   ledStrobe, lineScan, encoderSync,
+  interfaceBandwidth, INTERFACES, colourPipeline, triggerTiming,
+  lensSensorCompatibility, telecentricComparison, polarisation, filterSelector,
+  chromaticAberration, resolutionSelector, defectDetectability, occlusionCheck,
+  calibrationBudget, gaugeRR, throughput, inspectionRoi,
 } from '../src/lib/industrial.js';
 
 test('FOV solver: object field from sensor, focal length and distance', () => {
@@ -111,4 +115,132 @@ test('encoder sync: ticks per object pixel and divider', () => {
   assert.ok(Math.abs(r.umPerTick - 10) < 1e-12);
   assert.ok(Math.abs(r.ticksPerPx - 5) < 1e-12);
   assert.equal(r.divider, 5);
+});
+
+test('interface bandwidth: max frame rate and utilisation', () => {
+  const r = interfaceBandwidth({ interfaceKey: 'gige', widthPx: 640, heightPx: 480, bitDepth: 12, fps: 30 });
+  assert.ok(Math.abs(r.frameMb - 3.6864) < 1e-12);
+  assert.ok(Math.abs(r.maxFps - 1000 / 3.6864) < 1e-9);
+  assert.ok(r.utilisation > 0 && r.utilisation < 0.2);
+  assert.equal(INTERFACES.usb3.mbps, 5000);
+  assert.ok(interfaceBandwidth({ interfaceKey: 'usb3', widthPx: 640, heightPx: 480, bitDepth: 12 }).maxFps > r.maxFps);
+});
+
+test('colour pipeline: Bayer sampling and white-balance gains', () => {
+  const r = colourPipeline({ widthPx: 1000, heightPx: 1000, bayer: 'RGGB', illuminantK: 5000 });
+  assert.equal(r.pattern, 'RGGB');
+  assert.equal(r.pixelsPerColour, 250000);
+  assert.equal(r.greenPixels, 500000);
+  assert.ok(r.whiteBalanceGain.r > 1 && r.whiteBalanceGain.b > 1, 'red and blue need gain at a 5000 K source');
+  assert.equal(r.whiteBalanceGain.g, 1);
+});
+
+test('trigger timing: jitter, latency and max line rate', () => {
+  const r = triggerTiming({ latencyUs: 100, jitterUs: 10, strobeDelayUs: 20, speedMmS: 1000, mmPerPx: 0.1, exposureUs: 100 });
+  assert.ok(Math.abs(r.jitterPx - 0.1) < 1e-12);
+  assert.ok(Math.abs(r.latencyDistanceMm - 0.1) < 1e-12);
+  assert.equal(r.totalDelayUs, 120);
+  assert.equal(r.maxLineRateHz, 10000);
+});
+
+test('lens–sensor compatibility: image circle coverage and back focus', () => {
+  const fits = lensSensorCompatibility({ imageCircleMm: 11, widthPx: 640, heightPx: 480, pitchUm: 12, mountFlangeMm: 17.5, lensFlangeMm: 17.5 });
+  assert.ok(Math.abs(fits.diagonalMm - 9.6) < 1e-12);
+  assert.equal(fits.fits, true);
+  assert.equal(fits.coverage, 1);
+  const small = lensSensorCompatibility({ imageCircleMm: 8, widthPx: 640, heightPx: 480, pitchUm: 12, mountFlangeMm: 17.5, lensFlangeMm: 20 });
+  assert.equal(small.fits, false);
+  assert.ok(Math.abs(small.coverage - 8 / 9.6) < 1e-12);
+  assert.ok(Math.abs(small.backFocusMarginMm - 2.5) < 1e-12);
+});
+
+test('telecentric comparison: perspective shift at the field edge', () => {
+  const r = telecentricComparison({ heightMm: 10, fovMm: 100, focalMm: 50, widthPx: 1000, pitchUm: 5 });
+  assert.ok(Math.abs(r.workingDistanceMm - 1000) < 1e-9);
+  assert.ok(Math.abs(r.entocentricShiftMm - 0.5) < 1e-12);
+  assert.ok(Math.abs(r.entocentricShiftPx - 5) < 1e-9);
+  assert.equal(r.telecentricShiftMm, 0);
+});
+
+test('polarisation: Stokes parameters, DoP and angle', () => {
+  const linear = polarisation({ i0: 100, i45: 50, i90: 0, i135: 50 });
+  assert.ok(Math.abs(linear.doP - 1) < 1e-12);
+  assert.ok(Math.abs(linear.angleDeg) < 1e-12);
+  assert.ok(Math.abs(linear.crossedTransmission) < 1e-12);
+  const natural = polarisation({ i0: 100, i45: 100, i90: 100, i135: 100 });
+  assert.ok(Math.abs(natural.doP) < 1e-12);
+  assert.ok(Math.abs(natural.crossedTransmission - 1) < 1e-12);
+});
+
+test('filter selector: ND and polariser stack into exposure compensation', () => {
+  const r = filterSelector({ bandLowNm: 500, bandHighNm: 600, signalNm: 550, ndDensity: 1, polariserLossPct: 50 });
+  assert.equal(r.pass, 1);
+  assert.ok(Math.abs(r.total - 0.05) < 1e-12);
+  assert.ok(Math.abs(r.exposureFactor - 20) < 1e-9);
+  assert.ok(Math.abs(r.stopsLost - Math.log2(20)) < 1e-9);
+  const blocked = filterSelector({ bandLowNm: 500, bandHighNm: 600, signalNm: 650, ndDensity: 0, polariserLossPct: 0 });
+  assert.equal(blocked.total, 0);
+  assert.equal(blocked.exposureFactor, Infinity);
+});
+
+test('lateral chromatic aberration in pixels', () => {
+  const r = chromaticAberration({ lateralCaUm: 3, pitchUm: 12, fieldHalfMm: 5 });
+  assert.ok(Math.abs(r.shiftPx - 0.25) < 1e-12);
+  assert.ok(Math.abs(r.shiftAtHalfFieldPx - 0.125) < 1e-12);
+});
+
+test('resolution selector: required pixels and pass/fail', () => {
+  const r = resolutionSelector({ fovWidthMm: 100, minFeatureMm: 0.1, requiredPxPerFeature: 3, widthPx: 1000, heightPx: 800 });
+  assert.ok(Math.abs(r.requiredPxWidth - 3000) < 1e-9);
+  assert.ok(Math.abs(r.requiredMp - 7.2) < 1e-9);
+  assert.ok(Math.abs(r.currentPxPerFeature - 1) < 1e-12);
+  assert.equal(r.passes, false);
+});
+
+test('defect detectability: size in pixels and SNR', () => {
+  const weak = defectDetectability({ defectMm: 0.5, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 50 });
+  assert.ok(Math.abs(weak.defectPx - 5) < 1e-12);
+  assert.ok(Math.abs(weak.snr - 4) < 1e-12);
+  assert.equal(weak.detectable, false);
+  const strong = defectDetectability({ defectMm: 0.5, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 20 });
+  assert.equal(strong.detectable, true);
+});
+
+test('occlusion: clearance and viewing-angle limit', () => {
+  const blocked = occlusionCheck({ featureDepthMm: 10, openingMm: 20, cameraAngleDeg: 45 });
+  assert.ok(Math.abs(blocked.offsetMm - 10) < 1e-9);
+  assert.equal(blocked.visible, false);
+  const ok = occlusionCheck({ featureDepthMm: 10, openingMm: 20, cameraAngleDeg: 30 });
+  assert.equal(ok.visible, true);
+  assert.ok(Math.abs(ok.viewAngleLimitDeg - 45) < 1e-9);
+});
+
+test('calibration uncertainty budget', () => {
+  const r = calibrationBudget({ targetPitchErrorUm: 5, residualPx: 0.5, mmPerPx: 0.1, points: 4, repeatabilityPx: 0.1 });
+  assert.ok(Math.abs(r.residualMm - 0.05) < 1e-12);
+  assert.ok(Math.abs(r.repeatMm - 0.01) < 1e-12);
+  assert.ok(Math.abs(r.totalMm - Math.sqrt(0.05 ** 2 / 4 + 0.01 ** 2 + 0.005 ** 2)) < 1e-12);
+});
+
+test('gauge R&R: combined error, tolerance and verdict', () => {
+  const r = gaugeRR({ repeatabilityMm: 0.005, reproducibilityMm: 0.003, toleranceMm: 0.05 });
+  assert.ok(Math.abs(r.grrMm - Math.hypot(0.005, 0.003)) < 1e-12);
+  assert.equal(r.verdict, 'acceptable');
+  assert.ok(r.ndc > 10);
+  assert.equal(gaugeRR({ repeatabilityMm: 0.001, reproducibilityMm: 0.001, toleranceMm: 0.1 }).verdict, 'excellent');
+});
+
+test('throughput: cycle time, parts per hour and exposure share', () => {
+  const r = throughput({ exposureUs: 5000, processingMs: 20, transferMs: 5 });
+  assert.equal(r.cycleMs, 30);
+  assert.equal(r.partsPerHour, 120000);
+  assert.ok(Math.abs(r.exposureShare - 16.6667) < 0.01);
+});
+
+test('inspection ROI: savings and payback', () => {
+  const r = inspectionRoi({ manualSeconds: 60, autoSeconds: 10, hourlyCost: 50, setupHours: 4, systemCost: 5000, partsPerYear: 10000 });
+  assert.equal(r.savedSeconds, 50);
+  assert.ok(Math.abs(r.hourlySaving - (50 / 3600) * 50) < 1e-12);
+  assert.ok(Math.abs(r.paybackHours - (5000 / r.hourlySaving + 4)) < 1e-9);
+  assert.ok(r.annualSaving > 6000);
 });

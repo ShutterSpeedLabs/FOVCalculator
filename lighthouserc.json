@@ -53,7 +53,22 @@
         "http://127.0.0.1:8080/FOVCalculator/industrial/laser-triangulation/",
         "http://127.0.0.1:8080/FOVCalculator/industrial/led-strobe/",
         "http://127.0.0.1:8080/FOVCalculator/industrial/line-scan/",
-        "http://127.0.0.1:8080/FOVCalculator/industrial/encoder-sync/"
+        "http://127.0.0.1:8080/FOVCalculator/industrial/encoder-sync/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/interface-bandwidth/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/colour-pipeline/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/trigger-timing/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/lens-sensor/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/telecentric-vs-entocentric/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/polarisation/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/filter-selector/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/chromatic-aberration/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/resolution-selector/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/defect-detectability/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/occlusion/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/calibration-budget/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/gauge-rr/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/throughput/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/inspection-roi/"
       ],
       "numberOfRuns": 1
     },

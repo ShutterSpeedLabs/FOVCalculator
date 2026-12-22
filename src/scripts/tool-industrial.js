@@ -9,6 +9,10 @@ import {
   thermalExpansion, usaf1951, telecentricRange, closeUpRings,
   distortionVignetting, illuminationGeometry, laserTriangulation,
   ledStrobe, lineScan, encoderSync,
+  interfaceBandwidth, INTERFACES, colourPipeline, triggerTiming,
+  lensSensorCompatibility, telecentricComparison, polarisation, filterSelector,
+  chromaticAberration, resolutionSelector, defectDetectability, occlusionCheck,
+  calibrationBudget, gaugeRR, throughput, inspectionRoi,
 } from '../lib/industrial.js';
 
 let system = null;
@@ -227,6 +231,265 @@ const renderers = {
     plot(lineChart([{ label: 'Ticks per pixel', color: 'var(--accent)', pts: pprs.map((p) => [p, at(p).ticksPerPx]) }], 'encoder pulses per mm'));
     table(pprs.map((p) => { const x = at(p); return [p, fmt(x.umPerTick, 2), fmt(x.ticksPerPx, 2), x.divider]; }));
   },
+
+  'interface-bandwidth'(sys) {
+    const depth = Math.max(1, Math.round(num('ib-depth', 12)));
+    const fps = Math.max(0.1, num('ib-fps', 30));
+    const key = document.getElementById('ib-iface')?.value || 'gige';
+    const at = (k) => interfaceBandwidth({ interfaceKey: k, widthPx: sys.width, heightPx: sys.height, bitDepth: depth, fps });
+    const r = at(key);
+    set('ib-maxfps', fmt(r.maxFps, 1) + ' fps');
+    set('ib-frame', fmt(r.frameMb, 3) + ' Mbit');
+    set('ib-util', fmt(r.utilisation * 100, 1) + ' %');
+    set('ib-cap', r.ifaceMbps + ' Mbps');
+    const keys = Object.keys(INTERFACES);
+    plot(barChart(keys.map((k) => ({ label: INTERFACES[k].label.split(' ')[0], value: at(k).maxFps, display: fmt(at(k).maxFps, 0) + ' fps' }))));
+    table(keys.map((k) => { const x = at(k); return [INTERFACES[k].label, x.ifaceMbps, fmt(x.maxFps, 1), fmt(x.utilisation * 100, 1)]; }));
+  },
+
+  'colour-pipeline'(sys) {
+    const bayer = document.getElementById('cp-bayer')?.value || 'RGGB';
+    const qeR = Math.min(1, Math.max(0, num('cp-qer', 0.45)));
+    const qeG = Math.min(1, Math.max(0, num('cp-qeg', 0.55)));
+    const qeB = Math.min(1, Math.max(0, num('cp-qeb', 0.35)));
+    const at = (K) => colourPipeline({ widthPx: sys.width, heightPx: sys.height, bayer, qeR, qeG, qeB, illuminantK: K });
+    const r = at(Math.max(1000, num('cp-illum', 5000)));
+    set('cp-cols', fmt(r.pixelsPerColour, 0));
+    set('cp-green', fmt(r.greenPixels, 0));
+    set('cp-wbr', fmt(r.whiteBalanceGain.r, 2) + '×');
+    set('cp-wbb', fmt(r.whiteBalanceGain.b, 2) + '×');
+    const temps = [2000, 3000, 4000, 5000, 6500, 8000];
+    plot(lineChart([
+      { label: 'Gain R', color: '#f5b544', pts: temps.map((t) => [t, at(t).whiteBalanceGain.r]) },
+      { label: 'Gain B', color: 'var(--accent)', pts: temps.map((t) => [t, at(t).whiteBalanceGain.b]) },
+    ], 'illuminant (K)'));
+    table(temps.map((t) => { const x = at(t); return [t, fmt(x.whiteBalanceGain.r, 2), fmt(x.whiteBalanceGain.b, 2), fmt(x.wbGainDb.b, 1)]; }));
+  },
+
+  'trigger-timing'(sys) {
+    const wd = Math.max(1, num('tg-wd', 500));
+    const mmPerPx = objectMmPerPx(sys, wd);
+    const speed = Math.max(0, num('tg-speed', 1000));
+    const latency = Math.max(0, num('tg-lat', 100));
+    const jitter = Math.max(0, num('tg-jit', 10));
+    const delay = Math.max(0, num('tg-delay', 20));
+    const exposure = Math.max(1, num('tg-exp', 100));
+    const at = (j) => triggerTiming({ latencyUs: latency, jitterUs: j, strobeDelayUs: delay, speedMmS: speed, mmPerPx, exposureUs: exposure });
+    const r = at(jitter);
+    set('tg-jitpx', fmt(r.jitterPx, 2) + ' px');
+    set('tg-latmm', fmt(r.latencyDistanceMm, 3) + ' mm');
+    set('tg-delayus', fmt(r.totalDelayUs, 0) + ' µs');
+    set('tg-maxline', fmt(r.maxLineRateHz, 0) + ' Hz');
+    const jitters = [0, 5, 10, 25, 50, 100];
+    plot(lineChart([{ label: 'Jitter (px)', color: 'var(--accent)', pts: jitters.map((j) => [j, at(j).jitterPx]) }], 'jitter (µs)'));
+    table(jitters.map((j) => { const x = at(j); return [j, fmt(x.jitterPx, 2), fmt(x.latencyDistanceMm, 3), fmt(x.delayDistanceMm, 3)]; }));
+  },
+
+  'lens-sensor'(sys) {
+    const circle = Math.max(0.1, num('lx-circle', 11));
+    const mount = Math.max(0, num('lx-mount', 17.5));
+    const flange = Math.max(0, num('lx-flange', 17.5));
+    const at = (c) => lensSensorCompatibility({ imageCircleMm: c, widthPx: sys.width, heightPx: sys.height, pitchUm: sys.pitch, mountFlangeMm: mount, lensFlangeMm: flange });
+    const r = at(circle);
+    set('lx-diag', fmt(r.diagonalMm, 2) + ' mm');
+    set('lx-cov', fmt(r.coverage * 100, 1) + ' %');
+    set('lx-fits', r.fits ? 'yes' : 'no (vignettes)');
+    set('lx-margin', fmt(r.backFocusMarginMm, 2) + ' mm');
+    const circles = [6, 8, 11, 16, 21.6, 28.4, 43.3];
+    plot(barChart(circles.map((c) => ({ label: c + ' mm', value: at(c).coverage, display: fmt(at(c).coverage * 100, 0) + '%' }))));
+    table(circles.map((c) => { const x = at(c); return [c, fmt(x.coverage * 100, 1), x.fits ? 'covers' : 'vignettes']; }));
+  },
+
+  'telecentric-vs-entocentric'(sys) {
+    const fov = Math.max(1, num('tce-fov', 100));
+    const at = (h) => telecentricComparison({ heightMm: h, fovMm: fov, focalMm: sys.focal, widthPx: sys.width, pitchUm: sys.pitch });
+    const r = at(num('tce-height', 10));
+    set('tce-wd', fmt(r.workingDistanceMm, 1) + ' mm');
+    set('tce-shiftmm', fmt(r.entocentricShiftMm, 4) + ' mm');
+    set('tce-shiftpx', fmt(r.entocentricShiftPx, 2) + ' px');
+    set('tce-adv', fmt(r.advantagePx, 2) + ' px');
+    const heights = [-20, -10, 0, 5, 10, 20];
+    plot(lineChart([
+      { label: 'Entocentric (px)', color: 'var(--accent)', pts: heights.map((h) => [h, at(h).entocentricShiftPx]) },
+      { label: 'Telecentric (px)', color: 'var(--accent-2)', pts: heights.map((h) => [h, 0]) },
+    ], 'height offset (mm)'));
+    table(heights.map((h) => { const x = at(h); return [h, fmt(x.entocentricShiftMm, 4), fmt(x.entocentricShiftPx, 2), '0']; }));
+  },
+
+  'polarisation'(sys) {
+    void sys;
+    const i0 = Math.max(0, num('pol-i0', 100));
+    const i45 = Math.max(0, num('pol-i45', 50));
+    const i90 = Math.max(0, num('pol-i90', 0));
+    const i135 = Math.max(0, num('pol-i135', 50));
+    const r = polarisation({ i0, i45, i90, i135 });
+    set('pol-dop', fmt(r.doP, 3));
+    set('pol-angle', fmt(((r.angleDeg % 180) + 180) % 180, 1) + '°');
+    set('pol-cross', fmt(r.crossedTransmission, 3));
+    set('pol-contrast', isFinite(r.contrastRatio) ? fmt(r.contrastRatio, 1) : '∞');
+    const angles = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+    const intensity = (a) => {
+      const t = (a * Math.PI) / 180;
+      return r.s0 / 2 + (r.s1 / 2) * Math.cos(2 * t) + (r.s2 / 2) * Math.sin(2 * t);
+    };
+    plot(lineChart([{ label: 'Analyser intensity', color: 'var(--accent)', pts: angles.map((a) => [a, intensity(a)]) }], 'analyser angle (°)'));
+    table(angles.map((a) => [a, fmt(intensity(a), 2), fmt(intensity(a) / Math.max(1e-9, Math.min(...angles.map(intensity))), 1)]));
+  },
+
+  'filter-selector'(sys) {
+    void sys;
+    const low = num('flt-low', 500);
+    const high = num('flt-high', 600);
+    const signal = num('flt-signal', 550);
+    const polar = Math.max(0, num('flt-pol', 50));
+    const at = (od) => filterSelector({ bandLowNm: low, bandHighNm: high, signalNm: signal, ndDensity: od, polariserLossPct: polar });
+    const r = at(Math.max(0, num('flt-nd', 1)));
+    set('flt-total', fmt(r.total, 4));
+    set('flt-exp', Number.isFinite(r.exposureFactor) ? fmt(r.exposureFactor, 2) + '×' : '∞');
+    set('flt-stops', Number.isFinite(r.stopsLost) ? fmt(r.stopsLost, 2) : '∞');
+    set('flt-inband', r.pass ? 'in band' : 'blocked');
+    const ods = [0, 0.3, 0.6, 1, 2, 3, 4];
+    plot(lineChart([{ label: 'Transmission', color: 'var(--accent)', pts: ods.map((o) => [o, at(o).total]) }], 'ND density'));
+    table(ods.map((o) => { const x = at(o); return [o, fmt(x.total, 4), Number.isFinite(x.exposureFactor) ? fmt(x.exposureFactor, 2) : '∞', Number.isFinite(x.stopsLost) ? fmt(x.stopsLost, 2) : '∞']; }));
+  },
+
+  'chromatic-aberration'(sys) {
+    const lateral = Math.max(0, num('ca-lateral', 3));
+    const half = Math.max(0.1, num('ca-field', 5));
+    const at = (k) => chromaticAberration({ lateralCaUm: lateral * k, pitchUm: sys.pitch, fieldHalfMm: half * k });
+    const r = at(1);
+    set('ca-px', fmt(r.shiftPx, 3) + ' px');
+    set('ca-halfpx', fmt(r.shiftAtHalfFieldPx, 3) + ' px');
+    set('ca-umhalf', fmt(r.umAtHalfField, 2) + ' µm');
+    set('ca-pxmm', fmt(r.shiftPx / half, 3) + ' px/mm');
+    const fractions = [0.25, 0.5, 0.75, 1];
+    plot(lineChart([{ label: 'Shift (px)', color: 'var(--accent)', pts: fractions.map((k) => [k, at(k).shiftPx]) }], 'field fraction'));
+    table(fractions.map((k) => [fmt(k, 2), fmt(lateral * k, 2), fmt(at(k).shiftPx, 3)]));
+  },
+
+  'resolution-selector'(sys) {
+    const fov = Math.max(0.1, num('rsel-fov', 100));
+    const pxPer = Math.max(1, num('rsel-pxper', 3));
+    const at = (ft) => resolutionSelector({ fovWidthMm: fov, minFeatureMm: ft, requiredPxPerFeature: pxPer, widthPx: sys.width, heightPx: sys.height });
+    const r = at(Math.max(0.001, num('rsel-feature', 0.1)));
+    set('rsel-reqpx', fmt(r.requiredPxWidth, 0) + ' px');
+    set('rsel-reqmp', fmt(r.requiredMp, 2) + ' MP');
+    set('rsel-current', fmt(r.currentPxPerFeature, 2) + ' px');
+    set('rsel-pass', r.passes ? 'yes' : 'no');
+    const features = [0.05, 0.1, 0.2, 0.5, 1];
+    plot(lineChart([{ label: 'Required MP', color: 'var(--accent)', pts: features.map((ft) => [ft, at(ft).requiredMp]) }], 'smallest feature (mm)'));
+    table(features.map((ft) => { const x = at(ft); return [ft, fmt(x.requiredPxWidth, 0), fmt(x.requiredMp, 2), x.passes ? 'yes' : 'no']; }));
+  },
+
+  'defect-detectability'(sys) {
+    const wd = Math.max(1, num('def-wd', 500));
+    const mmPerPx = objectMmPerPx(sys, wd);
+    const signal = Math.max(1, num('def-signal', 1000));
+    const noise = Math.max(0.01, num('def-noise', 20));
+    const contrast = Math.max(0, num('def-contrast', 20));
+    const at = (d) => defectDetectability({ defectMm: d, mmPerPx, contrastPct: contrast, signalElectrons: signal, noiseElectrons: noise });
+    const r = at(Math.max(0.001, num('def-size', 0.5)));
+    set('def-px', fmt(r.defectPx, 1) + ' px');
+    set('def-area', fmt(r.areaPx, 1) + ' px²');
+    set('def-snr', fmt(r.snr, 2));
+    set('def-ok', r.detectable ? 'yes' : 'no');
+    const sizes = [0.1, 0.25, 0.5, 1, 2];
+    plot(lineChart([{ label: 'SNR', color: 'var(--accent)', pts: sizes.map((d) => [d, at(d).snr]) }], 'defect size (mm)'));
+    table(sizes.map((d) => { const x = at(d); return [d, fmt(x.defectPx, 1), fmt(x.snr, 2), x.detectable ? 'yes' : 'no']; }));
+  },
+
+  'occlusion'(sys) {
+    void sys;
+    const depth = Math.max(0, num('occ-depth', 10));
+    const opening = Math.max(0.1, num('occ-opening', 20));
+    const at = (a) => occlusionCheck({ featureDepthMm: depth, openingMm: opening, cameraAngleDeg: a });
+    const angle = Math.max(0, num('occ-angle', 45));
+    const r = at(angle);
+    set('occ-offset', fmt(r.offsetMm, 2) + ' mm');
+    set('occ-clear', fmt(r.clearanceMm, 2) + ' mm');
+    set('occ-visible', r.visible ? 'yes' : 'no');
+    set('occ-limit', fmt(r.viewAngleLimitDeg, 1) + '°');
+    const coverY = 70, depthPx = depth > 0 ? 110 : 0;
+    const scale = depth > 0 ? depthPx / depth : 6;
+    const halfOpenPx = Math.min(140, (opening / 2) * scale);
+    const cx = 280;
+    const theta = (angle * Math.PI) / 180;
+    const rayX = cx + depthPx * Math.tan(theta);
+    const colour = r.visible ? 'var(--good)' : 'var(--danger)';
+    plot(`<svg viewBox="0 0 560 240" role="img" aria-label="Occlusion side view">
+      <rect x="30" y="${coverY}" width="${(cx - halfOpenPx - 30).toFixed(1)}" height="10" fill="var(--surface-3)" stroke="var(--border-strong)"/>
+      <rect x="${(cx + halfOpenPx).toFixed(1)}" y="${coverY}" width="${(530 - cx - halfOpenPx).toFixed(1)}" height="10" fill="var(--surface-3)" stroke="var(--border-strong)"/>
+      <line x1="${cx}" y1="${coverY + depthPx}" x2="${rayX.toFixed(1)}" y2="${coverY}" stroke="${colour}" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="${cx}" cy="${coverY + depthPx}" r="5" fill="var(--accent-2)"/>
+      <text x="30" y="220" fill="var(--muted)" font-size="10" font-family="JetBrains Mono, monospace">${r.visible ? 'line of sight clears the opening' : 'line of sight is blocked'} · ${fmt(angle, 0)}° · limit ${fmt(r.viewAngleLimitDeg, 1)}°</text>
+    </svg>`);
+    const angles = [0, 10, 20, 30, 45, 60];
+    table(angles.map((a) => { const x = at(a); return [a, fmt(x.offsetMm, 2), fmt(x.clearanceMm, 2), x.visible ? 'yes' : 'no']; }));
+  },
+
+  'calibration-budget'(sys) {
+    void sys;
+    const mmPerPx = Math.max(0.0001, num('cal-mmpx', 0.05));
+    const points = Math.max(1, Math.round(num('cal-points', 4)));
+    const at = (n) => calibrationBudget({ targetPitchErrorUm: Math.max(0, num('cal-target', 5)), residualPx: Math.max(0, num('cal-resid', 0.5)), mmPerPx, points: n, repeatabilityPx: Math.max(0, num('cal-repeat', 0.1)) });
+    const r = at(points);
+    set('cal-residmm', fmt(r.residualMm, 5) + ' mm');
+    set('cal-repeatmm', fmt(r.repeatMm, 5) + ' mm');
+    set('cal-total', fmt(r.totalMm, 5) + ' mm');
+    set('cal-ppm', fmt(r.ppm, 0) + ' ppm');
+    const pointCounts = [1, 4, 9, 16, 36, 100];
+    plot(lineChart([{ label: 'Total uncertainty (mm)', color: 'var(--accent)', pts: pointCounts.map((n) => [n, at(n).totalMm]) }], 'calibration points'));
+    table(pointCounts.map((n) => { const x = at(n); return [n, fmt(x.residualMm / Math.sqrt(n), 5), fmt(x.totalMm, 5)]; }));
+  },
+
+  'gauge-rr'(sys) {
+    void sys;
+    const rep = Math.max(0, num('grr-repeat', 0.005));
+    const repro = Math.max(0, num('grr-repro', 0.003));
+    const at = (t) => gaugeRR({ repeatabilityMm: rep, reproducibilityMm: repro, toleranceMm: t });
+    const r = at(Math.max(0.0001, num('grr-tol', 0.05)));
+    set('grr-value', fmt(r.grrMm, 5) + ' mm');
+    set('grr-pct', fmt(r.pctTolerance, 1) + ' %');
+    set('grr-ndc', isFinite(r.ndc) ? fmt(r.ndc, 1) : '∞');
+    set('grr-verdict', r.verdict);
+    const tols = [0.01, 0.02, 0.05, 0.1, 0.2];
+    plot(lineChart([{ label: '% of tolerance', color: 'var(--accent)', pts: tols.map((t) => [t, at(t).pctTolerance]) }], 'tolerance (mm)'));
+    table(tols.map((t) => { const x = at(t); return [t, fmt(x.pctTolerance, 1), fmt(x.ndc, 1), x.verdict]; }));
+  },
+
+  'throughput'(sys) {
+    void sys;
+    const exp = Math.max(1, num('tp-exp', 5000));
+    const trans = Math.max(0, num('tp-trans', 5));
+    const parts = Math.max(1, num('tp-parts', 1));
+    const at = (p) => throughput({ exposureUs: exp, processingMs: p, transferMs: trans, partsPerFrame: parts });
+    const r = at(Math.max(0, num('tp-proc', 20)));
+    set('tp-cycle', fmt(r.cycleMs, 1) + ' ms');
+    set('tp-pph', fmt(r.partsPerHour, 0));
+    set('tp-share', fmt(r.exposureShare, 1) + ' %');
+    set('tp-hour', fmt(r.partsPerHour / 60, 1) + ' /min');
+    const procs = [0, 5, 10, 20, 50, 100];
+    plot(lineChart([{ label: 'Parts/hour', color: 'var(--accent)', pts: procs.map((p) => [p, at(p).partsPerHour]) }], 'processing (ms)'));
+    table(procs.map((p) => { const x = at(p); return [p, fmt(x.cycleMs, 1), fmt(x.partsPerHour, 0)]; }));
+  },
+
+  'inspection-roi'(sys) {
+    void sys;
+    const manual = Math.max(0, num('roi-manual', 60));
+    const auto = Math.max(0, num('roi-auto', 10));
+    const cost = Math.max(0, num('roi-cost', 50));
+    const setup = Math.max(0, num('roi-setup', 4));
+    const systemCost = Math.max(0, num('roi-system', 5000));
+    const at = (n) => inspectionRoi({ manualSeconds: manual, autoSeconds: auto, hourlyCost: cost, setupHours: setup, systemCost, partsPerYear: n });
+    const r = at(Math.max(1, num('roi-parts', 10000)));
+    set('roi-saved', fmt(r.savedSeconds, 0) + ' s');
+    set('roi-annual', fmt(r.annualSaving, 0));
+    set('roi-payback', isFinite(r.paybackHours) ? fmt(r.paybackHours, 0) + ' h' : '∞');
+    set('roi-net', fmt(r.netAnnual, 0));
+    const volumes = [1000, 5000, 10000, 50000, 100000];
+    plot(lineChart([{ label: 'Annual saving', color: 'var(--accent)', pts: volumes.map((n) => [n, at(n).annualSaving]) }], 'parts per year'));
+    table(volumes.map((n) => { const x = at(n); return [n, fmt(x.annualSaving, 0), isFinite(x.paybackHours) ? fmt(x.paybackHours, 0) : '∞']; }));
+  },
 };
 
 const slug = window.location.pathname.replace(/\/$/, '').split('/').pop();
@@ -247,6 +510,21 @@ if (cfg) {
     'led-strobe': ['ls-pulse', 'ls-freq', 'ls-peak', 'ls-speed', 'ls-mmpx'],
     'line-scan': ['ln-speed', 'ln-px', 'ln-depth'],
     'encoder-sync': ['en-ppr', 'en-px'],
+    'interface-bandwidth': ['ib-iface', 'ib-depth', 'ib-fps'],
+    'colour-pipeline': ['cp-bayer', 'cp-illum', 'cp-qer', 'cp-qeg', 'cp-qeb'],
+    'trigger-timing': ['tg-wd', 'tg-lat', 'tg-jit', 'tg-delay', 'tg-speed', 'tg-exp'],
+    'lens-sensor': ['lx-circle', 'lx-mount', 'lx-flange'],
+    'telecentric-vs-entocentric': ['tce-height', 'tce-fov'],
+    'polarisation': ['pol-i0', 'pol-i45', 'pol-i90', 'pol-i135'],
+    'filter-selector': ['flt-low', 'flt-high', 'flt-signal', 'flt-nd', 'flt-pol'],
+    'chromatic-aberration': ['ca-lateral', 'ca-field'],
+    'resolution-selector': ['rsel-fov', 'rsel-feature', 'rsel-pxper'],
+    'defect-detectability': ['def-size', 'def-wd', 'def-contrast', 'def-signal', 'def-noise'],
+    'occlusion': ['occ-depth', 'occ-opening', 'occ-angle'],
+    'calibration-budget': ['cal-mmpx', 'cal-target', 'cal-resid', 'cal-points', 'cal-repeat'],
+    'gauge-rr': ['grr-repeat', 'grr-repro', 'grr-tol'],
+    'throughput': ['tp-exp', 'tp-proc', 'tp-trans', 'tp-parts'],
+    'inspection-roi': ['roi-manual', 'roi-auto', 'roi-cost', 'roi-setup', 'roi-system', 'roi-parts'],
   }[slug] || [];
   initToolSettings(slug, ids);
   const panel = initSystemPanel((sys) => { system = sys; cfg(sys); });

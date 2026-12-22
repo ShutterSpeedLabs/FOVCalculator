@@ -15,6 +15,11 @@ const groups = [
       { href: 'accuracy-planner', icon: 'chart', name: 'Measurement accuracy planner', text: 'Edge uncertainty, multi-edge averaging and whether a tolerance is achievable.' },
       { href: 'height-tilt-error', icon: 'layers', name: 'Height & tilt measurement error', text: 'Perspective shift from height offsets and footprint error from part tilt.' },
       { href: 'thermal-expansion', icon: 'sun', name: 'Thermal expansion', text: 'Scale error in µm and ppm for a part length, ΔT and material.' },
+      { href: 'resolution-selector', icon: 'grid', name: 'Resolution selector', text: 'FOV and smallest feature → required megapixels, with pixels per feature.' },
+      { href: 'defect-detectability', icon: 'target', name: 'Defect detectability', text: 'Defect size in pixels, SNR against noise and a detectability verdict.' },
+      { href: 'occlusion', icon: 'layers', name: 'Occlusion check', text: 'Can the camera see the feature through an opening at an angle?' },
+      { href: 'calibration-budget', icon: 'ruler', name: 'Calibration uncertainty', text: 'Residual, repeatability and target error combined into total uncertainty.' },
+      { href: 'gauge-rr', icon: 'chart', name: 'Gauge R&R', text: 'Repeatability + reproducibility as % of tolerance, ndc and a verdict.' },
     ],
   },
   {
@@ -24,6 +29,11 @@ const groups = [
       { href: 'telecentric-range', icon: 'target', name: 'Telecentric range', text: 'One-pixel focus depth and residual shift from a non-telecentric angle.' },
       { href: 'close-up-rings', icon: 'layers', name: 'Close-up rings', text: 'Magnification, working-distance change and exposure factor from an extension ring.' },
       { href: 'distortion-vignetting', icon: 'chart', name: 'Distortion & vignetting', text: 'Pixel shift from distortion and cos⁴ relative illumination across the field.' },
+      { href: 'lens-sensor', icon: 'target', name: 'Lens–sensor compatibility', text: 'Image circle vs sensor diagonal, coverage and flange-back margin.' },
+      { href: 'telecentric-vs-entocentric', icon: 'layers', name: 'Telecentric vs entocentric', text: 'Perspective shift at the field edge from part height, side by side.' },
+      { href: 'polarisation', icon: 'sun', name: 'Polarisation & glare', text: 'Stokes parameters, degree of polarisation and crossed-polariser contrast.' },
+      { href: 'filter-selector', icon: 'shield', name: 'Optical filter selector', text: 'Bandpass, ND and polariser stacked into transmission and exposure.' },
+      { href: 'chromatic-aberration', icon: 'chart', name: 'Chromatic aberration', text: 'Lateral colour shift in µm and pixels across the field.' },
     ],
   },
   {
@@ -39,6 +49,21 @@ const groups = [
     tools: [
       { href: 'line-scan', icon: 'table', name: 'Line-scan rate & data rate', text: 'Line frequency from conveyor speed, data rate and maximum exposure.' },
       { href: 'encoder-sync', icon: 'grid', name: 'Encoder sync', text: 'µm per encoder tick, ticks per object pixel and the divider to use.' },
+    ],
+  },
+  {
+    name: 'Camera & interfaces',
+    tools: [
+      { href: 'interface-bandwidth', icon: 'zap', name: 'Interface bandwidth', text: 'GigE / USB3 / Camera Link / CoaXPress vs frame size and frame rate.' },
+      { href: 'colour-pipeline', icon: 'chart', name: 'Colour pipeline', text: 'Bayer sampling, per-channel QE and white-balance gains.' },
+      { href: 'trigger-timing', icon: 'target', name: 'Trigger & timing', text: 'Latency and jitter in mm and px, strobe delay and max line rate.' },
+    ],
+  },
+  {
+    name: 'System & deployment',
+    tools: [
+      { href: 'throughput', icon: 'layers', name: 'Throughput & cycle time', text: 'Exposure + processing + transfer → parts per hour and bottleneck.' },
+      { href: 'inspection-roi', icon: 'chart', name: 'Inspection ROI', text: 'Manual vs automated time, annual saving and payback.' },
     ],
   },
 ];
