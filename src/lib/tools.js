@@ -349,8 +349,11 @@ export function airyIntensity(x) {
   return v * v;
 }
 
+let sparrowCache = null;
+
 /** Sparrow separation in x units (2 × the first inflection of the Airy profile). */
 export function sparrowX() {
+  if (sparrowCache !== null) return sparrowCache;
   const second = (x) => airyIntensity(x + 1e-4) - 2 * airyIntensity(x) + airyIntensity(x - 1e-4);
   let lo = 0.2;
   let hi = 3.8;
@@ -368,7 +371,8 @@ export function sparrowX() {
     if (second(mid) < 0) lo = mid;
     else hi = mid;
   }
-  return 2 * ((lo + hi) / 2);
+  sparrowCache = 2 * ((lo + hi) / 2);
+  return sparrowCache;
 }
 
 /** Sparrow angular resolution (µrad) for a circular aperture. */

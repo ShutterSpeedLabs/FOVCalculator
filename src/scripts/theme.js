@@ -5,17 +5,17 @@ export function initTheme() {
   const light = document.getElementById('theme-light');
   if (!dark || !light) return;
 
-  const apply = (theme) => {
+  const apply = (theme, persist = false) => {
     root.dataset.theme = theme;
     dark.classList.toggle('active', theme === 'dark');
     light.classList.toggle('active', theme === 'light');
     dark.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     light.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    try { localStorage.setItem('fov-theme', theme); } catch { /* storage unavailable */ }
+    if (persist) try { localStorage.setItem('fov-theme', theme); } catch { /* storage unavailable */ }
   };
   apply(root.dataset.theme === 'light' ? 'light' : 'dark');
-  dark.addEventListener('click', () => apply('dark'));
-  light.addEventListener('click', () => apply('light'));
+  dark.addEventListener('click', () => apply('dark', true));
+  light.addEventListener('click', () => apply('light', true));
 }
 
 initTheme();

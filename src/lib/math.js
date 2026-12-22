@@ -167,7 +167,7 @@ export function mrtdAverage(nu, hCurve, vCurve) {
   const dts = c.map((p) => p.dt);
   let lo = Math.min(...dts) / 100;
   let hi = Math.max(...dts) * 100;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 40; i++) {
     const mid = Math.sqrt(lo * hi);
     const s = srfAverage(mid, hCurve, vCurve);
     if (!isFinite(s)) return NaN;
@@ -197,7 +197,7 @@ export function stanagRange(H, n, sigma, dt0, hCurve, vCurve) {
   const f0 = f(lo);
   if (!isFinite(f0)) return NaN;
   if (f0 <= 0) return 0;
-  for (let i = 0; i < 120; i++) {
+  for (let i = 0; i < 50; i++) {
     const mid = (lo + hi) / 2;
     if (f(mid) > 0) lo = mid;
     else hi = mid;
@@ -274,10 +274,12 @@ export function compute(input) {
   const lp = (t, p) => t['lp' + p];
   const px = (t, p) => t['lp' + p] * 2;
 
-  const curvesForFocal = (focal) =>
-    isStanag && mrtdMethod === 'calculated'
-      ? mrtdCurvesFromNetd(netd, pitch, focal)
-      : { h: mrtdH, v: mrtdV };
+  const curveCache = new Map();
+  const curvesForFocal = (focal) => {
+    if (!(isStanag && mrtdMethod === 'calculated')) return { h: mrtdH, v: mrtdV };
+    if (!curveCache.has(focal)) curveCache.set(focal, mrtdCurvesFromNetd(netd, pitch, focal));
+    return curveCache.get(focal);
+  };
 
   function rangeKm(target, task, p, o) {
     const n = px(task, p);
