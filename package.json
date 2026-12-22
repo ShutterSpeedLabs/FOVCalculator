@@ -3,13 +3,16 @@
   "type": "module",
   "version": "2.0.0",
   "private": true,
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "description": "EO/IR sensor performance calculator: FOV, IFOV, STANAG 4347 D/R/I ranges and Johnson criteria.",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/generate-og.mjs",
     "preview": "astro preview",
     "test": "node --test",
+    "test:e2e": "playwright test",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs"
@@ -23,6 +26,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@lhci/cli": "^0.18.0",
+    "@playwright/test": "^1.66.1",
     "typescript": "^6.0.3"
   }
 }

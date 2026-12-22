@@ -78,20 +78,50 @@ function writeStateToUrl(v) {
 }
 
 /* ---------------- Generic helpers ---------------- */
+const SEGMENTED_GROUPS = ['resolution-buttons', 'pixel-pitch-buttons', 'criteria-mode-buttons', 'probability-buttons', 'stanag-taskset-buttons', 'atmosphere-buttons', 'mrtd-method-buttons'];
+
 function findButton(groupId, value) {
   const group = document.getElementById(groupId);
   if (!group) return null;
   return Array.from(group.querySelectorAll('button')).find((b) => b.getAttribute('data-value') === value) || null;
 }
+function syncRoving(group) {
+  const buttons = Array.from(group.querySelectorAll('button'));
+  const selected = buttons.find((b) => b.classList.contains('selected')) || buttons[0];
+  buttons.forEach((b) => { b.tabIndex = b === selected ? 0 : -1; });
+}
 function selectButton(groupId, value) {
   // Ignore unknown values so a bad URL parameter cannot clear the selection.
   if (!findButton(groupId, value)) return false;
-  document.getElementById(groupId).querySelectorAll('button').forEach((b) => {
+  const group = document.getElementById(groupId);
+  group.querySelectorAll('button').forEach((b) => {
     const on = b.getAttribute('data-value') === value;
     b.classList.toggle('selected', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  syncRoving(group);
   return true;
+}
+function initSegmentedKeys() {
+  SEGMENTED_GROUPS.forEach((groupId) => {
+    const group = document.getElementById(groupId);
+    if (!group) return;
+    syncRoving(group);
+    group.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+      const buttons = Array.from(group.querySelectorAll('button'));
+      const i = buttons.indexOf(document.activeElement);
+      if (i === -1) return;
+      event.preventDefault();
+      let next = i;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (i + 1) % buttons.length;
+      else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (i - 1 + buttons.length) % buttons.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = buttons.length - 1;
+      buttons[next].focus();
+      buttons[next].click();
+    });
+  });
 }
 function showError(inputId, message) {
   const input = document.getElementById(inputId);
@@ -658,7 +688,7 @@ function applyUrlState(s) {
 }
 
 function initSegmentedAria() {
-  ['resolution-buttons', 'pixel-pitch-buttons', 'criteria-mode-buttons', 'probability-buttons', 'stanag-taskset-buttons', 'atmosphere-buttons', 'mrtd-method-buttons'].forEach((groupId) => {
+  SEGMENTED_GROUPS.forEach((groupId) => {
     const group = document.getElementById(groupId);
     group.setAttribute('role', 'group');
     group.querySelectorAll('button').forEach((b) => {
@@ -672,7 +702,7 @@ function init() {
   const urlState = readStateFromUrl();
   applyUrlState(urlState);
 
-  ['resolution-buttons', 'pixel-pitch-buttons', 'criteria-mode-buttons', 'probability-buttons', 'stanag-taskset-buttons', 'atmosphere-buttons', 'mrtd-method-buttons'].forEach((groupId) => {
+  SEGMENTED_GROUPS.forEach((groupId) => {
     document.getElementById(groupId).addEventListener('click', (event) => {
       if (event.target.tagName === 'BUTTON') {
         const value = event.target.getAttribute('data-value');
@@ -776,6 +806,7 @@ function init() {
   });
 
   initSteppers();
+  initSegmentedKeys();
   initSegmentedAria();
   updateCriteriaHint();
   renderFocalChips();
