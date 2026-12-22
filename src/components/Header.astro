@@ -7,6 +7,7 @@ const root = base.replace(/\/$/, '') || '/';
 const isCalc = path === '/' || path === root || path.endsWith('/index');
 const isMethod = path.includes('method');
 const isTools = path.includes('/tools');
+const isIndustrial = path.includes('/industrial');
 ---
 <header class="topbar no-print">
   <a class="brand" href={base} aria-label="FOVLab home">
@@ -20,6 +21,7 @@ const isTools = path.includes('/tools');
   <nav class="topnav" aria-label="Primary">
     <a href={base} aria-current={isCalc ? 'page' : undefined}>Calculator</a>
     <a href={base + 'tools/'} aria-current={isTools ? 'page' : undefined}>Tools</a>
+    <a href={base + 'industrial/'} aria-current={isIndustrial ? 'page' : undefined}>Industrial</a>
     <a href={base + 'method/'} aria-current={isMethod ? 'page' : undefined}>Method &amp; references</a>
   </nav>
 

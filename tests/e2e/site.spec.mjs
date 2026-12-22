@@ -64,3 +64,11 @@ test('extended tools render metrics from the shared System config', async ({ pag
   await expect(page.locator('#x-plot svg')).toBeVisible();
   await expect(page.locator('#x-table tr').first()).toBeVisible();
 });
+
+test('industrial tools render and group under Industrial', async ({ page }) => {
+  await page.goto('industrial/fov-solver/');
+  await expect(page.locator('#fs-fov')).not.toHaveText('—');
+  await expect(page.locator('#fs-mmpx')).not.toHaveText('—');
+  await expect(page.locator('#x-plot svg')).toBeVisible();
+  await expect(page.locator('.topnav a[aria-current=page]')).toHaveText('Industrial');
+});

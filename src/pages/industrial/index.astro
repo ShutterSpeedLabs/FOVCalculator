@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { BASE as base } from '../../lib/url.js';
+
+const title = 'Industrial & machine vision tools · FOVLab';
+const description = 'Machine-vision calculators: FOV and working distance, mm per pixel, measurement accuracy, USAF 1951, telecentric range, close-up rings, distortion, illumination, laser triangulation, LED strobe, line scan and encoder sync.';
+
+const groups = [
+  {
+    name: 'Measurement & accuracy',
+    tools: [
+      { href: 'fov-solver', icon: 'target', name: 'FOV & working-distance solver', text: 'Object field from sensor, focal length and distance, plus the focal length for a target width.' },
+      { href: 'mm-per-px', icon: 'ruler', name: 'Magnification & mm/px', text: 'Image size, magnification, mm per pixel and pixels per mm.' },
+      { href: 'accuracy-planner', icon: 'chart', name: 'Measurement accuracy planner', text: 'Edge uncertainty, multi-edge averaging and whether a tolerance is achievable.' },
+      { href: 'height-tilt-error', icon: 'layers', name: 'Height & tilt measurement error', text: 'Perspective shift from height offsets and footprint error from part tilt.' },
+      { href: 'thermal-expansion', icon: 'sun', name: 'Thermal expansion', text: 'Scale error in µm and ppm for a part length, ΔT and material.' },
+    ],
+  },
+  {
+    name: 'Optics & lenses',
+    tools: [
+      { href: 'usaf-1951', icon: 'grid', name: 'USAF 1951 resolution', text: 'Group/element to line pairs per mm, bar width and line period.' },
+      { href: 'telecentric-range', icon: 'target', name: 'Telecentric range', text: 'One-pixel focus depth and residual shift from a non-telecentric angle.' },
+      { href: 'close-up-rings', icon: 'layers', name: 'Close-up rings', text: 'Magnification, working-distance change and exposure factor from an extension ring.' },
+      { href: 'distortion-vignetting', icon: 'chart', name: 'Distortion & vignetting', text: 'Pixel shift from distortion and cos⁴ relative illumination across the field.' },
+    ],
+  },
+  {
+    name: 'Illumination & lasers',
+    tools: [
+      { href: 'illumination-fov', icon: 'sun', name: 'Illuminated FOV & backlight', text: 'Lit diameter at the object, required backlight size and margin.' },
+      { href: 'laser-triangulation', icon: 'zap', name: 'Laser triangulation', text: 'Line length, lateral resolution and height resolution per pixel.' },
+      { href: 'led-strobe', icon: 'zap', name: 'LED strobe pulse', text: 'Duty cycle, average power, motion blur and the maximum pulse for ½ pixel.' },
+    ],
+  },
+  {
+    name: 'Line scan & interfaces',
+    tools: [
+      { href: 'line-scan', icon: 'table', name: 'Line-scan rate & data rate', text: 'Line frequency from conveyor speed, data rate and maximum exposure.' },
+      { href: 'encoder-sync', icon: 'grid', name: 'Encoder sync', text: 'µm per encoder tick, ticks per object pixel and the divider to use.' },
+    ],
+  },
+];
+---
+<BaseLayout title={title} description={description} path="industrial/">
+  <main id="main" class="page">
+    <div class="page-head">
+      <div>
+        <h1>Industrial &amp; machine vision</h1>
+        <p>Calculators for industrial imaging: optics, measurement accuracy, illumination, line scan and interfaces.</p>
+      </div>
+      <div class="page-meta">FOVLab industrial suite</div>
+    </div>
+
+    {groups.map((group) => (
+      <section class="panel" style="margin-bottom:12px">
+        <div class="panel-head">
+          <div><h2 class="panel-title">{group.name}</h2><p class="panel-sub">{group.tools.length} tools · shared System configuration</p></div>
+        </div>
+        <div class="tool-grid">
+          {group.tools.map((t) => (
+            <a class="tool-card" href={base + 'industrial/' + t.href + '/'}>
+              <span class="tool-top"><span class="tool-ico"><Icon name={t.icon} /></span><h3>{t.name}</h3></span>
+              <p>{t.text}</p>
+              <span class="tool-tag live">{group.name}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</BaseLayout>

@@ -38,7 +38,22 @@
         "http://127.0.0.1:8080/FOVCalculator/tools/stereo-depth/",
         "http://127.0.0.1:8080/FOVCalculator/tools/swap-budget/",
         "http://127.0.0.1:8080/FOVCalculator/tools/slanted-edge/",
-        "http://127.0.0.1:8080/FOVCalculator/tools/aspect-area/"
+        "http://127.0.0.1:8080/FOVCalculator/tools/aspect-area/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/fov-solver/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/mm-per-px/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/accuracy-planner/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/height-tilt-error/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/thermal-expansion/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/usaf-1951/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/telecentric-range/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/close-up-rings/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/distortion-vignetting/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/illumination-fov/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/laser-triangulation/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/led-strobe/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/line-scan/",
+        "http://127.0.0.1:8080/FOVCalculator/industrial/encoder-sync/"
       ],
       "numberOfRuns": 1
     },

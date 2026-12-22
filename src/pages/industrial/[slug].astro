@@ -1,0 +1,422 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+
+interface Field {
+  id: string; label: string; badge: string;
+  type?: 'number' | 'select' | 'range';
+  min?: number; max?: number; step?: number; value?: string;
+  options?: { value: string; label: string }[];
+}
+interface Metric { id: string; label: string; sub: string }
+interface ToolDef {
+  slug: string; title: string; description: string; heading: string; sub: string;
+  inputs: Field[]; metrics: Metric[]; plotTitle: string; plotSub: string;
+  tableTitle: string; columns: string[]; formula?: string; method: string[];
+}
+
+const TOOLS: ToolDef[] = [
+  {
+    slug: 'fov-solver', title: 'FOV & working-distance solver · FOVLab',
+    description: 'Object field of view from sensor size, focal length and working distance, with mm per pixel and the focal length needed for a target width.',
+    heading: 'FOV & working-distance solver', sub: 'Sensor + focal + distance → object field, mm/px and required focal',
+    inputs: [
+      { id: 'fs-wd', label: 'Working distance', badge: 'mm', min: 1, step: 10, value: '500' },
+      { id: 'fs-target', label: 'Target object width', badge: 'mm', min: 0.1, step: 10, value: '100' },
+    ],
+    metrics: [
+      { id: 'fs-fov', label: 'Object FOV', sub: 'width × height, mm' },
+      { id: 'fs-mmpx', label: 'mm per pixel', sub: 'at this distance' },
+      { id: 'fs-focal', label: 'Focal for target', sub: 'mm to fill the target width' },
+      { id: 'fs-sensor', label: 'Sensor size', sub: 'mm from System config' },
+    ],
+    plotTitle: 'FOV vs working distance', plotSub: 'Linear in distance for a fixed lens',
+    tableTitle: 'Distance sweep', columns: ['Working distance (mm)', 'FOV width (mm)', 'mm/px', 'Focal for target (mm)'],
+    formula: 'FOV = sensorWidth · WD / f',
+    method: [
+      'For a rectilinear lens the object field is the sensor size scaled by working distance over focal length. This tool uses the sensor width and height from the System configuration, so changing resolution or pitch updates it.',
+      'It is a paraxial estimate: it ignores distortion, the lens principal planes and the difference between working distance and object distance. For machine-vision setups those can be several percent, so confirm with a calibration target.',
+    ],
+  },
+  {
+    slug: 'mm-per-px', title: 'Magnification & mm/px calculator · FOVLab',
+    description: 'Magnification, image size, mm per pixel and pixels per mm from focal length, object distance and detector pitch.',
+    heading: 'Magnification & mm/px', sub: 'Thin-lens magnification → image size and sampling',
+    inputs: [
+      { id: 'mp-dist', label: 'Object distance', badge: 'mm', min: 1, step: 10, value: '500' },
+      { id: 'mp-object', label: 'Object size', badge: 'mm', min: 0.01, step: 1, value: '50' },
+    ],
+    metrics: [
+      { id: 'mp-mag', label: 'Magnification', sub: 'image / object' },
+      { id: 'mp-image', label: 'Image size', sub: 'mm on the sensor' },
+      { id: 'mp-mmpx', label: 'mm per pixel', sub: 'object space' },
+      { id: 'mp-pxmm', label: 'pixels per mm', sub: 'object space' },
+    ],
+    plotTitle: 'mm per pixel vs object distance', plotSub: 'Magnification falls as f/(s−f)',
+    tableTitle: 'Distance sweep', columns: ['Object distance (mm)', 'Magnification', 'mm/px', 'px per mm'],
+    formula: 'm = f / (s − f)\nmm/px = pitch / m',
+    method: [
+      'Thin-lens magnification is m = f/(s−f). The image of an object is m times its size, and one detector pixel covers pitch/m in object space.',
+      'At finite conjugates the lens is not focused at infinity, so use the actual object distance, not the nominal working distance printed on the lens.',
+    ],
+  },
+  {
+    slug: 'accuracy-planner', title: 'Measurement accuracy planner · FOVLab',
+    description: 'Edge uncertainty, multi-edge averaging and tolerance feasibility from mm per pixel and sub-pixel accuracy.',
+    heading: 'Measurement accuracy planner', sub: 'Sub-pixel edge accuracy → repeatability vs tolerance',
+    inputs: [
+      { id: 'ap-wd', label: 'Working distance', badge: 'mm', min: 1, step: 10, value: '500' },
+      { id: 'ap-subpx', label: 'Sub-pixel edge accuracy', badge: 'px', min: 0.01, step: 0.01, value: '0.1' },
+      { id: 'ap-edges', label: 'Edges averaged', badge: '#', min: 1, step: 1, value: '4' },
+      { id: 'ap-tol', label: 'Tolerance', badge: 'mm', min: 0.0001, step: 0.001, value: '0.01' },
+    ],
+    metrics: [
+      { id: 'ap-single', label: 'Single-edge σ', sub: 'mm' },
+      { id: 'ap-avg', label: 'Averaged σ', sub: 'mm with N edges' },
+      { id: 'ap-ratio', label: 'Tolerance / σ', sub: 'higher is safer' },
+      { id: 'ap-pass', label: 'Feasible', sub: 'averaged σ ≤ tolerance' },
+    ],
+    plotTitle: 'Uncertainty vs edges averaged', plotSub: 'Falls as 1/√N',
+    tableTitle: 'Edges sweep', columns: ['Edges', 'Averaged σ (mm)', 'Tolerance / σ'],
+    formula: 'σ_single = mm/px · subpixel\nσ_avg = σ_single / √N',
+    method: [
+      'Each edge is located to a fraction of a pixel; the object-space uncertainty is that fraction times the mm per pixel. Averaging N independent edges reduces it by √N.',
+      'This is the statistical floor only. Calibration error, distortion residuals, lighting gradients and thermal drift usually dominate a real measurement, which is why a ratio of 3–5× the tolerance is a sensible design target.',
+    ],
+  },
+  {
+    slug: 'height-tilt-error', title: 'Height & tilt measurement error · FOVLab',
+    description: 'Perspective shift from object height offsets and footprint error from part tilt, in mm and pixels.',
+    heading: 'Height & tilt measurement error', sub: 'Perspective shift and tilted-part footprint',
+    inputs: [
+      { id: 'ht-height', label: 'Height offset', badge: 'mm', min: -100, step: 0.5, value: '5' },
+      { id: 'ht-tiltdeg', label: 'Part tilt', badge: '°', min: 0, step: 0.5, value: '2' },
+      { id: 'ht-feature', label: 'Feature height', badge: 'mm', min: 0, step: 0.5, value: '10' },
+      { id: 'ht-wd', label: 'Working distance', badge: 'mm', min: 1, step: 10, value: '500' },
+    ],
+    metrics: [
+      { id: 'ht-shift', label: 'Height shift', sub: 'mm at the field edge' },
+      { id: 'ht-tilt', label: 'Tilt error', sub: 'mm footprint' },
+      { id: 'ht-total', label: 'Total error', sub: 'mm (quadrature)' },
+      { id: 'ht-px', label: 'Total in pixels', sub: 'at System sampling' },
+    ],
+    plotTitle: 'Edge shift vs height offset', plotSub: 'Shift grows linearly with height',
+    tableTitle: 'Height sweep', columns: ['Height (mm)', 'Shift (mm)', 'Total (mm)'],
+    formula: 'shift = h · sensorWidth / (2f)\ntilt error = feature · tan(tilt)',
+    method: [
+      'A feature above the nominal object plane is imaged with a slightly different magnification: at the edge of the field the lateral error is approximately h·(sensor half-width)/focal.',
+      'A tilted feature projects its height into the plane, adding feature·tan(tilt). Keeping parts on one height plane, using telecentric lenses or calibrating per height plane removes most of this error.',
+    ],
+  },
+  {
+    slug: 'thermal-expansion', title: 'Thermal expansion calculator · FOVLab',
+    description: 'Scale error from thermal expansion for a part length, temperature change and material, in µm, ppm and pixels.',
+    heading: 'Thermal expansion', sub: 'Length · ΔT · α → µm, ppm and pixels',
+    inputs: [
+      { id: 'te-length', label: 'Part length', badge: 'mm', min: 0.1, step: 10, value: '100' },
+      { id: 'te-dt', label: 'Temperature change', badge: 'K', min: -100, step: 1, value: '10' },
+      { id: 'te-material', label: 'Material', badge: 'α', type: 'select', value: '11.7', options: [{ value: '11.7', label: 'Steel · 11.7 ppm/K' }, { value: '16', label: 'Stainless · 16 ppm/K' }, { value: '23', label: 'Aluminium · 23 ppm/K' }, { value: '18.5', label: 'Brass · 18.5 ppm/K' }, { value: '1.2', label: 'Invar · 1.2 ppm/K' }] },
+    ],
+    metrics: [
+      { id: 'te-um', label: 'Expansion', sub: 'µm' },
+      { id: 'te-ppm', label: 'Relative change', sub: 'ppm' },
+      { id: 'te-perk', label: 'Per kelvin', sub: 'µm/K for this length' },
+      { id: 'te-mm', label: 'New length', sub: 'mm' },
+    ],
+    plotTitle: 'Expansion vs temperature change', plotSub: 'Linear in ΔT for the chosen material',
+    tableTitle: 'ΔT sweep', columns: ['ΔT (K)', 'Expansion (µm)', 'ppm'],
+    formula: 'ΔL = L · α · ΔT',
+    method: [
+      'Linear thermal expansion: ΔL = L·α·ΔT with α in ppm/K. The pixel figure uses the System mm per pixel, so you can judge whether thermal drift is below or above your measurement resolution.',
+      'A 100 mm steel part changes by 11.7 µm per 10 K — often several pixels. Temperature-controlled inspection, low-expansion fixtures (Invar) or per-temperature calibration are the usual mitigations.',
+    ],
+  },
+  {
+    slug: 'usaf-1951', title: 'USAF 1951 resolution calculator · FOVLab',
+    description: 'Convert USAF 1951 group and element to line pairs per mm, bar width and line-pair period in micrometres.',
+    heading: 'USAF 1951 resolution', sub: 'Group / element → lp/mm, bar width and period',
+    inputs: [
+      { id: 'u-g', label: 'Group', badge: '#', min: -2, max: 9, step: 1, value: '2' },
+      { id: 'u-e', label: 'Element', badge: '#', min: 1, max: 6, step: 1, value: '3' },
+    ],
+    metrics: [
+      { id: 'u-lp', label: 'Line pairs / mm', sub: 'lp/mm' },
+      { id: 'u-bar', label: 'Bar width', sub: 'µm' },
+      { id: 'u-period', label: 'Line-pair period', sub: 'µm' },
+      { id: 'u-limit', label: 'Vs pixel Nyquist', sub: 'resolvable?' },
+    ],
+    plotTitle: 'Bar width vs element', plotSub: 'Group shown; each element is ×2^(1/6) finer',
+    tableTitle: 'Elements of this group', columns: ['Element', 'lp/mm', 'Bar width (µm)', 'Period (µm)'],
+    formula: 'lp/mm = 2^(group + (element−1)/6)',
+    method: [
+      'The USAF 1951 target is defined by lp/mm = 2^(g + (e−1)/6): six elements per group, each finer by a factor 2^(1/6). The bar width is half the line-pair period.',
+      'To resolve an element you need roughly two detector pixels per bar, i.e. the bar width must exceed the pixel pitch. The table flags whether the element is above the pixel Nyquist frequency.',
+    ],
+  },
+  {
+    slug: 'telecentric-range', title: 'Telecentric range calculator · FOVLab',
+    description: 'One-pixel focus depth and lateral shift from a residual non-telecentric angle for a telecentric lens.',
+    heading: 'Telecentric range', sub: 'Defocus blur, one-pixel depth and residual shift',
+    inputs: [
+      { id: 'tr-fnum', label: 'f-number', badge: 'f/#', min: 0.7, step: 0.1, value: '4' },
+      { id: 'tr-mag', label: 'Magnification', badge: '×', min: 0, step: 0.1, value: '0.5' },
+      { id: 'tr-residual', label: 'Residual angle', badge: 'mrad', min: 0, step: 0.1, value: '1' },
+    ],
+    metrics: [
+      { id: 'tr-depth', label: '1-px depth', sub: 'mm of defocus at 0.5 depth' },
+      { id: 'tr-depth-total', label: 'Full 1-px range', sub: 'mm (near to far)' },
+      { id: 'tr-shift', label: 'Residual shift', sub: 'mm over that depth' },
+      { id: 'tr-angle', label: 'Cone half-angle', sub: 'mrad' },
+    ],
+    plotTitle: 'Blur vs defocus', plotSub: 'One pixel width is the useful telecentric range',
+    tableTitle: 'Defocus sweep', columns: ['Defocus (mm)', 'Blur (µm)', 'In pixels'],
+    formula: 'blur = 2 · Δz · tan(u)\nu = atan(1 / (2 · N_w))',
+    method: [
+      'For a lens with cone half-angle u, defocusing by Δz widens the blur spot by 2·Δz·tan(u). The telecentric range is the depth where that stays below one pixel.',
+      'A true telecentric lens keeps magnification constant across that depth; any residual chief-ray angle θ adds a lateral shift Δz·tan(θ), shown as the residual shift.',
+    ],
+  },
+  {
+    slug: 'close-up-rings', title: 'Close-up ring calculator · FOVLab',
+    description: 'Magnification, working-distance change and exposure compensation for an extension ring.',
+    heading: 'Close-up rings', sub: 'Extension ring → magnification, distance and exposure',
+    inputs: [
+      { id: 'cr-dist', label: 'Object distance', badge: 'mm', min: 1, step: 10, value: '500' },
+      { id: 'cr-ring', label: 'Ring length', badge: 'mm', min: 0, step: 1, value: '10' },
+    ],
+    metrics: [
+      { id: 'cr-m0', label: 'Magnification (no ring)', sub: '×' },
+      { id: 'cr-m1', label: 'Magnification (ring)', sub: '×' },
+      { id: 'cr-change', label: 'Working distance lost', sub: 'mm' },
+      { id: 'cr-exposure', label: 'Exposure factor', sub: '× light needed' },
+    ],
+    plotTitle: 'Magnification vs ring length', plotSub: 'm grows linearly with extension',
+    tableTitle: 'Ring sweep', columns: ['Ring (mm)', 'Magnification', 'Distance (mm)', 'Exposure ×'],
+    formula: 'm₁ = m₀ + e / f',
+    method: [
+      'Adding an extension ring e increases the image distance, so m₁ ≈ m₀ + e/f. The object distance needed to refocus shrinks accordingly.',
+      'The light reaching the sensor falls as 1/(1+m)², so the exposure factor compensates: a ring that doubles magnification needs roughly four times the exposure.',
+    ],
+  },
+  {
+    slug: 'distortion-vignetting', title: 'Distortion & vignetting calculator · FOVLab',
+    description: 'Pixel shift from barrel or pincushion distortion and cos⁴ relative illumination across the image field.',
+    heading: 'Distortion & vignetting', sub: 'Edge shift in pixels and cos⁴ illumination',
+    inputs: [
+      { id: 'dv-dist', label: 'Distortion at the edge', badge: '%', min: -20, step: 0.1, value: '2' },
+      { id: 'dv-halfpx', label: 'Image half-width', badge: 'px', min: 1, step: 100, value: '1000' },
+      { id: 'dv-imgh', label: 'Image height from axis', badge: 'mm', min: 0.1, step: 1, value: '10' },
+    ],
+    metrics: [
+      { id: 'dv-shift', label: 'Edge shift', sub: 'pixels' },
+      { id: 'dv-angle', label: 'Field angle', sub: '°' },
+      { id: 'dv-illum', label: 'Relative illumination', sub: 'cos⁴ model' },
+      { id: 'dv-loss', label: 'Illumination loss', sub: '% at the corner' },
+    ],
+    plotTitle: 'Relative illumination across the field', plotSub: 'cos⁴ fall-off from the centre',
+    tableTitle: 'Field sweep', columns: ['Field fraction', 'Angle (°)', 'Relative illum.', 'Loss (%)'],
+    formula: 'shift = distortion · halfWidth\nRI = cos⁴(atan(h / f))',
+    method: [
+      'Radial distortion displaces the image point by the distortion percentage of its radius, which is why the shift is expressed relative to the image half-width.',
+      'The cos⁴ law is the geometric fall-off for a plane surface seen by a lens: it predicts a corner loss of 30–50% at wide field angles before any vignetting or pupil aberration. Flat-field correction or a larger lens image circle compensates.',
+    ],
+  },
+  {
+    slug: 'illumination-fov', title: 'Illuminated FOV & backlight size · FOVLab',
+    description: 'Illuminated diameter at the object from a cone angle, required backlight size and margin.',
+    heading: 'Illuminated FOV & backlight', sub: 'Cone angle → lit field, backlight size and margin',
+    inputs: [
+      { id: 'il-fov', label: 'Object field', badge: 'mm', min: 0.1, step: 10, value: '100' },
+      { id: 'il-obj', label: 'Light to object distance', badge: 'mm', min: 1, step: 10, value: '200' },
+      { id: 'il-back', label: 'Backlight to object distance', badge: 'mm', min: 1, step: 10, value: '300' },
+      { id: 'il-angle', label: 'Cone half-angle', badge: '°', min: 0.1, step: 5, value: '30' },
+    ],
+    metrics: [
+      { id: 'il-lit', label: 'Lit diameter', sub: 'mm at the object plane' },
+      { id: 'il-backsize', label: 'Required backlight', sub: 'mm for the field' },
+      { id: 'il-margin', label: 'Margin', sub: 'lit − field, mm' },
+      { id: 'il-uniform', label: 'Field coverage', sub: 'field / lit' },
+    ],
+    plotTitle: 'Lit diameter vs distance', plotSub: 'Grows linearly with the cone tangent',
+    tableTitle: 'Distance sweep', columns: ['Distance (mm)', 'Lit diameter (mm)', 'Margin (mm)'],
+    formula: 'lit = 2 · d · tan(θ)\nbacklight = FOV · d_back / d_obj',
+    method: [
+      'A light source with half-angle θ illuminates a circle of diameter 2·d·tan(θ) at distance d. The useful field is the part of that circle covering the object.',
+      'For backlights, similar triangles give the minimum size for the object to be fully shadow-free: FOV scaled by the backlight distance over the object distance, plus alignment margin.',
+    ],
+  },
+  {
+    slug: 'laser-triangulation', title: 'Laser triangulation calculator · FOVLab',
+    description: 'Laser line length, lateral resolution and height resolution per pixel from triangulation angle, focal length and pitch.',
+    heading: 'Laser triangulation', sub: 'Line geometry and height sensitivity',
+    inputs: [
+      { id: 'lt-wd', label: 'Working distance', badge: 'mm', min: 1, step: 10, value: '200' },
+      { id: 'lt-line', label: 'Line fan angle', badge: '°', min: 1, step: 5, value: '60' },
+      { id: 'lt-tri', label: 'Triangulation angle', badge: '°', min: 1, max: 89, step: 1, value: '30' },
+    ],
+    metrics: [
+      { id: 'lt-length', label: 'Line length', sub: 'mm at System range' },
+      { id: 'lt-height', label: 'Height per pixel', sub: 'µm' },
+      { id: 'lt-lateral', label: 'Lateral per pixel', sub: 'µm' },
+      { id: 'lt-mag', label: 'Aperture-side magnification', sub: 'f / WD' },
+    ],
+    plotTitle: 'Height resolution vs triangulation angle', plotSub: 'Steeper angle = finer height, but more occlusion',
+    tableTitle: 'Angle sweep', columns: ['Triangulation angle (°)', 'Height/px (µm)', 'Lateral/px (µm)'],
+    formula: 'line = 2 · WD · tan(θ_line/2)\nheight/px = pitch · WD / (f · tan(α))',
+    method: [
+      'A projected line of fan angle θ spans 2·WD·tan(θ/2) at the working distance. The height sensitivity comes from triangulation: a height change shifts the spot laterally by h·tan(α) in object space, imaged with magnification f/WD.',
+      'Larger triangulation angles give finer height resolution but worse occlusion and shadowing; small angles give smoother surfaces but poor height sensitivity. The model is paraxial and ignores speckle and line-detection uncertainty.',
+    ],
+  },
+  {
+    slug: 'led-strobe', title: 'LED strobe pulse calculator · FOVLab',
+    description: 'Duty cycle, average power, pulse energy, motion blur and the maximum pulse width for half a pixel.',
+    heading: 'LED strobe pulse', sub: 'Pulse width vs motion, power and duty cycle',
+    inputs: [
+      { id: 'ls-pulse', label: 'Pulse width', badge: 'µs', min: 1, step: 10, value: '100' },
+      { id: 'ls-freq', label: 'Strobe frequency', badge: 'Hz', min: 0.01, step: 10, value: '100' },
+      { id: 'ls-peak', label: 'Peak optical power', badge: 'W', min: 0, step: 10, value: '100' },
+      { id: 'ls-speed', label: 'Object speed', badge: 'mm/s', min: 0, step: 50, value: '1000' },
+      { id: 'ls-mmpx', label: 'mm per pixel', badge: 'mm', min: 0.0001, step: 0.01, value: '0.1' },
+    ],
+    metrics: [
+      { id: 'ls-duty', label: 'Duty cycle', sub: '%' },
+      { id: 'ls-avg', label: 'Average power', sub: 'W' },
+      { id: 'ls-motion', label: 'Motion in pulse', sub: 'pixels' },
+      { id: 'ls-maxpulse', label: 'Max pulse for ½ px', sub: 'µs' },
+    ],
+    plotTitle: 'Motion blur vs pulse width', plotSub: 'Linear in pulse width at this speed',
+    tableTitle: 'Pulse sweep', columns: ['Pulse (µs)', 'Energy (mJ)', 'Motion (px)', 'Avg power (W)'],
+    formula: 'duty = pulse · f\nblur = speed · pulse / mmPerPx',
+    method: [
+      'A strobe freezes motion: the blur during the pulse is speed × pulse width, expressed in pixels. Short pulses freeze motion but need higher peak power to keep the same illumination, and the duty cycle limits the average power.',
+      'Use the maximum pulse width for half a pixel as a starting point, then check thermal derating and LED rise/fall times, which are comparable to short pulses.',
+    ],
+  },
+  {
+    slug: 'line-scan', title: 'Line-scan rate & data rate calculator · FOVLab',
+    description: 'Line frequency from conveyor speed and object pixel size, data rate and maximum exposure for a line-scan camera.',
+    heading: 'Line-scan rate & data rate', sub: 'Conveyor speed → line rate, data rate and exposure',
+    inputs: [
+      { id: 'ln-speed', label: 'Conveyor speed', badge: 'mm/s', min: 0.01, step: 10, value: '100' },
+      { id: 'ln-px', label: 'Object pixel size', badge: 'µm', min: 0.1, step: 5, value: '50' },
+      { id: 'ln-depth', label: 'Bit depth', badge: 'bit', type: 'select', value: '12', options: [{ value: '8', label: '8' }, { value: '10', label: '10' }, { value: '12', label: '12' }, { value: '14', label: '14' }] },
+    ],
+    metrics: [
+      { id: 'ln-rate', label: 'Line rate', sub: 'Hz' },
+      { id: 'ln-data', label: 'Data rate', sub: 'Mbps at System width' },
+      { id: 'ln-line', label: 'mm per line', sub: 'object space' },
+      { id: 'ln-exp', label: 'Max exposure', sub: 'µs (100% duty)' },
+    ],
+    plotTitle: 'Line rate vs conveyor speed', plotSub: 'One line per object pixel travelled',
+    tableTitle: 'Speed sweep', columns: ['Speed (mm/s)', 'Line rate (Hz)', 'Data rate (Mbps)', 'Max exposure (µs)'],
+    formula: 'line rate = speed / objectPixel\nMbps = rate · width · bitDepth',
+    method: [
+      'A line-scan camera must read one line per object pixel of travel: line rate = conveyor speed / object pixel size. The data rate is that rate times line width and bit depth.',
+      'Exposure must fit within one line period (or use a strobed light with a shorter pulse). Encoder-triggered lines remove conveyor-speed ripple; see the encoder sync tool.',
+    ],
+  },
+  {
+    slug: 'encoder-sync', title: 'Encoder sync calculator · FOVLab',
+    description: 'Micrometres per encoder tick, ticks per object pixel and the divider for a line-scan camera.',
+    heading: 'Encoder sync', sub: 'Encoder resolution vs object pixel size',
+    inputs: [
+      { id: 'en-ppr', label: 'Encoder pulses', badge: '/mm', min: 0.1, step: 10, value: '100' },
+      { id: 'en-px', label: 'Object pixel size', badge: 'µm', min: 0.1, step: 5, value: '50' },
+    ],
+    metrics: [
+      { id: 'en-umtick', label: 'µm per tick', sub: 'encoder resolution' },
+      { id: 'en-ticks', label: 'Ticks per pixel', sub: 'oversampling factor' },
+      { id: 'en-divider', label: 'Recommended divider', sub: 'ticks to skip between lines' },
+      { id: 'en-error', label: 'Sampling error', sub: 'µm if divided by ±1' },
+    ],
+    plotTitle: 'Ticks per pixel vs encoder resolution', plotSub: 'Choose a divider that keeps error below a fraction of a pixel',
+    tableTitle: 'Encoder sweep', columns: ['Pulses/mm', 'µm per tick', 'Ticks per pixel', 'Divider'],
+    formula: 'µm/tick = 1000 / pulsesPerMm\nticks/px = objectPixel / (µm/tick)',
+    method: [
+      'An encoder emits a fixed number of ticks per millimetre. Dividing ticks down to one line per object pixel gives exact square sampling regardless of speed ripple.',
+      'Rounding the divider introduces a sampling error: the fractional part times the object pixel size. Keeping ticks/pixel above ~4 lets a divider stay within a few percent of the ideal pixel size.',
+    ],
+  },
+];
+
+export function getStaticPaths() {
+  const slugs = [
+    'fov-solver', 'mm-per-px', 'accuracy-planner', 'height-tilt-error', 'thermal-expansion',
+    'usaf-1951', 'telecentric-range', 'close-up-rings', 'distortion-vignetting',
+    'illumination-fov', 'laser-triangulation', 'led-strobe', 'line-scan', 'encoder-sync',
+  ];
+  return slugs.map((slug) => ({ params: { slug }, props: { slug } }));
+}
+
+const { slug } = Astro.props as { slug: string };
+const tool = TOOLS.find((t) => t.slug === slug)!;
+---
+<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub}>
+  <div slot="inputs">
+    <details class="group" open>
+      <summary>
+        <span class="group-num">01</span>
+        <div><h2 class="group-title">Inputs</h2><p class="group-sub">System configuration above is shared</p></div>
+      </summary>
+      <div class="group-body">
+        {tool.inputs.map((f) => (
+          <div class="field">
+            <div class="field-label"><span>{f.label}</span><span class="badge">{f.badge}</span></div>
+            {f.type === 'select' ? (
+              <select class="field-input" id={f.id} aria-label={f.label}>
+                {f.options!.map((o) => <option value={o.value} selected={o.value === f.value}>{o.label}</option>)}
+              </select>
+            ) : (
+              <input
+                type={f.type === 'range' ? 'range' : 'number'}
+                class="field-input"
+                id={f.id}
+                min={f.min}
+                max={f.max}
+                step={f.step}
+                value={f.value}
+                aria-label={f.label}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </details>
+  </div>
+
+  <div slot="results">
+    <div class="summary-strip">
+      {tool.metrics.map((m) => (
+        <div class="metric"><div class="k">{m.label}</div><div class="v" id={m.id}>—</div><div class="s">{m.sub}</div></div>
+      ))}
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">{tool.plotTitle}</h2><p class="panel-sub">{tool.plotSub}</p></div>
+      </div>
+      <div class="plot-wrap" id="x-plot" aria-label={tool.plotTitle}></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2 class="panel-title">{tool.tableTitle}</h2><p class="panel-sub">Computed from the inputs and System configuration</p></div>
+      </div>
+      <div class="table-wrap" tabindex="0">
+        <table class="data">
+          <thead><tr>{tool.columns.map((c) => <th>{c}</th>)}</tr></thead>
+          <tbody id="x-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div slot="method">
+    {tool.formula && <div class="formula">{tool.formula}</div>}
+    {tool.method.map((p) => <p>{p}</p>)}
+  </div>
+</ToolLayout>
+
+<script>
+  import '../../scripts/tool-industrial.js';
+</script>
