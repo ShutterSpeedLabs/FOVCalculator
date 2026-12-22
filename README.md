@@ -66,7 +66,8 @@ Requires Node 24+.
 npm install
 npm run dev      # http://localhost:4321/FOVCalculator/
 npm test         # unit tests for the math engine (node:test)
-npm run build    # static output in dist/
+npm run test:e2e # Playwright browser tests (run `npm run build` first)
+npm run build    # static output in dist/ plus per-page OG cards
 npm run preview  # serve the production build
 ```
 
