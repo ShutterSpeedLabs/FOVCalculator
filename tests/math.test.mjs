@@ -171,3 +171,20 @@ test('parseResolution and the formatters', () => {
   assert.equal(fmtKm(2), '2.00 km');
   assert.equal(fmtKm(Infinity), '—');
 });
+
+test('fast MRTDav matches the reference bisection everywhere, including ν = 0', async () => {
+  const { makeMrtdAverage, mrtdAverageBisection } = await import('../src/lib/math.js');
+  const curves = [
+    mrtdCurvesFromNetd(0.05, 12, 35),
+    { h: [{ nu: 0.2, dt: 0.03 }, { nu: 0.8, dt: 0.1 }, { nu: 1.6, dt: 0.6 }, { nu: 2.1, dt: 2.5 }], v: [{ nu: 0.15, dt: 0.04 }, { nu: 0.7, dt: 0.15 }, { nu: 1.4, dt: 0.9 }, { nu: 1.9, dt: 3 }] },
+  ];
+  for (const c of curves) {
+    const fast = makeMrtdAverage(c.h, c.v);
+    assert.ok(Math.abs(fast(0) - mrtdAverageBisection(0, c.h, c.v)) / mrtdAverageBisection(0, c.h, c.v) < 1e-9);
+    for (let k = -3; k <= 2; k += 0.05) {
+      const nu = 10 ** k;
+      const ref = mrtdAverageBisection(nu, c.h, c.v);
+      assert.ok(Math.abs(fast(nu) - ref) / ref < 1e-9, 'ν = ' + nu);
+    }
+  }
+});
