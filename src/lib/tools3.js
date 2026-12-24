@@ -122,8 +122,13 @@ export function giqe5({ gsdM, rer, snr }) {
 }
 
 /* ---------------- MRT-based TTP range (thermal) ---------------- */
-/** Target transfer probability function with the fixed exponent 1.5. */
-export const ttpf = (v, v50) => (v > 0 && v50 > 0 ? (v / v50) ** 1.5 / (1 + (v / v50) ** 1.5) : 0);
+/** Target transfer probability function (NV-IPM): E = 1.51 + 0.24·(V/V50). */
+export const ttpExponent = (v, v50) => 1.51 + 0.24 * (v / v50);
+export const ttpf = (v, v50) => {
+  if (!(v > 0 && v50 > 0)) return 0;
+  // 1 / (1 + (V/V50)^−E) is identical but cannot overflow when V ≫ V50 (E grows with V).
+  return 1 / (1 + (v / v50) ** -ttpExponent(v, v50));
+};
 
 /**
  * TTP metric for a thermal imager using the MRT curve as the threshold:

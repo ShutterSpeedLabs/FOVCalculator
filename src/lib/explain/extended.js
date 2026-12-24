@@ -102,7 +102,7 @@ export const EXTENDED_EXPLAIN = {
     s('Apparent ΔT at the range', r`\Delta T(R) = \Delta T_0\,e^{-\sigma R}`),
     s('TTP metric (MRT threshold, up to Nyquist)', r`\mathrm{TTP} = \int \sqrt{\dfrac{\Delta T(R)}{\mathrm{MRT}(\nu)}}\,d\nu`),
     s('Resolvable cycles on the target', r`V = \dfrac{\mathrm{TTP}\cdot \mathrm{CD}}{R}`),
-    s('Task probability (TTPF)', r`P = \dfrac{(V/V_{50})^{1.5}}{1 + (V/V_{50})^{1.5}}`),
+    s('Task probability (TTPF)', r`P = \dfrac{(V/V_{50})^{E}}{1 + (V/V_{50})^{E}},\quad E = 1.51 + 0.24\,\dfrac{V}{V_{50}}`),
     s('Range at 50 % probability', r`V(R_{50}) = V_{50}`),
   ],
   'niirs-giqe': [

@@ -344,8 +344,8 @@ const renderers = {
   },
   'ttp-range'(sys) {
     const base = { netd: Math.max(0.001, num('tp-netd', 0.05)), pitchUm: sys.pitch, focalMm: sys.focal, cdM: Math.max(0.01, num('tp-cd', 2.3)), deltaT0: Math.max(0.01, num('tp-dt0', 2)), sigmaPerKm: Math.max(0, num('tp-sigma', 0.2)) };
-    const v50 = num('tp-task', 16.2);
-    const tasks = [{ label: 'Detection', v50: 2.7, color: 'var(--accent)' }, { label: 'Recognition', v50: 8.1, color: 'var(--accent-2)' }, { label: 'Identification', v50: 16.2, color: '#a78bfa' }].map((t) => ({ ...t, m: ttpRange({ ...base, v50: t.v50 }) }));
+    const v50 = num('tp-task', 13);
+    const tasks = [{ label: 'Detection', v50: 2, color: 'var(--accent)' }, { label: 'Recognition', v50: 9, color: 'var(--accent-2)' }, { label: 'Identification', v50: 13, color: '#a78bfa' }].map((t) => ({ ...t, m: ttpRange({ ...base, v50: t.v50 }) }));
     const sel = ttpRange({ ...base, v50 });
     const r50 = sel.rangeFor(0.5), r90 = sel.rangeFor(0.9);
     const atSys = sel.at(sys.range);
@@ -358,7 +358,7 @@ const renderers = {
       [fmt(base.deltaT0, 2) + ' K × e^(−' + fmt(base.sigmaPerKm, 3) + ' × ' + fmt(sys.range, 2) + ')', fmt(atSys.dT, 4) + ' K'],
       ['∫ √(' + fmt(atSys.dT, 3) + ' / MRT(ν)) dν up to min(ν(MRT = ΔT), ν_N = ' + fmt(sel.nyquist, 3) + ' cy/mrad)', fmt(atSys.ttp, 3) + ' cy/mrad'],
       [fmt(atSys.ttp, 3) + ' × ' + fmt(base.cdM, 2) + ' m / ' + fmt(sys.range, 2) + ' km', fmt(atSys.v, 2) + ' cycles'],
-      ['(' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^1.5 / (1 + (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^1.5)', fmt(atSys.p * 100, 1) + ' %'],
+      ['E = 1.51 + 0.24 × ' + fmt(atSys.v / v50, 3) + ' = ' + fmt(1.51 + 0.24 * atSys.v / v50, 3) + '; (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^E / (1 + (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^E)', fmt(atSys.p * 100, 1) + ' %'],
       ['V(R) = ' + fmt(v50, 1) + ' cycles where TTP(R) · CD / R = V50 (TTP ' + fmt(atR50.ttp, 3) + ')', fmt(r50, 3) + ' km'],
     ]);
     const maxR = Math.max(0.5, tasks[0].m.rangeFor(0.05));

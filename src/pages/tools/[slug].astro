@@ -384,7 +384,7 @@ const TOOLS: ToolDef[] = [
       { id: 'tp-cd', label: 'Target critical dimension', badge: 'm', min: 0.1, step: 0.1, value: '2.3' },
       { id: 'tp-dt0', label: 'Target ΔT at zero range', badge: 'K', min: 0.05, step: 0.1, value: '2' },
       { id: 'tp-sigma', label: 'Atmospheric extinction σ', badge: 'km⁻¹', min: 0, step: 0.05, value: '0.2' },
-      { id: 'tp-task', label: 'Task (V50 cycles)', badge: 'V50', type: 'select', value: '16.2', options: [{ value: '2.7', label: 'Detection · 2.7' }, { value: '8.1', label: 'Recognition · 8.1' }, { value: '16.2', label: 'Identification · 16.2' }] },
+      { id: 'tp-task', label: 'Task (V50 cycles)', badge: 'V50', type: 'select', value: '13', options: [{ value: '2', label: 'Detection · 2 (vehicles)' }, { value: '9', label: 'Recognition · 9 (military vehicles)' }, { value: '13', label: 'Identification · 13 (12 tracked vehicles)' }, { value: '6.5', label: 'Identification · 6.5 (human activities)' }, { value: '12.5', label: 'Identification · 12.5 (two-handheld objects)' }] },
     ],
     metrics: [
       { id: 'tp-r50', label: 'R50', sub: 'km, selected task' },
@@ -392,12 +392,12 @@ const TOOLS: ToolDef[] = [
       { id: 'tp-p', label: 'P at System range', sub: 'selected task' },
       { id: 'tp-ttp', label: 'TTP at System range', sub: 'cycles/mrad' },
     ],
-    plotTitle: 'Probability vs range', plotSub: 'TTPF with exponent 1.5 for each task',
+    plotTitle: 'Probability vs range', plotSub: 'TTPF with E = 1.51 + 0.24·V/V50 (NV-IPM)',
     tableTitle: 'Probability by range', columns: ['Range (km)', 'Apparent ΔT (K)', 'TTP (cy/mrad)', 'P(detect)', 'P(recognise)', 'P(identify)'],
-    formula: 'TTP = ∫ √(ΔT/MRT(ν)) dν   (ν ≤ Nyquist, MRT < ΔT)\nV = TTP · CD / R\nP = (V/V50)^1.5 / (1 + (V/V50)^1.5)',
+    formula: 'TTP = ∫ √(ΔT/MRT(ν)) dν   (ν ≤ Nyquist, MRT < ΔT)\nV = TTP · CD / R\nP = (V/V50)^E / (1 + (V/V50)^E),  E = 1.51 + 0.24·V/V50',
     method: [
-      'The Targeting Task Performance metric (Vollmerhausen, Jacobs & Driggers, 2004) replaced the Johnson criteria by integrating how far the target contrast exceeds the system threshold at every spatial frequency. For a thermal imager the threshold is the MRT curve, so TTP = ∫√(ΔT/MRT(ν))dν over the frequencies the target contrast can still resolve, capped here at the Nyquist frequency of the staring array. Resolvable cycles on the target are V = TTP·CD/R and the probability follows the target transfer probability function with exponent 1.5.',
-      'This is a simplified, MRT-based implementation: the MRT comes from the same NETD-and-sampling model as the range calculator, the apparent ΔT falls as e^(−σR), and display, eye and noise filtering are folded into the MRT. V50 defaults use the published ≈2.7× relation between TTP and Johnson cycles (1 / 3 / 6 cycles → 2.7 / 8.1 / 16.2); calibrate V50 to your target set. For programme decisions use NV-IPM or measured MRT.',
+      'The Targeting Task Performance metric (Vollmerhausen, Jacobs & Driggers, 2004) replaced the Johnson criteria by integrating how far the target contrast exceeds the system threshold at every spatial frequency. For a thermal imager the threshold is the MRT curve, so TTP = ∫√(ΔT/MRT(ν))dν over the frequencies the target contrast can still resolve, capped here at the Nyquist frequency of the staring array. Resolvable cycles on the target are V = TTP·CD/R and the probability follows the target transfer probability function with the NV-IPM exponent E = 1.51 + 0.24·(V/V50).',
+      'This is a simplified, MRT-based implementation: the MRT comes from the same NETD-and-sampling model as the range calculator, the apparent ΔT falls as e^(−σR), and display, eye and noise filtering are folded into the MRT. V50 choices are NV-IPM recommended values for thermal imagery (vehicles: detection 2, recognition 9, identification 13 with a 3.1 m characteristic dimension; human activities 6.5 at 0.75 m; two-handheld objects 12.5 at 0.25 m) — use the matching characteristic dimension √(area). For programme decisions use NV-IPM or measured MRT.',
     ],
   },
   {

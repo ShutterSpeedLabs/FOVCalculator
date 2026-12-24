@@ -57,17 +57,19 @@ test('GIQE 4 and 5: published forms evaluated by hand', () => {
 });
 
 test('TTP: probability function and range ordering', () => {
+  // NV-IPM TTPF: E = 1.51 + 0.24·(V/V50)
   assert.equal(ttpf(10, 10), 0.5);
-  close(ttpf(20, 10), 2 ** 1.5 / (1 + 2 ** 1.5), 1e-12);
+  close(ttpf(20, 10), 2 ** 1.99 / (1 + 2 ** 1.99), 1e-12);
+  close(ttpf(5, 10), 0.5 ** 1.63 / (1 + 0.5 ** 1.63), 1e-12);
   const sys = { netd: 0.05, pitchUm: 12, focalMm: 35, cdM: 2.3, deltaT0: 2, sigmaPerKm: 0.2 };
-  const det = ttpRange({ ...sys, v50: 2.7 }).rangeFor(0.5);
-  const id = ttpRange({ ...sys, v50: 16.2 });
+  const det = ttpRange({ ...sys, v50: 2 }).rangeFor(0.5);
+  const id = ttpRange({ ...sys, v50: 13 });
   const r50 = id.rangeFor(0.5);
   assert.ok(det > r50, 'detection beyond identification');
   close(id.at(r50).p, 0.5, 0.01);
   assert.ok(id.rangeFor(0.9) < r50 && id.rangeFor(0.1) > r50);
   // A better (lower) NETD extends the range.
-  assert.ok(ttpRange({ ...sys, netd: 0.02, v50: 16.2 }).rangeFor(0.5) > r50);
+  assert.ok(ttpRange({ ...sys, netd: 0.02, v50: 13 }).rangeFor(0.5) > r50);
 });
 
 test('LOS, latency and error budgets', () => {
@@ -102,4 +104,10 @@ test('TTP: tabulated TTP(ΔT) matches direct integration where it matters', asyn
     close(fast.rangeFor(0.5), Math.sqrt(lo * hi), 0.005, 'R50');
     for (let r = 0.05; r < 40; r *= 1.2) assert.ok(Math.abs(fast.at(r).p - pDirect(r)) < 0.001, 'P at ' + r);
   }
+});
+
+test('TTPF stays finite when V is far above V50', () => {
+  assert.equal(ttpf(1e6, 2), 1);
+  assert.ok(ttpf(1e-6, 2) < 1e-6);
+  assert.ok(Number.isFinite(ttpRange({ netd: 0.05, pitchUm: 12, focalMm: 35, cdM: 3.1, deltaT0: 4, sigmaPerKm: 0.2, v50: 2 }).rangeFor(0.5)));
 });
