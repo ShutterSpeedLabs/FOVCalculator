@@ -396,3 +396,18 @@ test('TTP tool: system CTF chain mode responds to display and turbulence', async
   expect(steps.every((x) => x !== '—' && !/NaN|undefined/.test(x))).toBe(true);
   await expect(page.locator('[data-ex]').nth(1)).toContainText('SMAG');
 });
+
+test('light theme stays light under Chrome forced dark mode', async ({ browserName, baseURL }) => {
+  test.skip(browserName !== 'chromium');
+  const { chromium } = await import('@playwright/test');
+  const browser = await chromium.launch({ args: ['--enable-features=WebContentsForceDark'], ...(process.env.CI ? {} : { channel: 'chrome' }) });
+  const page = await browser.newPage({ colorScheme: 'dark' });
+  await page.goto(baseURL + 'tools/');
+  await page.locator('#theme-light').click();
+  await page.waitForTimeout(500);
+  const { default: sharp } = await import('sharp');
+  const { data } = await sharp(await page.screenshot({ clip: { x: 600, y: 400, width: 1, height: 1 } })).raw().toBuffer({ resolveWithObject: true });
+  expect(data[0]).toBeGreaterThan(200); // light background, not force-darkened
+  expect(await page.locator('meta[name="theme-color"]').first().getAttribute('content')).toBe('#f4f6fa');
+  await browser.close();
+});
