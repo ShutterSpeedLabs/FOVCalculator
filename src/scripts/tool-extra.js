@@ -5,7 +5,7 @@ import { initToolSettings } from './tool-settings.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { fmt, set, table, plot, lineChart, barChart } from './render-helpers.js';
 import { explain } from './explain.js';
-import { netdFromDetector, athermalization, LENS_MATERIALS, HOUSING_MATERIALS, gsdFootprint, giqe4, giqe5, ttpRange, losBudget, latencyBudget, errorBudget } from '../lib/tools3.js';
+import { netdFromDetector, athermalization, LENS_MATERIALS, HOUSING_MATERIALS, gsdFootprint, giqe4, giqe5, ttpRange, ttpCtfRange, losBudget, latencyBudget, errorBudget } from '../lib/tools3.js';
 import { optimalAperture, rollingShutter, quantization, binning, craMismatch, detectionProbability, range50Km, apparentThermalContrast, friedParameter, BANDS, spectralTransmission, laserIrradiance, lidarPointDensity, strehlFromRms, stereoDepth, swapBudget, slantedEdge, edgeSampleIntensity, projectedAreaBox } from '../lib/tools2.js';
 
 const ifovMradOf = (sys) => (sys.focal > 0 ? sys.pitch / sys.focal : Infinity);
@@ -343,29 +343,45 @@ const renderers = {
     table([0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const x = projectedAreaBox({ ...dims, azimuthDeg: a, elevationDeg: el }); return [a, fmt(x.areaM2, 2), fmt(x.effectiveCdM, 2)]; }));
   },
   'ttp-range'(sys) {
-    const base = { netd: Math.max(0.001, num('tp-netd', 0.05)), pitchUm: sys.pitch, focalMm: sys.focal, cdM: Math.max(0.01, num('tp-cd', 2.3)), deltaT0: Math.max(0.01, num('tp-dt0', 2)), sigmaPerKm: Math.max(0, num('tp-sigma', 0.2)) };
+    const model = document.getElementById('tp-model')?.value === 'ctf' ? 'ctf' : 'mrt';
     const v50 = num('tp-task', 13);
-    const tasks = [{ label: 'Detection', v50: 2, color: 'var(--accent)' }, { label: 'Recognition', v50: 9, color: 'var(--accent-2)' }, { label: 'Identification', v50: 13, color: '#a78bfa' }].map((t) => ({ ...t, m: ttpRange({ ...base, v50: t.v50 }) }));
-    const sel = ttpRange({ ...base, v50 });
+    const cdM = Math.max(0.01, num('tp-cd', 2.3));
+    const sigma = Math.max(0, num('tp-sigma', 0.2));
+    const mrtBase = { netd: Math.max(0.001, num('tp-netd', 0.05)), pitchUm: sys.pitch, focalMm: sys.focal, cdM, deltaT0: Math.max(0.01, num('tp-dt0', 2)), sigmaPerKm: sigma };
+    const ctfBase = {
+      focalMm: sys.focal, fNumber: Math.max(0.5, num('tp-fnum', 1.2)), wavelengthUm: sys.wavelength, pitchUm: sys.pitch, height: sys.height, cdM,
+      contrast0: Math.min(1, Math.max(0.0001, num('tp-c0', 0.2))), sigmaPerKm: sigma, contrastMode: document.getElementById('tp-cmode')?.value === 'agc' ? 'agc' : 'attenuated',
+      luminance: Math.max(0.01, num('tp-lum', 34)), displayHeightMm: Math.max(1, num('tp-disph', 150)), viewDistanceMm: Math.max(10, num('tp-view', 500)),
+      nEyes: num('tp-eyes', 2) === 1 ? 1 : 2, cn2: Math.max(0, num('tp-cn2', 1e-15)), jitterMrad: Math.max(0, num('tp-jitter', 0)),
+    };
+    const make = (v) => (model === 'ctf' ? ttpCtfRange({ ...ctfBase, v50: v }) : ttpRange({ ...mrtBase, v50: v }));
+    const tasks = [{ label: 'Detection', v50: 2, color: 'var(--accent)' }, { label: 'Recognition', v50: 9, color: 'var(--accent-2)' }, { label: 'Identification', v50: 13, color: '#a78bfa' }].map((t) => ({ ...t, m: make(t.v50) }));
+    const sel = make(v50);
     const r50 = sel.rangeFor(0.5), r90 = sel.rangeFor(0.9);
     const atSys = sel.at(sys.range);
+    const contrastText = (a) => (model === 'ctf' ? fmt(a.c, 4) : fmt(a.dT, 3) + ' K');
     set('tp-r50', fmt(r50, 3) + ' km');
     set('tp-r90', fmt(r90, 3) + ' km');
     set('tp-p', fmt(atSys.p * 100, 1) + ' %');
     set('tp-ttp', fmt(atSys.ttp, 3));
-    const atR50 = sel.at(r50);
+    const E = 1.51 + 0.24 * atSys.v / v50;
     explain([
-      [fmt(base.deltaT0, 2) + ' K × e^(−' + fmt(base.sigmaPerKm, 3) + ' × ' + fmt(sys.range, 2) + ')', fmt(atSys.dT, 4) + ' K'],
-      ['∫ √(' + fmt(atSys.dT, 3) + ' / MRT(ν)) dν up to min(ν(MRT = ΔT), ν_N = ' + fmt(sel.nyquist, 3) + ' cy/mrad)', fmt(atSys.ttp, 3) + ' cy/mrad'],
-      [fmt(atSys.ttp, 3) + ' × ' + fmt(base.cdM, 2) + ' m / ' + fmt(sys.range, 2) + ' km', fmt(atSys.v, 2) + ' cycles'],
-      ['E = 1.51 + 0.24 × ' + fmt(atSys.v / v50, 3) + ' = ' + fmt(1.51 + 0.24 * atSys.v / v50, 3) + '; (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^E / (1 + (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^E)', fmt(atSys.p * 100, 1) + ' %'],
-      ['V(R) = ' + fmt(v50, 1) + ' cycles where TTP(R) · CD / R = V50 (TTP ' + fmt(atR50.ttp, 3) + ')', fmt(r50, 3) + ' km'],
+      model === 'ctf'
+        ? [fmt(ctfBase.contrast0, 3) + (ctfBase.contrastMode === 'agc' ? ' (held by AGC)' : ' × e^(−' + fmt(sigma, 3) + ' × ' + fmt(sys.range, 2) + ')'), fmt(atSys.c, 4)]
+        : [fmt(mrtBase.deltaT0, 2) + ' K × e^(−' + fmt(sigma, 3) + ' × ' + fmt(sys.range, 2) + ')', fmt(atSys.dT, 4) + ' K'],
+      model === 'ctf'
+        ? ['SMAG = ' + fmt(sel.smag, 3) + ', L = ' + fmt(ctfBase.luminance, 1) + ' cd/m², ' + ctfBase.nEyes + ' eye(s), Cn² = ' + ctfBase.cn2.toExponential(0) + ', jitter ' + fmt(ctfBase.jitterMrad, 3) + ' mrad · CTF_sys(ν_N/2) = ' + fmt(sel.ctfSys(sel.nyquist / 2, sys.range), 4), 'MTF_sys and CTF_eye combined']
+        : ['MRT from NETD ' + fmt(mrtBase.netd, 3) + ' K and sampling, H/V geometric mean', 'MRT(ν)'],
+      ['∫ √(contrast / threshold) dν up to ' + fmt(model === 'ctf' ? sel.nuMax : sel.nyquist, 3) + ' cy/mrad', fmt(atSys.ttp, 3) + ' cy/mrad'],
+      [fmt(atSys.ttp, 3) + ' × ' + fmt(cdM, 2) + ' m / ' + fmt(sys.range, 2) + ' km', fmt(atSys.v, 2) + ' cycles'],
+      ['E = 1.51 + 0.24 × ' + fmt(atSys.v / v50, 3) + ' = ' + fmt(E, 3) + '; (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^E / (1 + …)', fmt(atSys.p * 100, 1) + ' %'],
+      ['V(R) = ' + fmt(v50, 1) + ' cycles (' + (model === 'ctf' ? 'CTF chain' : 'MRT') + ')', fmt(r50, 3) + ' km'],
     ]);
     const maxR = Math.max(0.5, tasks[0].m.rangeFor(0.05));
     const ranges = [0.1, 0.25, 0.5, 0.75, 1].map((k) => Number((k * maxR).toPrecision(3)));
     const pts = Array.from({ length: 30 }, (_, i) => (maxR * (i + 1)) / 30);
     plot(lineChart(tasks.map((t) => ({ label: t.label + ' (V50 ' + t.v50 + ')', color: t.color, pts: pts.map((R) => [R, t.m.at(R).p]) })), 'range (km)'));
-    table(ranges.map((R) => { const a = tasks[0].m.at(R); return [R, fmt(a.dT, 3), fmt(a.ttp, 3), ...tasks.map((t) => fmt(t.m.at(R).p, 3))]; }));
+    table(ranges.map((R) => { const a = tasks[0].m.at(R); return [R, contrastText(a), fmt(a.ttp, 3), ...tasks.map((t) => fmt(t.m.at(R).p, 3))]; }));
   },
 
   'niirs-giqe'(sys) {
@@ -544,7 +560,7 @@ if (cfg) {
     'swap-budget': ['sw-sensor', 'sw-processor', 'sw-transmitter', 'sw-duty', 'sw-cooling', 'sw-cop', 'sw-battery'],
     'slanted-edge': ['se-angle', 'se-sigma'],
     'aspect-area': ['aa-length', 'aa-width', 'aa-height', 'aa-azimuth', 'aa-elevation'],
-    'ttp-range': ['tp-netd', 'tp-cd', 'tp-dt0', 'tp-sigma', 'tp-task'],
+    'ttp-range': ['tp-model', 'tp-netd', 'tp-cd', 'tp-dt0', 'tp-sigma', 'tp-fnum', 'tp-c0', 'tp-cmode', 'tp-lum', 'tp-disph', 'tp-view', 'tp-eyes', 'tp-cn2', 'tp-jitter', 'tp-task'],
     'niirs-giqe': ['ni-look', 'ni-rer', 'ni-h', 'ni-g', 'ni-snr'],
     'netd-detector': ['nd-dstar', 'nd-fnum', 'nd-tint', 'nd-tau', 'nd-l1', 'nd-l2', 'nd-scene'],
     'athermalization': ['at-lens', 'at-housing', 'at-dt', 'at-fnum'],

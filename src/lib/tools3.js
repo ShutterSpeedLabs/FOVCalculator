@@ -266,3 +266,93 @@ export function errorBudget({ terms, requirement = NaN }) {
     equalAllocation: vals.length && Number.isFinite(requirement) ? requirement / Math.sqrt(vals.length) : NaN,
   };
 }
+
+/* ---------------- TTP with a system CTF chain (blur-limited) ----------------
+   Eye CTF and TTP/TTPF forms as used by NV-IPM (Somerville 2023, eq. 10–14,
+   18–21); turbulence MTF eq. 7. Sensor noise is NOT included in this chain —
+   use the MRT mode (NETD-based) for noise-limited performance. */
+
+/**
+ * Contrast threshold of the eye (NV-IPM / simplified Barten form).
+ * @param {number} xi spatial frequency at the eye, cycles/degree
+ * @param {number} L average display luminance (cd/m²)
+ * @param {number} wDeg apparent target angle at the eye, degrees
+ * @param {number} nEyes 1 or 2
+ */
+export function eyeCtf(xi, L, wDeg, nEyes = 2) {
+  if (!(xi > 0) || !(L > 0) || !(wDeg > 0)) return Infinity;
+  const num = 540 * (1 + 0.7 / L) ** -0.2;
+  const denom = 1 + 12 / (wDeg * (1 + xi / 3) ** 2);
+  const a = num / denom;
+  const b = 0.3 * (1 + 100 / L) ** 0.15;
+  return Math.sqrt(2 / nEyes) / (a * xi * Math.exp(-b * xi) * Math.sqrt(1 + 0.06 * Math.exp(b * xi)));
+}
+
+/**
+ * Short-exposure turbulence MTF (NV-IPM eq. 7), ξ in cycles/rad, λ, R, D in metres.
+ * MTF = exp(−57.4·(3/8)·ξ^(5/3)·Cn²·λ^(−1/3)·R·[1 − 0.5·(λξ/D)^(1/3)])
+ */
+export function turbulenceMtf(xiPerRad, cn2, wavelengthM, rangeM, apertureM) {
+  if (!(xiPerRad > 0) || !(cn2 > 0) || !(rangeM > 0)) return 1;
+  const bracket = Math.max(0, 1 - 0.5 * ((wavelengthM * xiPerRad) / apertureM) ** (1 / 3));
+  return Math.exp(-57.4 * (3 / 8) * xiPerRad ** (5 / 3) * cn2 * wavelengthM ** (-1 / 3) * rangeM * bracket);
+}
+
+/** System MTF at object-space frequency ν (cycles/mrad): diffraction × detector × turbulence × jitter. */
+export function systemMtfChain(nu, { focalMm, fNumber, wavelengthUm, pitchUm, cn2 = 0, rangeKm = 0, jitterMrad = 0 }) {
+  const cutoff = (focalMm / fNumber) / (wavelengthUm / 1000) / 1000; // D/λ in cycles/mrad
+  const v = nu / cutoff;
+  const diff = v >= 1 ? 0 : (2 / Math.PI) * (Math.acos(v) - v * Math.sqrt(1 - v * v));
+  const ifov = pitchUm / focalMm; // mrad
+  const x = Math.PI * nu * ifov;
+  const det = x === 0 ? 1 : Math.abs(Math.sin(x) / x);
+  const turb = turbulenceMtf(nu * 1000, cn2, wavelengthUm * 1e-6, rangeKm * 1000, (focalMm / fNumber) / 1000);
+  const jit = Math.exp(-2 * Math.PI ** 2 * jitterMrad ** 2 * nu ** 2);
+  return diff * det * turb * jit;
+}
+
+/**
+ * TTP range with CTF_sys(ν) = min(1, CTF_eye(17.4533·ν/SMAG) / MTF_sys(ν)).
+ * Displayed target contrast C(R) = C₀·τ(R) ('attenuated') or C₀ ('agc', gain keeps it constant).
+ * SMAG = display angular height / sensor vertical FOV.
+ */
+export function ttpCtfRange({ focalMm, fNumber, wavelengthUm, pitchUm, height, cdM, contrast0, sigmaPerKm, contrastMode = 'attenuated', luminance, displayHeightMm, viewDistanceMm, nEyes = 2, cn2 = 0, jitterMrad = 0, v50 }) {
+  const vfovRad = 2 * Math.atan((height * pitchUm / 1000) / (2 * focalMm));
+  const displayRad = 2 * Math.atan(displayHeightMm / (2 * viewDistanceMm));
+  const smag = displayRad / vfovRad;
+  const nyquist = 1 / (2 * (pitchUm / focalMm));
+  const cutoff = (focalMm / fNumber) / (wavelengthUm / 1000) / 1000;
+  const nuMax = Math.min(nyquist, cutoff);
+  const ctfSys = (nu, rKm) => {
+    const wDeg = ((cdM / Math.max(rKm, 1e-6)) * smag * 180) / Math.PI / 1000; // target mrad → degrees at the eye
+    const mtf = systemMtfChain(nu, { focalMm, fNumber, wavelengthUm, pitchUm, cn2, rangeKm: rKm, jitterMrad });
+    return mtf > 0 ? Math.min(1, eyeCtf((17.4533 * nu) / smag, luminance, wDeg, nEyes) / mtf) : 1;
+  };
+  const contrastAt = (rKm) => (contrastMode === 'agc' ? contrast0 : contrast0 * Math.exp(-sigmaPerKm * rKm));
+  const steps = 240;
+  const at = (rKm) => {
+    const c = contrastAt(rKm);
+    let ttp = 0;
+    if (rKm > 0) {
+      const h = nuMax / steps;
+      for (let i = 0; i < steps; i++) {
+        const nu = (i + 0.5) * h;
+        const t = ctfSys(nu, rKm);
+        if (t < c) ttp += Math.sqrt(c / t) * h;
+      }
+    }
+    const v = rKm > 0 ? (ttp * cdM) / rKm : Infinity;
+    return { rKm, c, ttp, v, p: rKm > 0 ? ttpf(v, v50) : 1 };
+  };
+  const rangeFor = (prob) => {
+    let lo = 0.001, hi = 0.01;
+    while (at(hi).p > prob && hi < 1000) hi *= 1.5;
+    if (hi >= 1000) return Infinity;
+    for (let i = 0; i < 50; i++) {
+      const mid = Math.sqrt(lo * hi);
+      if (at(mid).p > prob) lo = mid; else hi = mid;
+    }
+    return Math.sqrt(lo * hi);
+  };
+  return { at, rangeFor, ctfSys, smag, nyquist, nuMax };
+}

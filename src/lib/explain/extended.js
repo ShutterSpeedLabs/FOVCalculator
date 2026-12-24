@@ -99,9 +99,10 @@ export const EXTENDED_EXPLAIN = {
     s('Fraction of the maximum', r`A \big/ \sqrt{(WH)^2 + (LH)^2 + (LW)^2}`),
   ],
   'ttp-range': [
-    s('Apparent ΔT at the range', r`\Delta T(R) = \Delta T_0\,e^{-\sigma R}`),
-    s('TTP metric (MRT threshold, up to Nyquist)', r`\mathrm{TTP} = \int \sqrt{\dfrac{\Delta T(R)}{\mathrm{MRT}(\nu)}}\,d\nu`),
-    s('Resolvable cycles on the target', r`V = \dfrac{\mathrm{TTP}\cdot \mathrm{CD}}{R}`),
+    s('Target contrast at the range', r`\Delta T(R) = \Delta T_0 e^{-\sigma R}\ \ \text{or}\ \ C(R) = C_0\,e^{-\sigma R}`),
+    s('System threshold', r`\mathrm{MRT}(\nu)\ \ \text{or}\ \ \mathrm{CTF}_\text{sys} = \min\!\left(1, \dfrac{\mathrm{CTF}_\text{eye}(\nu/\mathrm{SMAG})}{\mathrm{MTF}_\text{sys}(\nu)}\right)`),
+    s('TTP metric (up to Nyquist)', r`\mathrm{TTP} = \int \sqrt{\dfrac{C_\text{tgt}}{\mathrm{threshold}(\nu)}}\,d\nu`),
+    s('Resolvable cycles on the target', r`V = \dfrac{\sqrt{A_\text{tgt}}\cdot \mathrm{TTP}}{R}`),
     s('Task probability (TTPF)', r`P = \dfrac{(V/V_{50})^{E}}{1 + (V/V_{50})^{E}},\quad E = 1.51 + 0.24\,\dfrac{V}{V_{50}}`),
     s('Range at 50 % probability', r`V(R_{50}) = V_{50}`),
   ],

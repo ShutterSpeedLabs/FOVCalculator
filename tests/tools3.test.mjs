@@ -111,3 +111,32 @@ test('TTPF stays finite when V is far above V50', () => {
   assert.ok(ttpf(1e-6, 2) < 1e-6);
   assert.ok(Number.isFinite(ttpRange({ netd: 0.05, pitchUm: 12, focalMm: 35, cdM: 3.1, deltaT0: 4, sigmaPerKm: 0.2, v50: 2 }).rangeFor(0.5)));
 });
+
+test('CTF chain: eye CTF, turbulence MTF and range trends', async () => {
+  const { eyeCtf, turbulenceMtf, systemMtfChain, ttpCtfRange } = await import('../src/lib/tools3.js');
+  // Eye CTF hand calculation (NV-IPM eq. 10–14) at ξ = 3 cy/deg, L = 34 cd/m², w = 2°, two eyes.
+  const L = 34, xi = 3, w = 2;
+  const a = (540 * (1 + 0.7 / L) ** -0.2) / (1 + 12 / (w * (1 + xi / 3) ** 2));
+  const b = 0.3 * (1 + 100 / L) ** 0.15;
+  close(eyeCtf(xi, L, w, 2), 1 / (a * xi * Math.exp(-b * xi) * Math.sqrt(1 + 0.06 * Math.exp(b * xi))), 1e-12);
+  close(eyeCtf(xi, L, w, 1), Math.SQRT2 * eyeCtf(xi, L, w, 2), 1e-12); // one eye: √2 worse
+  assert.ok(eyeCtf(xi, 300, w) < eyeCtf(xi, 3, w), 'brighter display → lower threshold');
+  // Minimum threshold near a few cycles/degree, around 0.5–1 % for a bright display.
+  const minCtf = Math.min(...Array.from({ length: 200 }, (_, i) => eyeCtf(0.1 + i * 0.1, 100, 10)));
+  assert.ok(minCtf > 0.001 && minCtf < 0.02, 'min CTF ' + minCtf); // Barten peak sensitivity ≈ 500 → ≈ 0.2 %
+  // Turbulence MTF hand calculation and limits
+  const t = turbulenceMtf(2000, 1e-13, 10e-6, 5000, 0.0292);
+  close(t, Math.exp(-57.4 * 0.375 * 2000 ** (5 / 3) * 1e-13 * (10e-6) ** (-1 / 3) * 5000 * (1 - 0.5 * ((10e-6 * 2000) / 0.0292) ** (1 / 3))), 1e-12);
+  assert.equal(turbulenceMtf(2000, 0, 10e-6, 5000, 0.03), 1);
+  assert.equal(systemMtfChain(0, { focalMm: 35, fNumber: 1.2, wavelengthUm: 10, pitchUm: 12 }), 1);
+  // Range trends
+  const base = { focalMm: 35, fNumber: 1.2, wavelengthUm: 10, pitchUm: 12, height: 480, cdM: 3.1, contrast0: 0.2, sigmaPerKm: 0.2, luminance: 34, displayHeightMm: 150, viewDistanceMm: 500, nEyes: 2, v50: 13 };
+  const r = ttpCtfRange(base);
+  const r50 = r.rangeFor(0.5);
+  assert.ok(Number.isFinite(r50) && r50 > 0.1 && r50 < 50, 'R50 ' + r50);
+  close(r.at(r50).p, 0.5, 0.01);
+  assert.ok(ttpCtfRange({ ...base, cn2: 1e-12 }).rangeFor(0.5) < r50, 'strong turbulence shortens range');
+  assert.ok(ttpCtfRange({ ...base, luminance: 2 }).rangeFor(0.5) < r50, 'dim display shortens range');
+  assert.ok(ttpCtfRange({ ...base, contrastMode: 'agc' }).rangeFor(0.5) >= r50, 'gain-held contrast is not worse');
+  assert.ok(ttpCtfRange({ ...base, v50: 2 }).rangeFor(0.5) > r50, 'detection beyond identification');
+});

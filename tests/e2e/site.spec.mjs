@@ -377,3 +377,22 @@ test('a chosen preset survives the analysis probe of System fields', async ({ pa
   await page.waitForTimeout(900); // snapshot debounce + relevance probe
   await expect(page.locator('#sys-preset-sensor')).toHaveValue('flir-boson-640');
 });
+
+test('TTP tool: system CTF chain mode responds to display and turbulence', async ({ page }) => {
+  await page.goto('tools/ttp-range/');
+  const r50 = async () => Number((await page.locator('#tp-r50').textContent()).replace(/[^\d.]/g, ''));
+  const mrt = await r50();
+  await page.locator('#tp-model').selectOption('ctf');
+  await expect(page.locator('#tp-r50')).not.toHaveText(mrt.toFixed(3) + ' km');
+  const ctf = await r50();
+  expect(ctf).toBeGreaterThan(0);
+  await page.locator('#tp-lum').fill('1');
+  await expect.poll(r50).toBeLessThan(ctf);
+  await page.locator('#tp-lum').fill('34');
+  await page.locator('#tp-cn2').selectOption('1e-12');
+  await expect.poll(r50).toBeLessThan(ctf);
+  const steps = await page.locator('[data-ex]').allTextContents();
+  expect(steps.length).toBe(6);
+  expect(steps.every((x) => x !== '—' && !/NaN|undefined/.test(x))).toBe(true);
+  await expect(page.locator('[data-ex]').nth(1)).toContainText('SMAG');
+});
