@@ -21,19 +21,19 @@ const description = 'Generate a design-review report from your FOVLab workspace:
         <details class="group" open>
           <summary><span class="group-num">DOC</span><div><h2 class="group-title">Cover</h2><p class="group-sub">Shown at the top of the report</p></div></summary>
           <div class="group-body">
-            <div class="field"><div class="field-label"><span>Title</span></div><input class="field-input rp-meta" id="rp-title" value="EO/IR system design review" /></div>
-            <div class="field"><div class="field-label"><span>Project / system</span></div><input class="field-input rp-meta" id="rp-system" placeholder="e.g. Border surveillance camera" /></div>
+            <div class="field"><label class="field-label" for="rp-title"><span>Title</span></label><input class="field-input rp-meta" id="rp-title" value="EO/IR system design review" /></div>
+            <div class="field"><label class="field-label" for="rp-system"><span>Project / system</span></label><input class="field-input rp-meta" id="rp-system" placeholder="e.g. Border surveillance camera" /></div>
             <div class="input-grid">
-              <div class="field"><div class="field-label"><span>Author</span></div><input class="field-input rp-meta" id="rp-author" /></div>
-              <div class="field"><div class="field-label"><span>Revision</span></div><input class="field-input rp-meta" id="rp-rev" value="A" /></div>
+              <div class="field"><label class="field-label" for="rp-author"><span>Author</span></label><input class="field-input rp-meta" id="rp-author" /></div>
+              <div class="field"><label class="field-label" for="rp-rev"><span>Revision</span></label><input class="field-input rp-meta" id="rp-rev" value="A" /></div>
             </div>
-            <div class="field"><div class="field-label"><span>Assumptions & notes</span></div><textarea class="field-input rp-meta" id="rp-notes" rows="5" placeholder="Operating conditions, open issues, decisions…"></textarea></div>
+            <div class="field"><label class="field-label" for="rp-notes"><span>Assumptions & notes</span></label><textarea class="field-input rp-meta" id="rp-notes" rows="5" placeholder="Operating conditions, open issues, decisions…"></textarea></div>
           </div>
         </details>
         <details class="group" open>
           <summary><span class="group-num">INC</span><div><h2 class="group-title">Sections</h2><p class="group-sub">Tools with saved results</p></div></summary>
           <div class="group-body">
-            <div class="tool-row"><button type="button" class="btn btn-sm" id="rp-all">All</button><button type="button" class="btn btn-sm" id="rp-none">None</button></div>
+            <div class="tool-row rp-select"><button type="button" class="btn" id="rp-all">Select all</button><button type="button" class="btn" id="rp-none">Select none</button></div>
             <div class="rp-tools" id="rp-tools"></div>
           </div>
         </details>
