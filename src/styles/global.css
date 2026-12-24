@@ -1007,7 +1007,7 @@ kbd {
 .rp-tools { display: grid; gap: 4px; max-height: 320px; overflow-y: auto; }
 .rp-actions { display: grid; gap: 6px; }
 .report-doc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 26px; }
-.report-doc h1 { margin: 0 0 4px; font-size: 1.35rem; }
+.report-doc h1, .report-doc .rp-title { margin: 0 0 4px; padding: 0; border: 0; font-size: 1.35rem; }
 .report-doc h2 { margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border-strong); font-size: 0.98rem; }
 .report-doc h3 { margin: 14px 0 2px; font-size: 0.86rem; }
 .rp-sub { margin: 0 0 10px; color: var(--text-soft); font-size: 0.86rem; }

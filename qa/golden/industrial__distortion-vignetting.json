@@ -1,0 +1,184 @@
+{
+  "page": "industrial/distortion-vignetting/",
+  "name": "Distortion & vignetting",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/distortion-vignetting/",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "20.0 px"
+        },
+        {
+          "k": "Field angle",
+          "v": "15.9°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "0.855"
+        },
+        {
+          "k": "Illumination loss",
+          "v": "14.5 %"
+        }
+      ],
+      "table": [
+        [
+          "0.10",
+          "1.6",
+          "0.998",
+          "0.2"
+        ],
+        [
+          "0.25",
+          "4.1",
+          "0.990",
+          "1.0"
+        ],
+        [
+          "0.50",
+          "8.1",
+          "0.960",
+          "4.0"
+        ],
+        [
+          "0.75",
+          "12.1",
+          "0.914",
+          "8.6"
+        ],
+        [
+          "1.00",
+          "15.9",
+          "0.855",
+          "14.5"
+        ]
+      ],
+      "working": [
+        "2.00 % × 1000 px = 20.0 px",
+        "atan(10.00 mm / 35.0 mm) = 15.95°",
+        "cos⁴(15.95°) = 0.855 (14.5 % loss)"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/distortion-vignetting/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&dv-dist=3&dv-halfpx=1500&dv-imgh=15",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "45.0 px"
+        },
+        {
+          "k": "Field angle",
+          "v": "16.7°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "0.842"
+        },
+        {
+          "k": "Illumination loss",
+          "v": "15.8 %"
+        }
+      ],
+      "table": [
+        [
+          "0.10",
+          "1.7",
+          "0.998",
+          "0.2"
+        ],
+        [
+          "0.25",
+          "4.3",
+          "0.989",
+          "1.1"
+        ],
+        [
+          "0.50",
+          "8.5",
+          "0.956",
+          "4.4"
+        ],
+        [
+          "0.75",
+          "12.7",
+          "0.906",
+          "9.4"
+        ],
+        [
+          "1.00",
+          "16.7",
+          "0.842",
+          "15.8"
+        ]
+      ],
+      "working": [
+        "3.00 % × 1500 px = 45.0 px",
+        "atan(15.00 mm / 50.0 mm) = 16.70°",
+        "cos⁴(16.70°) = 0.842 (15.8 % loss)"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/distortion-vignetting/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&dv-dist=1.2&dv-halfpx=600&dv-imgh=6",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "7.2 px"
+        },
+        {
+          "k": "Field angle",
+          "v": "17.5°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "0.827"
+        },
+        {
+          "k": "Illumination loss",
+          "v": "17.3 %"
+        }
+      ],
+      "table": [
+        [
+          "0.10",
+          "1.8",
+          "0.998",
+          "0.2"
+        ],
+        [
+          "0.25",
+          "4.5",
+          "0.988",
+          "1.2"
+        ],
+        [
+          "0.50",
+          "9.0",
+          "0.952",
+          "4.8"
+        ],
+        [
+          "0.75",
+          "13.3",
+          "0.897",
+          "10.3"
+        ],
+        [
+          "1.00",
+          "17.5",
+          "0.827",
+          "17.3"
+        ]
+      ],
+      "working": [
+        "1.20 % × 600 px = 7.2 px",
+        "atan(6.00 mm / 19.0 mm) = 17.53°",
+        "cos⁴(17.53°) = 0.827 (17.3 % loss)"
+      ]
+    }
+  ]
+}

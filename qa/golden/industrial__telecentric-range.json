@@ -1,0 +1,172 @@
+{
+  "page": "industrial/telecentric-range/",
+  "name": "Telecentric range",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/telecentric-range/",
+      "metrics": [
+        {
+          "k": "1-px depth",
+          "v": "0.072 mm"
+        },
+        {
+          "k": "Full 1-px range",
+          "v": "0.144 mm"
+        },
+        {
+          "k": "Residual shift",
+          "v": "0.1 µm"
+        },
+        {
+          "k": "Cone half-angle",
+          "v": "83.1 mrad"
+        }
+      ],
+      "table": [
+        [
+          "0.0072",
+          "1.20",
+          "0.10"
+        ],
+        [
+          "0.018",
+          "3.00",
+          "0.25"
+        ],
+        [
+          "0.036",
+          "6.00",
+          "0.50"
+        ],
+        [
+          "0.072",
+          "12.00",
+          "1.00"
+        ],
+        [
+          "0.144",
+          "24.00",
+          "2.00"
+        ]
+      ],
+      "working": [
+        "4.00 × (1 + 0.50) = 6.00",
+        "atan(1 / (2 × 6.00)) = 83.1 mrad",
+        "0.0120 mm / (2 × tan 83.1 mrad) = 0.072 mm",
+        "0.072 mm × tan(1.00 mrad) = 0.072 µm"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/telecentric-range/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&tr-fnum=6&tr-mag=0.75&tr-residual=1.5",
+      "metrics": [
+        {
+          "k": "1-px depth",
+          "v": "0.158 mm"
+        },
+        {
+          "k": "Full 1-px range",
+          "v": "0.315 mm"
+        },
+        {
+          "k": "Residual shift",
+          "v": "0.2 µm"
+        },
+        {
+          "k": "Cone half-angle",
+          "v": "47.6 mrad"
+        }
+      ],
+      "table": [
+        [
+          "0.016",
+          "1.50",
+          "0.10"
+        ],
+        [
+          "0.039",
+          "3.75",
+          "0.25"
+        ],
+        [
+          "0.079",
+          "7.50",
+          "0.50"
+        ],
+        [
+          "0.158",
+          "15.00",
+          "1.00"
+        ],
+        [
+          "0.315",
+          "30.00",
+          "2.00"
+        ]
+      ],
+      "working": [
+        "6.00 × (1 + 0.75) = 10.50",
+        "atan(1 / (2 × 10.50)) = 47.6 mrad",
+        "0.0150 mm / (2 × tan 47.6 mrad) = 0.158 mm",
+        "0.158 mm × tan(1.50 mrad) = 0.236 µm"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/telecentric-range/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&tr-fnum=2.4&tr-mag=0.3&tr-residual=0.6",
+      "metrics": [
+        {
+          "k": "1-px depth",
+          "v": "0.053 mm"
+        },
+        {
+          "k": "Full 1-px range",
+          "v": "0.106 mm"
+        },
+        {
+          "k": "Residual shift",
+          "v": "0.0 µm"
+        },
+        {
+          "k": "Cone half-angle",
+          "v": "158.9 mrad"
+        }
+      ],
+      "table": [
+        [
+          "0.0053",
+          "1.70",
+          "0.10"
+        ],
+        [
+          "0.013",
+          "4.25",
+          "0.25"
+        ],
+        [
+          "0.027",
+          "8.50",
+          "0.50"
+        ],
+        [
+          "0.053",
+          "17.00",
+          "1.00"
+        ],
+        [
+          "0.106",
+          "34.00",
+          "2.00"
+        ]
+      ],
+      "working": [
+        "2.40 × (1 + 0.30) = 3.12",
+        "atan(1 / (2 × 3.12)) = 158.9 mrad",
+        "0.0170 mm / (2 × tan 158.9 mrad) = 0.053 mm",
+        "0.053 mm × tan(0.60 mrad) = 0.032 µm"
+      ]
+    }
+  ]
+}

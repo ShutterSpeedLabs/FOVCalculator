@@ -1,0 +1,202 @@
+{
+  "page": "industrial/occlusion/",
+  "name": "Occlusion check",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/occlusion/",
+      "metrics": [
+        {
+          "k": "Projection offset",
+          "v": "10.00 mm"
+        },
+        {
+          "k": "Clearance",
+          "v": "0.00 mm"
+        },
+        {
+          "k": "Visible",
+          "v": "no"
+        },
+        {
+          "k": "Max view angle",
+          "v": "45.0°"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "0.00",
+          "10.00",
+          "yes"
+        ],
+        [
+          "10",
+          "1.76",
+          "8.24",
+          "yes"
+        ],
+        [
+          "20",
+          "3.64",
+          "6.36",
+          "yes"
+        ],
+        [
+          "30",
+          "5.77",
+          "4.23",
+          "yes"
+        ],
+        [
+          "45",
+          "10.00",
+          "0.00",
+          "no"
+        ],
+        [
+          "60",
+          "17.32",
+          "-7.32",
+          "no"
+        ]
+      ],
+      "working": [
+        "10.0 mm × tan 45° = 10.00 mm",
+        "20.0/2 − 10.00 mm = 0.00 mm · blocked",
+        "atan(20.0 / (2 × 10.0)) = 45.0°"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/occlusion/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&occ-depth=15&occ-opening=30&occ-angle=68",
+      "metrics": [
+        {
+          "k": "Projection offset",
+          "v": "37.13 mm"
+        },
+        {
+          "k": "Clearance",
+          "v": "-22.13 mm"
+        },
+        {
+          "k": "Visible",
+          "v": "no"
+        },
+        {
+          "k": "Max view angle",
+          "v": "45.0°"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "0.00",
+          "15.00",
+          "yes"
+        ],
+        [
+          "10",
+          "2.64",
+          "12.36",
+          "yes"
+        ],
+        [
+          "20",
+          "5.46",
+          "9.54",
+          "yes"
+        ],
+        [
+          "30",
+          "8.66",
+          "6.34",
+          "yes"
+        ],
+        [
+          "45",
+          "15.00",
+          "0.00",
+          "no"
+        ],
+        [
+          "60",
+          "25.98",
+          "-10.98",
+          "no"
+        ]
+      ],
+      "working": [
+        "15.0 mm × tan 68° = 37.13 mm",
+        "30.0/2 − 37.13 mm = -22.13 mm · blocked",
+        "atan(30.0 / (2 × 15.0)) = 45.0°"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/occlusion/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&occ-depth=6&occ-opening=12&occ-angle=27",
+      "metrics": [
+        {
+          "k": "Projection offset",
+          "v": "3.06 mm"
+        },
+        {
+          "k": "Clearance",
+          "v": "2.94 mm"
+        },
+        {
+          "k": "Visible",
+          "v": "yes"
+        },
+        {
+          "k": "Max view angle",
+          "v": "45.0°"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "0.00",
+          "6.00",
+          "yes"
+        ],
+        [
+          "10",
+          "1.06",
+          "4.94",
+          "yes"
+        ],
+        [
+          "20",
+          "2.18",
+          "3.82",
+          "yes"
+        ],
+        [
+          "30",
+          "3.46",
+          "2.54",
+          "yes"
+        ],
+        [
+          "45",
+          "6.00",
+          "0.00",
+          "no"
+        ],
+        [
+          "60",
+          "10.39",
+          "-4.39",
+          "no"
+        ]
+      ],
+      "working": [
+        "6.0 mm × tan 27° = 3.06 mm",
+        "12.0/2 − 3.06 mm = 2.94 mm · visible",
+        "atan(12.0 / (2 × 6.0)) = 45.0°"
+      ]
+    }
+  ]
+}

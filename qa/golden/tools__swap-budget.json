@@ -1,0 +1,157 @@
+{
+  "page": "tools/swap-budget/",
+  "name": "SWaP power budget",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/swap-budget/",
+      "metrics": [
+        {
+          "k": "Average total power",
+          "v": "17.5 W"
+        },
+        {
+          "k": "Battery life",
+          "v": "11.4 h"
+        },
+        {
+          "k": "Heat to dissipate",
+          "v": "13.5 W"
+        },
+        {
+          "k": "Transmitter average",
+          "v": "4.0 W"
+        }
+      ],
+      "table": [
+        [
+          "Sensor",
+          "3.00"
+        ],
+        [
+          "Processor",
+          "8.00"
+        ],
+        [
+          "Transmitter avg",
+          "4.00"
+        ],
+        [
+          "Cooling elec.",
+          "2.50"
+        ],
+        [
+          "Total average",
+          "17.50"
+        ]
+      ],
+      "working": [
+        "20.0 W × 20 % = 4.00 W",
+        "5.0 W / 2.00 = 2.50 W",
+        "3.00 + 8.00 + 4.00 + 2.50 = 17.50 W",
+        "200 Wh / 17.50 W = 11.43 h"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/swap-budget/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&sw-sensor=4.5&sw-processor=12&sw-transmitter=30&sw-duty=30&sw-cooling=7.5&sw-cop=3&sw-battery=300",
+      "metrics": [
+        {
+          "k": "Average total power",
+          "v": "28.0 W"
+        },
+        {
+          "k": "Battery life",
+          "v": "10.7 h"
+        },
+        {
+          "k": "Heat to dissipate",
+          "v": "19.0 W"
+        },
+        {
+          "k": "Transmitter average",
+          "v": "9.0 W"
+        }
+      ],
+      "table": [
+        [
+          "Sensor",
+          "4.50"
+        ],
+        [
+          "Processor",
+          "12.00"
+        ],
+        [
+          "Transmitter avg",
+          "9.00"
+        ],
+        [
+          "Cooling elec.",
+          "2.50"
+        ],
+        [
+          "Total average",
+          "28.00"
+        ]
+      ],
+      "working": [
+        "30.0 W × 30 % = 9.00 W",
+        "7.5 W / 3.00 = 2.50 W",
+        "4.50 + 12.00 + 9.00 + 2.50 = 28.00 W",
+        "300 Wh / 28.00 W = 10.71 h"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/swap-budget/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&sw-sensor=1.8&sw-processor=5&sw-transmitter=12&sw-duty=10&sw-cooling=3&sw-cop=1.2&sw-battery=120",
+      "metrics": [
+        {
+          "k": "Average total power",
+          "v": "10.5 W"
+        },
+        {
+          "k": "Battery life",
+          "v": "11.4 h"
+        },
+        {
+          "k": "Heat to dissipate",
+          "v": "9.3 W"
+        },
+        {
+          "k": "Transmitter average",
+          "v": "1.2 W"
+        }
+      ],
+      "table": [
+        [
+          "Sensor",
+          "1.80"
+        ],
+        [
+          "Processor",
+          "5.00"
+        ],
+        [
+          "Transmitter avg",
+          "1.20"
+        ],
+        [
+          "Cooling elec.",
+          "2.50"
+        ],
+        [
+          "Total average",
+          "10.50"
+        ]
+      ],
+      "working": [
+        "12.0 W × 10 % = 1.20 W",
+        "3.0 W / 1.20 = 2.50 W",
+        "1.80 + 5.00 + 1.20 + 2.50 = 10.50 W",
+        "120 Wh / 10.50 W = 11.43 h"
+      ]
+    }
+  ]
+}

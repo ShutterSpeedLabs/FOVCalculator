@@ -1,0 +1,118 @@
+{
+  "page": "tools/data-rate/",
+  "name": "Data rate & storage",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/data-rate/",
+      "metrics": [
+        {
+          "k": "Sensor",
+          "v": "0.31 MP"
+        },
+        {
+          "k": "Raw bitrate",
+          "v": "110.6"
+        },
+        {
+          "k": "Payload bitrate",
+          "v": "110.6"
+        },
+        {
+          "k": "Throughput",
+          "v": "13.82 MB/s"
+        },
+        {
+          "k": "Storage",
+          "v": "49.77 GB"
+        },
+        {
+          "k": "Frames",
+          "v": "108,000"
+        }
+      ],
+      "table": [],
+      "working": [
+        "640 × 480 × 12 bit × 30.0 fps = 110.59 Mbps",
+        "110.59 / 1.00 × (1 + 0.000) = 110.59 Mbps",
+        "110.59 Mbps × 3600 s / 8 = 49.77 GB",
+        "30.0 fps × 3600 s = 108,000 frames"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/data-rate/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&dr-depth=14&dr-fps=45&dr-compression=1.5&dr-overhead=2&dr-duration=90",
+      "metrics": [
+        {
+          "k": "Sensor",
+          "v": "1.31 MP"
+        },
+        {
+          "k": "Raw bitrate",
+          "v": "825.8"
+        },
+        {
+          "k": "Payload bitrate",
+          "v": "561.5"
+        },
+        {
+          "k": "Throughput",
+          "v": "70.19 MB/s"
+        },
+        {
+          "k": "Storage",
+          "v": "379.02 GB"
+        },
+        {
+          "k": "Frames",
+          "v": "243,000"
+        }
+      ],
+      "table": [],
+      "working": [
+        "1280 × 1024 × 14 bit × 45.0 fps = 825.75 Mbps",
+        "825.75 / 1.50 × (1 + 0.020) = 561.51 Mbps",
+        "561.51 Mbps × 5400 s / 8 = 379.02 GB",
+        "45.0 fps × 5400 s = 243,000 frames"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/data-rate/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&dr-depth=10&dr-fps=18&dr-compression=1&dr-overhead=1&dr-duration=36",
+      "metrics": [
+        {
+          "k": "Sensor",
+          "v": "0.08 MP"
+        },
+        {
+          "k": "Raw bitrate",
+          "v": "13.8"
+        },
+        {
+          "k": "Payload bitrate",
+          "v": "14.0"
+        },
+        {
+          "k": "Throughput",
+          "v": "1.75 MB/s"
+        },
+        {
+          "k": "Storage",
+          "v": "3.77 GB"
+        },
+        {
+          "k": "Frames",
+          "v": "38,880"
+        }
+      ],
+      "table": [],
+      "working": [
+        "320 × 240 × 10 bit × 18.0 fps = 13.82 Mbps",
+        "13.82 / 1.00 × (1 + 0.010) = 13.96 Mbps",
+        "13.96 Mbps × 2160 s / 8 = 3.77 GB",
+        "18.0 fps × 2160 s = 38,880 frames"
+      ]
+    }
+  ]
+}

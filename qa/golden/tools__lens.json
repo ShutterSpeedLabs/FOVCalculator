@@ -1,0 +1,106 @@
+{
+  "page": "tools/lens/",
+  "name": "Lens & imaging equation",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/lens/",
+      "metrics": [
+        {
+          "k": "Image distance",
+          "v": "35.25 mm"
+        },
+        {
+          "k": "Magnification",
+          "v": "0.00705×"
+        },
+        {
+          "k": "Image height",
+          "v": "7.049 mm"
+        },
+        {
+          "k": "Conjugate length",
+          "v": "5035.2 mm"
+        },
+        {
+          "k": "Object FOV",
+          "v": "11.421°"
+        }
+      ],
+      "table": [],
+      "working": [
+        "35.0 × 5000 / (5000 − 35.0) = 35.247 mm",
+        "35.0 / (5000 − 35.0) = 0.00705×",
+        "0.00705 × 1000.0 mm = 7.049 mm",
+        "5000 + 35.247 mm = 5035.2 mm"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/lens/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&lens-object=7.5&lens-height=1.5",
+      "metrics": [
+        {
+          "k": "Image distance",
+          "v": "50.34 mm"
+        },
+        {
+          "k": "Magnification",
+          "v": "0.00671×"
+        },
+        {
+          "k": "Image height",
+          "v": "10.067 mm"
+        },
+        {
+          "k": "Conjugate length",
+          "v": "7550.3 mm"
+        },
+        {
+          "k": "Object FOV",
+          "v": "11.421°"
+        }
+      ],
+      "table": [],
+      "working": [
+        "50.0 × 7500 / (7500 − 50.0) = 50.336 mm",
+        "50.0 / (7500 − 50.0) = 0.00671×",
+        "0.00671 × 1500.0 mm = 10.067 mm",
+        "7500 + 50.336 mm = 7550.3 mm"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/lens/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&lens-object=3&lens-height=0.6",
+      "metrics": [
+        {
+          "k": "Image distance",
+          "v": "19.12 mm"
+        },
+        {
+          "k": "Magnification",
+          "v": "0.00637×"
+        },
+        {
+          "k": "Image height",
+          "v": "3.824 mm"
+        },
+        {
+          "k": "Conjugate length",
+          "v": "3019.1 mm"
+        },
+        {
+          "k": "Object FOV",
+          "v": "11.421°"
+        }
+      ],
+      "table": [],
+      "working": [
+        "19.0 × 3000 / (3000 − 19.0) = 19.121 mm",
+        "19.0 / (3000 − 19.0) = 0.00637×",
+        "0.00637 × 600.0 mm = 3.824 mm",
+        "3000 + 19.121 mm = 3019.1 mm"
+      ]
+    }
+  ]
+}

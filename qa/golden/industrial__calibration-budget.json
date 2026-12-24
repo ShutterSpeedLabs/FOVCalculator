@@ -1,0 +1,187 @@
+{
+  "page": "industrial/calibration-budget/",
+  "name": "Calibration uncertainty",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/calibration-budget/",
+      "metrics": [
+        {
+          "k": "Residual",
+          "v": "0.02500 mm"
+        },
+        {
+          "k": "Repeatability",
+          "v": "0.005 mm"
+        },
+        {
+          "k": "Total uncertainty",
+          "v": "0.01436 mm"
+        },
+        {
+          "k": "Total in pixels",
+          "v": "0.287 px"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.02500",
+          "0.02598"
+        ],
+        [
+          "4",
+          "0.01250",
+          "0.01436"
+        ],
+        [
+          "9",
+          "0.00833",
+          "0.01093"
+        ],
+        [
+          "16",
+          "0.00625",
+          "0.00944"
+        ],
+        [
+          "36",
+          "0.00417",
+          "0.00821"
+        ],
+        [
+          "100",
+          "0.0025",
+          "0.0075"
+        ]
+      ],
+      "working": [
+        "0.50 px × 0.0500 mm = 0.02500 mm",
+        "0.10 px × 0.0500 mm = 0.005 mm",
+        "√(0.02500²/4 + 0.005² + 0.005²) = 0.01436 mm",
+        "0.01436 mm / 0.0500 mm = 0.287 px"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/calibration-budget/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&cal-mmpx=0.075&cal-target=7.5&cal-resid=0.75&cal-points=6&cal-repeat=0.15",
+      "metrics": [
+        {
+          "k": "Residual",
+          "v": "0.05625 mm"
+        },
+        {
+          "k": "Repeatability",
+          "v": "0.01125 mm"
+        },
+        {
+          "k": "Total uncertainty",
+          "v": "0.02665 mm"
+        },
+        {
+          "k": "Total in pixels",
+          "v": "0.355 px"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.05625",
+          "0.05785"
+        ],
+        [
+          "4",
+          "0.02812",
+          "0.03121"
+        ],
+        [
+          "9",
+          "0.01875",
+          "0.02312"
+        ],
+        [
+          "16",
+          "0.01406",
+          "0.01951"
+        ],
+        [
+          "36",
+          "0.00937",
+          "0.01645"
+        ],
+        [
+          "100",
+          "0.00562",
+          "0.01464"
+        ]
+      ],
+      "working": [
+        "0.75 px × 0.0750 mm = 0.05625 mm",
+        "0.15 px × 0.0750 mm = 0.01125 mm",
+        "√(0.05625²/6 + 0.01125² + 0.0075²) = 0.02665 mm",
+        "0.02665 mm / 0.0750 mm = 0.355 px"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/calibration-budget/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&cal-mmpx=0.03&cal-target=3&cal-resid=0.3&cal-points=2&cal-repeat=0.06",
+      "metrics": [
+        {
+          "k": "Residual",
+          "v": "0.009 mm"
+        },
+        {
+          "k": "Repeatability",
+          "v": "0.0018 mm"
+        },
+        {
+          "k": "Total uncertainty",
+          "v": "0.00726 mm"
+        },
+        {
+          "k": "Total in pixels",
+          "v": "0.242 px"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.009",
+          "0.00966"
+        ],
+        [
+          "4",
+          "0.0045",
+          "0.0057"
+        ],
+        [
+          "9",
+          "0.003",
+          "0.00461"
+        ],
+        [
+          "16",
+          "0.00225",
+          "0.00416"
+        ],
+        [
+          "36",
+          "0.0015",
+          "0.00381"
+        ],
+        [
+          "100",
+          "0.0009",
+          "0.00361"
+        ]
+      ],
+      "working": [
+        "0.30 px × 0.0300 mm = 0.009 mm",
+        "0.06 px × 0.0300 mm = 0.0018 mm",
+        "√(0.009²/2 + 0.0018² + 0.003²) = 0.00726 mm",
+        "0.00726 mm / 0.0300 mm = 0.242 px"
+      ]
+    }
+  ]
+}

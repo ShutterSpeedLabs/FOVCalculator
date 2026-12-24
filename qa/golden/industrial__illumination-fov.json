@@ -1,0 +1,169 @@
+{
+  "page": "industrial/illumination-fov/",
+  "name": "Illuminated FOV & backlight",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/illumination-fov/",
+      "metrics": [
+        {
+          "k": "Lit diameter",
+          "v": "230.9 mm"
+        },
+        {
+          "k": "Required backlight",
+          "v": "150.0 mm"
+        },
+        {
+          "k": "Margin",
+          "v": "130.9 mm"
+        },
+        {
+          "k": "Field coverage",
+          "v": "43.3 %"
+        }
+      ],
+      "table": [
+        [
+          "50",
+          "57.7",
+          "-42.3"
+        ],
+        [
+          "100",
+          "115.5",
+          "15.5"
+        ],
+        [
+          "200",
+          "230.9",
+          "130.9"
+        ],
+        [
+          "300",
+          "346.4",
+          "246.4"
+        ],
+        [
+          "500",
+          "577.4",
+          "477.4"
+        ]
+      ],
+      "working": [
+        "2 × 200 mm × tan 30.0° = 230.9 mm",
+        "100.0 mm × 300 / 200 = 150.0 mm",
+        "230.9 − 100.0 mm = 130.9 mm"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/illumination-fov/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&il-fov=150&il-obj=300&il-back=450&il-angle=45",
+      "metrics": [
+        {
+          "k": "Lit diameter",
+          "v": "600.0 mm"
+        },
+        {
+          "k": "Required backlight",
+          "v": "225.0 mm"
+        },
+        {
+          "k": "Margin",
+          "v": "450.0 mm"
+        },
+        {
+          "k": "Field coverage",
+          "v": "25.0 %"
+        }
+      ],
+      "table": [
+        [
+          "50",
+          "100.0",
+          "-50.0"
+        ],
+        [
+          "100",
+          "200.0",
+          "50.0"
+        ],
+        [
+          "200",
+          "400.0",
+          "250.0"
+        ],
+        [
+          "300",
+          "600.0",
+          "450.0"
+        ],
+        [
+          "500",
+          "1000.0",
+          "850.0"
+        ]
+      ],
+      "working": [
+        "2 × 300 mm × tan 45.0° = 600.0 mm",
+        "150.0 mm × 450 / 300 = 225.0 mm",
+        "600.0 − 150.0 mm = 450.0 mm"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/illumination-fov/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&il-fov=60&il-obj=120&il-back=180&il-angle=20",
+      "metrics": [
+        {
+          "k": "Lit diameter",
+          "v": "87.4 mm"
+        },
+        {
+          "k": "Required backlight",
+          "v": "90.0 mm"
+        },
+        {
+          "k": "Margin",
+          "v": "27.4 mm"
+        },
+        {
+          "k": "Field coverage",
+          "v": "68.7 %"
+        }
+      ],
+      "table": [
+        [
+          "50",
+          "36.4",
+          "-23.6"
+        ],
+        [
+          "100",
+          "72.8",
+          "12.8"
+        ],
+        [
+          "200",
+          "145.6",
+          "85.6"
+        ],
+        [
+          "300",
+          "218.4",
+          "158.4"
+        ],
+        [
+          "500",
+          "364.0",
+          "304.0"
+        ]
+      ],
+      "working": [
+        "2 × 120 mm × tan 20.0° = 87.4 mm",
+        "60.0 mm × 180 / 120 = 90.0 mm",
+        "87.4 − 60.0 mm = 27.4 mm"
+      ]
+    }
+  ]
+}

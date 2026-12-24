@@ -1,0 +1,202 @@
+{
+  "page": "industrial/telecentric-vs-entocentric/",
+  "name": "Telecentric vs entocentric",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/telecentric-vs-entocentric/",
+      "metrics": [
+        {
+          "k": "Working distance",
+          "v": "455.7 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "1.0971 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "7.02 px"
+        },
+        {
+          "k": "Telecentric advantage",
+          "v": "7.02 px"
+        }
+      ],
+      "table": [
+        [
+          "-20",
+          "-2.1943",
+          "-14.04",
+          "0"
+        ],
+        [
+          "-10",
+          "-1.0971",
+          "-7.02",
+          "0"
+        ],
+        [
+          "0",
+          "0.0000",
+          "0.00",
+          "0"
+        ],
+        [
+          "5",
+          "0.5486",
+          "3.51",
+          "0"
+        ],
+        [
+          "10",
+          "1.0971",
+          "7.02",
+          "0"
+        ],
+        [
+          "20",
+          "2.1943",
+          "14.04",
+          "0"
+        ]
+      ],
+      "working": [
+        "100.0 mm × 35.0 mm / 7.680 mm = 455.7 mm",
+        "10.00 mm × 100.0 mm / (2 × 455.7 mm) = 1.0971 mm",
+        "1.0971 mm / (100.0 mm / 640 px) = 7.02 px"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/telecentric-vs-entocentric/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&tce-height=15&tce-fov=150",
+      "metrics": [
+        {
+          "k": "Working distance",
+          "v": "390.6 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "2.8800 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "24.58 px"
+        },
+        {
+          "k": "Telecentric advantage",
+          "v": "24.58 px"
+        }
+      ],
+      "table": [
+        [
+          "-20",
+          "-3.8400",
+          "-32.77",
+          "0"
+        ],
+        [
+          "-10",
+          "-1.9200",
+          "-16.38",
+          "0"
+        ],
+        [
+          "0",
+          "0.0000",
+          "0.00",
+          "0"
+        ],
+        [
+          "5",
+          "0.9600",
+          "8.19",
+          "0"
+        ],
+        [
+          "10",
+          "1.9200",
+          "16.38",
+          "0"
+        ],
+        [
+          "20",
+          "3.8400",
+          "32.77",
+          "0"
+        ]
+      ],
+      "working": [
+        "150.0 mm × 50.0 mm / 19.200 mm = 390.6 mm",
+        "15.00 mm × 150.0 mm / (2 × 390.6 mm) = 2.8800 mm",
+        "2.8800 mm / (150.0 mm / 1280 px) = 24.58 px"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/telecentric-vs-entocentric/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&tce-height=6&tce-fov=60",
+      "metrics": [
+        {
+          "k": "Working distance",
+          "v": "209.6 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "0.8589 mm"
+        },
+        {
+          "k": "Entocentric shift",
+          "v": "4.58 px"
+        },
+        {
+          "k": "Telecentric advantage",
+          "v": "4.58 px"
+        }
+      ],
+      "table": [
+        [
+          "-20",
+          "-2.8632",
+          "-15.27",
+          "0"
+        ],
+        [
+          "-10",
+          "-1.4316",
+          "-7.64",
+          "0"
+        ],
+        [
+          "0",
+          "0.0000",
+          "0.00",
+          "0"
+        ],
+        [
+          "5",
+          "0.7158",
+          "3.82",
+          "0"
+        ],
+        [
+          "10",
+          "1.4316",
+          "7.64",
+          "0"
+        ],
+        [
+          "20",
+          "2.8632",
+          "15.27",
+          "0"
+        ]
+      ],
+      "working": [
+        "60.0 mm × 19.0 mm / 5.440 mm = 209.6 mm",
+        "6.00 mm × 60.0 mm / (2 × 209.6 mm) = 0.8589 mm",
+        "0.8589 mm / (60.0 mm / 320 px) = 4.58 px"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "page": "industrial/chromatic-aberration/",
+  "name": "Chromatic aberration",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/chromatic-aberration/",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "0.250 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "0.125 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "1.50 µm"
+        },
+        {
+          "k": "Shift per mm",
+          "v": "0.050 px/mm"
+        }
+      ],
+      "table": [
+        [
+          "0.25",
+          "0.75",
+          "0.063"
+        ],
+        [
+          "0.50",
+          "1.50",
+          "0.125"
+        ],
+        [
+          "0.75",
+          "2.25",
+          "0.188"
+        ],
+        [
+          "1.00",
+          "3.00",
+          "0.250"
+        ]
+      ],
+      "working": [
+        "3.00 µm / 12.00 µm = 0.250 px",
+        "0.250 / 2 = 0.125 px",
+        "0.250 px / 5.00 mm = 0.050 px/mm"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/chromatic-aberration/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&ca-lateral=4.5&ca-field=8",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "0.300 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "0.150 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "2.25 µm"
+        },
+        {
+          "k": "Shift per mm",
+          "v": "0.037 px/mm"
+        }
+      ],
+      "table": [
+        [
+          "0.25",
+          "1.13",
+          "0.075"
+        ],
+        [
+          "0.50",
+          "2.25",
+          "0.150"
+        ],
+        [
+          "0.75",
+          "3.38",
+          "0.225"
+        ],
+        [
+          "1.00",
+          "4.50",
+          "0.300"
+        ]
+      ],
+      "working": [
+        "4.50 µm / 15.00 µm = 0.300 px",
+        "0.300 / 2 = 0.150 px",
+        "0.300 px / 8.00 mm = 0.037 px/mm"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/chromatic-aberration/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&ca-lateral=1.8&ca-field=3",
+      "metrics": [
+        {
+          "k": "Edge shift",
+          "v": "0.106 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "0.053 px"
+        },
+        {
+          "k": "Half-field shift",
+          "v": "0.90 µm"
+        },
+        {
+          "k": "Shift per mm",
+          "v": "0.035 px/mm"
+        }
+      ],
+      "table": [
+        [
+          "0.25",
+          "0.45",
+          "0.026"
+        ],
+        [
+          "0.50",
+          "0.90",
+          "0.053"
+        ],
+        [
+          "0.75",
+          "1.35",
+          "0.079"
+        ],
+        [
+          "1.00",
+          "1.80",
+          "0.106"
+        ]
+      ],
+      "working": [
+        "1.80 µm / 17.00 µm = 0.106 px",
+        "0.106 / 2 = 0.053 px",
+        "0.106 px / 3.00 mm = 0.035 px/mm"
+      ]
+    }
+  ]
+}

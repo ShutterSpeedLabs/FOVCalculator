@@ -1,0 +1,184 @@
+{
+  "page": "industrial/resolution-selector/",
+  "name": "Resolution selector",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/resolution-selector/",
+      "metrics": [
+        {
+          "k": "Required width",
+          "v": "3000 px"
+        },
+        {
+          "k": "Required sensor",
+          "v": "6.75 MP"
+        },
+        {
+          "k": "Current px/feature",
+          "v": "0.64 px"
+        },
+        {
+          "k": "Current sensor",
+          "v": "no"
+        }
+      ],
+      "table": [
+        [
+          "0.05",
+          "6000",
+          "27.00",
+          "no"
+        ],
+        [
+          "0.1",
+          "3000",
+          "6.75",
+          "no"
+        ],
+        [
+          "0.2",
+          "1500",
+          "1.69",
+          "no"
+        ],
+        [
+          "0.5",
+          "600",
+          "0.27",
+          "yes"
+        ],
+        [
+          "1",
+          "300",
+          "0.07",
+          "yes"
+        ]
+      ],
+      "working": [
+        "100.0 mm / 0.100 mm × 3.0 = 3000 px",
+        "3000² × 480/640 / 10⁶ = 6.75 MP",
+        "0.100 mm / (100.0 mm / 640 px) = 0.64 px · too few"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/resolution-selector/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&rsel-fov=150&rsel-feature=0.15&rsel-pxper=4.5",
+      "metrics": [
+        {
+          "k": "Required width",
+          "v": "4500 px"
+        },
+        {
+          "k": "Required sensor",
+          "v": "16.20 MP"
+        },
+        {
+          "k": "Current px/feature",
+          "v": "1.28 px"
+        },
+        {
+          "k": "Current sensor",
+          "v": "no"
+        }
+      ],
+      "table": [
+        [
+          "0.05",
+          "13,500",
+          "145.80",
+          "no"
+        ],
+        [
+          "0.1",
+          "6750",
+          "36.45",
+          "no"
+        ],
+        [
+          "0.2",
+          "3375",
+          "9.11",
+          "no"
+        ],
+        [
+          "0.5",
+          "1350",
+          "1.46",
+          "no"
+        ],
+        [
+          "1",
+          "675",
+          "0.36",
+          "yes"
+        ]
+      ],
+      "working": [
+        "150.0 mm / 0.150 mm × 4.5 = 4500 px",
+        "4500² × 1024/1280 / 10⁶ = 16.20 MP",
+        "0.150 mm / (150.0 mm / 1280 px) = 1.28 px · too few"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/resolution-selector/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&rsel-fov=60&rsel-feature=0.06&rsel-pxper=1.8",
+      "metrics": [
+        {
+          "k": "Required width",
+          "v": "1800 px"
+        },
+        {
+          "k": "Required sensor",
+          "v": "2.43 MP"
+        },
+        {
+          "k": "Current px/feature",
+          "v": "0.32 px"
+        },
+        {
+          "k": "Current sensor",
+          "v": "no"
+        }
+      ],
+      "table": [
+        [
+          "0.05",
+          "2160",
+          "3.50",
+          "no"
+        ],
+        [
+          "0.1",
+          "1080",
+          "0.87",
+          "no"
+        ],
+        [
+          "0.2",
+          "540",
+          "0.22",
+          "no"
+        ],
+        [
+          "0.5",
+          "216",
+          "0.03",
+          "yes"
+        ],
+        [
+          "1",
+          "108",
+          "0.00875",
+          "yes"
+        ]
+      ],
+      "working": [
+        "60.0 mm / 0.060 mm × 1.8 = 1800 px",
+        "1800² × 240/320 / 10⁶ = 2.43 MP",
+        "0.060 mm / (60.0 mm / 320 px) = 0.32 px · too few"
+      ]
+    }
+  ]
+}

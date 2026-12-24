@@ -1,0 +1,199 @@
+{
+  "page": "tools/los-stability/",
+  "name": "Line-of-sight stability budget",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/los-stability/",
+      "metrics": [
+        {
+          "k": "LOS jitter (RSS)",
+          "v": "39.4 µrad"
+        },
+        {
+          "k": "Fraction of IFOV",
+          "v": "0.115 IFOV"
+        },
+        {
+          "k": "Jitter MTF at Nyquist",
+          "v": "0.937"
+        },
+        {
+          "k": "Largest contributor",
+          "v": "Platform vibration · 58 %"
+        }
+      ],
+      "table": [
+        [
+          "Gimbal residual",
+          "20.0",
+          "25.8 %"
+        ],
+        [
+          "Platform vibration",
+          "30.0",
+          "58.1 %"
+        ],
+        [
+          "Structural / mount",
+          "10.0",
+          "6.5 %"
+        ],
+        [
+          "Wind / aero",
+          "10.0",
+          "6.5 %"
+        ],
+        [
+          "Sensor & readout",
+          "5.0",
+          "1.6 %"
+        ],
+        [
+          "Other",
+          "5.0",
+          "1.6 %"
+        ],
+        [
+          "RSS total",
+          "39.37",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "√(20.0² + 30.0² + 10.0² + 10.0² + 5.0² + 5.0²) = 39.37 µrad",
+        "12.00 µm / 35.0 mm = 342.9 µrad; 39.37 / 342.9 = 0.115 IFOV",
+        "exp(−2π² × 39.37² × (1/(2 × 342.9))²) = 0.9370"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/los-stability/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&lo-gimbal=30&lo-platform=45&lo-struct=15&lo-wind=15&lo-sensor=8&lo-other=8",
+      "metrics": [
+        {
+          "k": "LOS jitter (RSS)",
+          "v": "59.2 µrad"
+        },
+        {
+          "k": "Fraction of IFOV",
+          "v": "0.197 IFOV"
+        },
+        {
+          "k": "Jitter MTF at Nyquist",
+          "v": "0.825"
+        },
+        {
+          "k": "Largest contributor",
+          "v": "Platform vibration · 58 %"
+        }
+      ],
+      "table": [
+        [
+          "Gimbal residual",
+          "30.0",
+          "25.7 %"
+        ],
+        [
+          "Platform vibration",
+          "45.0",
+          "57.8 %"
+        ],
+        [
+          "Structural / mount",
+          "15.0",
+          "6.4 %"
+        ],
+        [
+          "Wind / aero",
+          "15.0",
+          "6.4 %"
+        ],
+        [
+          "Sensor & readout",
+          "8.0",
+          "1.8 %"
+        ],
+        [
+          "Other",
+          "8.0",
+          "1.8 %"
+        ],
+        [
+          "RSS total",
+          "59.19",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "√(30.0² + 45.0² + 15.0² + 15.0² + 8.0² + 8.0²) = 59.19 µrad",
+        "15.00 µm / 50.0 mm = 300.0 µrad; 59.19 / 300.0 = 0.197 IFOV",
+        "exp(−2π² × 59.19² × (1/(2 × 300.0))²) = 0.8252"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/los-stability/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&lo-gimbal=12&lo-platform=18&lo-struct=6&lo-wind=6&lo-sensor=3&lo-other=3",
+      "metrics": [
+        {
+          "k": "LOS jitter (RSS)",
+          "v": "23.6 µrad"
+        },
+        {
+          "k": "Fraction of IFOV",
+          "v": "0.026 IFOV"
+        },
+        {
+          "k": "Jitter MTF at Nyquist",
+          "v": "0.997"
+        },
+        {
+          "k": "Largest contributor",
+          "v": "Platform vibration · 58 %"
+        }
+      ],
+      "table": [
+        [
+          "Gimbal residual",
+          "12.0",
+          "25.8 %"
+        ],
+        [
+          "Platform vibration",
+          "18.0",
+          "58.1 %"
+        ],
+        [
+          "Structural / mount",
+          "6.0",
+          "6.5 %"
+        ],
+        [
+          "Wind / aero",
+          "6.0",
+          "6.5 %"
+        ],
+        [
+          "Sensor & readout",
+          "3.0",
+          "1.6 %"
+        ],
+        [
+          "Other",
+          "3.0",
+          "1.6 %"
+        ],
+        [
+          "RSS total",
+          "23.62",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "√(12.0² + 18.0² + 6.0² + 6.0² + 3.0² + 3.0²) = 23.62 µrad",
+        "17.00 µm / 19.0 mm = 894.7 µrad; 23.62 / 894.7 = 0.026 IFOV",
+        "exp(−2π² × 23.62² × (1/(2 × 894.7))²) = 0.9966"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "page": "industrial/gauge-rr/",
+  "name": "Gauge R&R",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/gauge-rr/",
+      "metrics": [
+        {
+          "k": "GRR σ",
+          "v": "0.00583 mm"
+        },
+        {
+          "k": "% of tolerance",
+          "v": "70.0 %"
+        },
+        {
+          "k": "Distinct categories",
+          "v": "4"
+        },
+        {
+          "k": "Verdict",
+          "v": "fail"
+        }
+      ],
+      "table": [
+        [
+          "0.01",
+          "349.9",
+          "4",
+          "fail"
+        ],
+        [
+          "0.02",
+          "174.9",
+          "4",
+          "fail"
+        ],
+        [
+          "0.05",
+          "70.0",
+          "4",
+          "fail"
+        ],
+        [
+          "0.1",
+          "35.0",
+          "4",
+          "fail"
+        ],
+        [
+          "0.2",
+          "17.5",
+          "4",
+          "acceptable"
+        ]
+      ],
+      "working": [
+        "√(0.005² + 0.003²) = 0.00583 mm",
+        "6 × 0.00583 / 0.0500 × 100 = 70.0 % · fail",
+        "⌊1.41 × 0.0200 / 0.00583⌋ = 4"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/gauge-rr/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&grr-repeat=0.0075&grr-repro=0.0045&grr-tol=0.075&grr-pv=0.03",
+      "metrics": [
+        {
+          "k": "GRR σ",
+          "v": "0.00875 mm"
+        },
+        {
+          "k": "% of tolerance",
+          "v": "70.0 %"
+        },
+        {
+          "k": "Distinct categories",
+          "v": "4"
+        },
+        {
+          "k": "Verdict",
+          "v": "fail"
+        }
+      ],
+      "table": [
+        [
+          "0.01",
+          "524.8",
+          "4",
+          "fail"
+        ],
+        [
+          "0.02",
+          "262.4",
+          "4",
+          "fail"
+        ],
+        [
+          "0.05",
+          "105.0",
+          "4",
+          "fail"
+        ],
+        [
+          "0.1",
+          "52.5",
+          "4",
+          "fail"
+        ],
+        [
+          "0.2",
+          "26.2",
+          "4",
+          "acceptable"
+        ]
+      ],
+      "working": [
+        "√(0.0075² + 0.0045²) = 0.00875 mm",
+        "6 × 0.00875 / 0.0750 × 100 = 70.0 % · fail",
+        "⌊1.41 × 0.0300 / 0.00875⌋ = 4"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/gauge-rr/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&grr-repeat=0.003&grr-repro=0.0018&grr-tol=0.03&grr-pv=0.012",
+      "metrics": [
+        {
+          "k": "GRR σ",
+          "v": "0.0035 mm"
+        },
+        {
+          "k": "% of tolerance",
+          "v": "70.0 %"
+        },
+        {
+          "k": "Distinct categories",
+          "v": "4"
+        },
+        {
+          "k": "Verdict",
+          "v": "fail"
+        }
+      ],
+      "table": [
+        [
+          "0.01",
+          "209.9",
+          "4",
+          "fail"
+        ],
+        [
+          "0.02",
+          "105.0",
+          "4",
+          "fail"
+        ],
+        [
+          "0.05",
+          "42.0",
+          "4",
+          "fail"
+        ],
+        [
+          "0.1",
+          "21.0",
+          "4",
+          "acceptable"
+        ],
+        [
+          "0.2",
+          "10.5",
+          "4",
+          "acceptable"
+        ]
+      ],
+      "working": [
+        "√(0.003² + 0.0018²) = 0.0035 mm",
+        "6 × 0.0035 / 0.0300 × 100 = 70.0 % · fail",
+        "⌊1.41 × 0.0120 / 0.0035⌋ = 4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "page": "tools/cra-mismatch/",
+  "name": "Chief-ray angle mismatch",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/cra-mismatch/",
+      "metrics": [
+        {
+          "k": "Mismatch ΔCRA",
+          "v": "3.0°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "99.5 %"
+        },
+        {
+          "k": "Risk grade",
+          "v": "moderate"
+        },
+        {
+          "k": "Signal loss",
+          "v": "0.5 %"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "100.0 %",
+          "low"
+        ],
+        [
+          "1",
+          "99.9 %",
+          "low"
+        ],
+        [
+          "2",
+          "99.8 %",
+          "moderate"
+        ],
+        [
+          "5",
+          "98.5 %",
+          "moderate"
+        ],
+        [
+          "10",
+          "94.1 %",
+          "high"
+        ],
+        [
+          "15",
+          "87.1 %",
+          "high"
+        ],
+        [
+          "20",
+          "78.0 %",
+          "high"
+        ]
+      ],
+      "working": [
+        "|15.0° − 12.0°| = 3.0°",
+        "cos⁴(3.0°) = 99.5 %",
+        "1 − 0.9945 = 0.5 % · moderate risk"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/cra-mismatch/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&cm-lens=22.5&cm-sensor=18",
+      "metrics": [
+        {
+          "k": "Mismatch ΔCRA",
+          "v": "4.5°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "98.8 %"
+        },
+        {
+          "k": "Risk grade",
+          "v": "moderate"
+        },
+        {
+          "k": "Signal loss",
+          "v": "1.2 %"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "100.0 %",
+          "low"
+        ],
+        [
+          "1",
+          "99.9 %",
+          "low"
+        ],
+        [
+          "2",
+          "99.8 %",
+          "moderate"
+        ],
+        [
+          "5",
+          "98.5 %",
+          "moderate"
+        ],
+        [
+          "10",
+          "94.1 %",
+          "high"
+        ],
+        [
+          "15",
+          "87.1 %",
+          "high"
+        ],
+        [
+          "20",
+          "78.0 %",
+          "high"
+        ]
+      ],
+      "working": [
+        "|22.5° − 18.0°| = 4.5°",
+        "cos⁴(4.5°) = 98.8 %",
+        "1 − 0.9877 = 1.2 % · moderate risk"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/cra-mismatch/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&cm-lens=9&cm-sensor=7.2",
+      "metrics": [
+        {
+          "k": "Mismatch ΔCRA",
+          "v": "1.8°"
+        },
+        {
+          "k": "Relative illumination",
+          "v": "99.8 %"
+        },
+        {
+          "k": "Risk grade",
+          "v": "low"
+        },
+        {
+          "k": "Signal loss",
+          "v": "0.2 %"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "100.0 %",
+          "low"
+        ],
+        [
+          "1",
+          "99.9 %",
+          "low"
+        ],
+        [
+          "2",
+          "99.8 %",
+          "moderate"
+        ],
+        [
+          "5",
+          "98.5 %",
+          "moderate"
+        ],
+        [
+          "10",
+          "94.1 %",
+          "high"
+        ],
+        [
+          "15",
+          "87.1 %",
+          "high"
+        ],
+        [
+          "20",
+          "78.0 %",
+          "high"
+        ]
+      ],
+      "working": [
+        "|9.0° − 7.2°| = 1.8°",
+        "cos⁴(1.8°) = 99.8 %",
+        "1 − 0.9980 = 0.2 % · low risk"
+      ]
+    }
+  ]
+}

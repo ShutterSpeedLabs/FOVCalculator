@@ -1,0 +1,160 @@
+{
+  "page": "tools/link-budget/",
+  "name": "Laser / LiDAR link budget",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/link-budget/",
+      "metrics": [
+        {
+          "k": "Spot at range",
+          "v": "5.00 m"
+        },
+        {
+          "k": "Target fill",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Received power",
+          "v": "0.800 nW"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "644.4 e⁻"
+        },
+        {
+          "k": "SNR",
+          "v": "24.91"
+        },
+        {
+          "k": "Maximum range",
+          "v": "8.07 km"
+        },
+        {
+          "k": "Averaged SNR",
+          "v": "249.1"
+        },
+        {
+          "k": "Unambiguous range",
+          "v": "14.99 km"
+        },
+        {
+          "k": "Average power",
+          "v": "0.100 W"
+        }
+      ],
+      "table": [],
+      "working": [
+        "1.000 mrad × 5.00 km = 5.000 m",
+        "min(1, 5.00² / 19.635 m²) = 100.0 %",
+        "500.0 W × 0.10 × 19.63 cm² × 0.80² × 1.000 / (π × 5000² m²) = 0.8000 nW",
+        "0.8000 nW × 20.0 ns / (hc/10.000 µm) × 0.80 = 644.4 e⁻",
+        "√(644.4 + 0.000002 + 5.0²) = 25.87 e⁻ = SNR 24.91",
+        "24.91 × √100 = 249.1"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/link-budget/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&lb-peak-power=750&lb-div=1.5&lb-pulse=30&lb-trans=1&lb-target=7.5&lb-refl=0.15&lb-aperture=75&lb-snr-thresh=15&lb-qe=1&lb-read=8&lb-dark=150&lb-prf=15000&lb-navg=150&lb-wave=gaussian",
+      "metrics": [
+        {
+          "k": "Spot at range",
+          "v": "4.50 m"
+        },
+        {
+          "k": "Target fill",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Received power",
+          "v": "17.578 nW"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "11,303 e⁻"
+        },
+        {
+          "k": "SNR",
+          "v": "106.02"
+        },
+        {
+          "k": "Maximum range",
+          "v": "10.40 km"
+        },
+        {
+          "k": "Averaged SNR",
+          "v": "1298.4"
+        },
+        {
+          "k": "Unambiguous range",
+          "v": "9.99 km"
+        },
+        {
+          "k": "Average power",
+          "v": "0.359 W"
+        }
+      ],
+      "table": [],
+      "working": [
+        "1.500 mrad × 3.00 km = 4.500 m",
+        "min(1, 7.50² / 15.904 m²) = 100.0 %",
+        "750.0 W × 0.15 × 44.18 cm² × 1.00² × 1.000 / (π × 3000² m²) = 17.5781 nW",
+        "17.5781 nW × 31.9 ns / (hc/4.000 µm) × 1.00 = 11,303 e⁻",
+        "√(11,303 + 0.00000479 + 8.0²) = 106.62 e⁻ = SNR 106.02",
+        "106.02 × √150 = 1298.4"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/link-budget/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&lb-peak-power=300&lb-div=0.6&lb-pulse=12&lb-trans=0.48&lb-target=3&lb-refl=0.06&lb-aperture=30&lb-snr-thresh=6&lb-qe=0.48&lb-read=3&lb-dark=60&lb-prf=6000&lb-navg=60&lb-wave=gaussian",
+      "metrics": [
+        {
+          "k": "Spot at range",
+          "v": "0.72 m"
+        },
+        {
+          "k": "Target fill",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Received power",
+          "v": "0.648 nW"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "200.0 e⁻"
+        },
+        {
+          "k": "SNR",
+          "v": "13.83"
+        },
+        {
+          "k": "Maximum range",
+          "v": "2.57 km"
+        },
+        {
+          "k": "Averaged SNR",
+          "v": "107.2"
+        },
+        {
+          "k": "Unambiguous range",
+          "v": "24.98 km"
+        },
+        {
+          "k": "Average power",
+          "v": "0.023 W"
+        }
+      ],
+      "table": [],
+      "working": [
+        "0.600 mrad × 1.20 km = 0.720 m",
+        "min(1, 3.00² / 0.407 m²) = 100.0 %",
+        "300.0 W × 0.06 × 7.07 cm² × 0.48² × 1.000 / (π × 1200² m²) = 0.6480 nW",
+        "0.6480 nW × 12.8 ns / (hc/10.000 µm) × 0.48 = 200.0 e⁻",
+        "√(200.0 + 7.66×10⁻⁷ + 3.0²) = 14.46 e⁻ = SNR 13.83",
+        "13.83 × √60 = 107.2"
+      ]
+    }
+  ]
+}

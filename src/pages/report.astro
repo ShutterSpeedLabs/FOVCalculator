@@ -94,7 +94,7 @@ const description = 'Generate a design-review report from your FOVLab workspace:
     const hfov = 2 * Math.atan((system.width * system.pitch / 1000) / (2 * system.focal)) * 180 / Math.PI;
     const vfov = 2 * Math.atan((system.height * system.pitch / 1000) / (2 * system.focal)) * 180 / Math.PI;
     const m = (id: string) => esc(($(id) as HTMLInputElement).value);
-    let h = '<header class="rp-cover"><p class="eyebrow">FOVLab design review</p><h1>' + m('rp-title') + '</h1>' +
+    let h = '<header class="rp-cover"><p class="eyebrow">FOVLab design review</p><h2 class="rp-title">' + m('rp-title') + '</h2>' +
       '<p class="rp-sub">' + (m('rp-system') || 'Untitled system') + '</p>' +
       '<table class="rp-kv"><tr><th>Author</th><td>' + (m('rp-author') || '—') + '</td><th>Revision</th><td>' + (m('rp-rev') || '—') + '</td><th>Date</th><td>' + esc(new Date().toLocaleDateString()) + '</td></tr></table></header>';
 
@@ -140,7 +140,7 @@ const description = 'Generate a design-review report from your FOVLab workspace:
   $('rp-none').addEventListener('click', () => { excluded = new Set(snaps.map((s) => s.path)); localStorage.setItem(SEL_KEY, JSON.stringify([...excluded])); toolList(); render(); });
   $('rp-print').addEventListener('click', () => window.print());
   $('rp-word').addEventListener('click', () => {
-    const css = 'body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt}table{border-collapse:collapse;margin:4pt 0 10pt}th,td{border:1px solid #bbb;padding:3pt 6pt;text-align:left;vertical-align:top}h1{font-size:20pt}h2{font-size:14pt;border-bottom:1px solid #333}h3{font-size:12pt}.hint,.rp-meta-line{color:#555}.ab-up{color:#060}.ab-down{color:#b00}.rp-warn{color:#a60}';
+    const css = 'body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt}table{border-collapse:collapse;margin:4pt 0 10pt}th,td{border:1px solid #bbb;padding:3pt 6pt;text-align:left;vertical-align:top}h1,.rp-title{font-size:20pt;border:0}h2{font-size:14pt;border-bottom:1px solid #333}h3{font-size:12pt}.hint,.rp-meta-line{color:#555}.ab-up{color:#060}.ab-down{color:#b00}.rp-warn{color:#a60}';
     const html = '<html><head><meta charset="utf-8"><title>' + esc(($('rp-title') as HTMLInputElement).value) + '</title><style>' + css + '</style></head><body>' + reportHtml() + '</body></html>';
     const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
     const a = document.createElement('a');

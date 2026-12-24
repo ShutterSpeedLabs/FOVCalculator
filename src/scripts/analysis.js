@@ -233,9 +233,11 @@ export function initAnalysis(adapter) {
     clearTimeout(snapTimer);
     snapTimer = setTimeout(() => {
       if (isBatch()) return;
+      const snap = adapter.snapshot();
+      if (!snap) return; // model has no valid result at the moment
       const all = readJson(RES_KEY);
       all[KEY] = {
-        ...adapter.snapshot(),
+        ...snap,
         path: KEY,
         at: new Date().toISOString(),
         requirements: requirements.map((r) => { const st = statusFor(r); return { metric: r.metric, op: r.op, value: r.value, current: st.value, pass: st.pass, margin: st.margin }; }),

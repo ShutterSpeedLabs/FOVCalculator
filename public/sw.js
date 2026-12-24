@@ -2,7 +2,7 @@
    - navigations: network-first (so a new deploy is picked up), offline fallback
    - hashed build assets: cache-first (immutable)
 */
-const CACHE = 'fovlab-v3';
+const CACHE = 'fovlab-v4';
 const SHELL = ['./', './manifest.webmanifest', './favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -28,11 +28,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
+    // Revalidate with the server on every online visit (never trust a stale
+    // HTTP-cached page after a deploy), and always get a full 200 response:
+    // forwarding the browser's own reload request can yield a 304, which has
+    // no body and would never be cached for offline use.
     event.respondWith(
-      fetch(request)
+      fetch(new Request(request.url, { cache: 'no-cache', credentials: 'same-origin' }))
         .then((response) => {
           if (response.ok) {
-            caches.open(CACHE).then((cache) => cache.put(request, response.clone()));
+            // Clone now: once the page starts reading the body, cloning throws
+            // and the page would never be stored for offline use.
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
           }
           return response;
         })
