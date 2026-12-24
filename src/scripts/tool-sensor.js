@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { sensorSizeMm, sensorSummary, imageCircleCoverage } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 2) => formatNumber(v, d);
 
@@ -46,6 +47,13 @@ function render(sys) {
     return '<tr><td>' + name + '</td><td>' + dia.toFixed(1) + ' mm</td><td>' + (cov * 100).toFixed(1) + ' %</td><td>' +
       (fits ? 'covers sensor' : 'vignettes') + '</td></tr>';
   }).join('');
+  explain([
+    [system.width + ' × ' + fmt(system.pitch, 2) + ' µm, ' + system.height + ' × ' + fmt(system.pitch, 2) + ' µm', fmt(size.widthMm, 3) + ' × ' + fmt(size.heightMm, 3) + ' mm'],
+    ['√(' + fmt(size.widthMm, 3) + '² + ' + fmt(size.heightMm, 3) + '²)', fmt(size.diagonalMm, 3) + ' mm'],
+    ['min(1, ' + fmt(circle, 2) + ' / ' + fmt(size.diagonalMm, 3) + ')', fmt(coverage * 100, 1) + ' %'],
+    ['2 × atan(' + fmt(size.widthMm, 3) + ' / (2 × ' + fmt(f, 1) + '))', fmt(hFov, 2) + '° (vertical ' + fmt(vFov, 2) + '°)'],
+    [fmt(system.pitch, 2) + ' µm / ' + fmt(f, 1) + ' mm', fmt(ifov, 4) + ' mrad'],
+  ]);
 }
 
 initToolSettings('sensor', ['sen-circle']);

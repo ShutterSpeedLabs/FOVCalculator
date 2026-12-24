@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { coneSolidAngle, etendue, etendueCoupling, lagrangeInvariant, sensorSizeMm } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 3) => formatNumber(v, d);
 
@@ -39,6 +40,13 @@ function render(sys) {
       '</td><td>' + (etendueCoupling(sE, rxE) * 100).toFixed(1) + ' %</td><td>' + fmt(rxE / Math.max(coneSolidAngle(sU), 1e-12), 2) + '</td></tr>';
   }).join('');
   document.getElementById('et-sensor').textContent = fmt(sensor.areaMm2, 3) + ' mm²';
+  explain([
+    [fmt(srcArea, 2) + ' mm² × π × sin²(' + fmt(srcAngleMrad, 1) + ' mrad)', fmt(srcE, 4) + ' mm²·sr'],
+    [fmt(rxArea, 2) + ' mm² × π × sin²(' + fmt(rxAngleMrad, 1) + ' mrad)', fmt(rxE, 4) + ' mm²·sr'],
+    ['min(1, ' + fmt(rxE, 4) + ' / ' + fmt(srcE, 4) + ')', fmt(coupling * 100, 1) + ' %'],
+    [fmt(rxE, 4) + ' / (π × sin²(' + fmt(srcAngleMrad, 1) + ' mrad))', fmt(maxSrcArea, 2) + ' mm²'],
+    ['1 × √(' + fmt(srcArea, 2) + '/π) × ' + fmt(srcU, 4) + ' rad', fmt(invariant, 4) + ' mm·rad'],
+  ]);
 }
 
 initToolSettings('etendue', ['et-src-area', 'et-src-angle', 'et-rx-area', 'et-rx-angle']);

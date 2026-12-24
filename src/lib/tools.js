@@ -314,9 +314,9 @@ export function dawesArcsec(apertureMm, wavelengthUm = 0.55) {
   return apertureMm > 0 ? (116 / apertureMm) * (wavelengthUm / 0.55) : Infinity;
 }
 
-/** Diffraction cut-off spatial frequency (cycles/mm): 1 / λ(mm). */
-export function cutoffCyclesPerMm(wavelengthUm) {
-  return wavelengthUm > 0 ? 1000 / wavelengthUm : Infinity;
+/** Incoherent diffraction cut-off at the image plane (cycles/mm): 1 / (λ·N), λ in mm. */
+export function cutoffCyclesPerMm(wavelengthUm, fNumber) {
+  return wavelengthUm > 0 && fNumber > 0 ? 1000 / (wavelengthUm * fNumber) : Infinity;
 }
 
 /** Detector pixels across the Airy diameter. */

@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { radiometricChain, wellFill, saturationExposureMs } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 3) => formatNumber(v, d);
 
@@ -49,6 +50,13 @@ function render(sys) {
     ['Saturation exposure', Number.isFinite(satMs) ? fmt(satMs, 2) + ' ms' : '∞'],
   ];
   document.getElementById('rad-table').innerHTML = rows.map(([k, v]) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>').join('');
+  explain([
+    ['π × ' + fmt(radiance, 4) + ' × ' + fmt(tau, 2) + ' / (4 × ' + fmt(fNumber * (1 + m), 3) + '²)', fmt(chain.irradiance, 5) + ' W/m²'],
+    ['6.626×10⁻³⁴ × 2.998×10⁸ / ' + fmt(system.wavelength, 3) + ' µm', fmt(chain.photonEnergy, 3) + ' J'],
+    [fmt(chain.photonFlux, 3) + ' ph/(s·m²) × ' + fmt(chain.pixelArea * 1e12, 2) + ' µm² × ' + fmt(exposureMs, 2) + ' ms', fmt(chain.photons, 1) + ' photons'],
+    [fmt(qe, 2) + ' × ' + fmt(chain.photons, 1), fmt(chain.electrons, 1) + ' e⁻'],
+    [fmt(chain.electrons, 1) + ' / ' + fmt(fullWell, 0), fmt(fill * 100, 2) + ' %'],
+  ]);
 }
 
 initToolSettings('radiometry', ['rad-L', 'rad-fnumber', 'rad-mag', 'rad-tau', 'rad-qe', 'rad-exp', 'rad-well']);

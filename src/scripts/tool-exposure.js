@@ -2,6 +2,7 @@ import { initToolSettings } from './tool-settings.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { noiseBudget, dynamicRangeDb, dynamicRangeBits, wellFill } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 2) => formatNumber(v, d);
 
@@ -43,6 +44,13 @@ function render() {
     return '<tr><td>' + s + ' e⁻</td><td>' + fmt(b.shot, 1) + '</td><td>' + fmt(b.read, 1) +
       '</td><td>' + fmt(b.total, 1) + '</td><td>' + fmt(b.snr, 2) + '</td><td>' + fmt(b.snrDb, 1) + '</td></tr>';
   }).join('');
+  explain([
+    ['√' + fmt(signal, 0), fmt(n.shot, 2) + ' e⁻'],
+    ['√(' + fmt(darkRate, 1) + ' e⁻/s × ' + fmt(exposureMs / 1000, 4) + ' s)', fmt(n.dark, 2) + ' e⁻'],
+    ['√(' + fmt(n.shot, 2) + '² + ' + fmt(n.dark, 2) + '² + ' + fmt(read, 2) + '²)', fmt(n.total, 2) + ' e⁻'],
+    [fmt(signal, 0) + ' / ' + fmt(n.total, 2), fmt(n.snr, 2) + ' (' + fmt(n.snrDb, 1) + ' dB)'],
+    ['20 × log₁₀(' + fmt(fullWell, 0) + ' / ' + fmt(read, 2) + ')', fmt(dr, 1) + ' dB = ' + fmt(bits, 2) + ' bit'],
+  ]);
 }
 
 initToolSettings('exposure', ['snr-signal', 'snr-read', 'snr-dark', 'snr-exp', 'snr-well']);

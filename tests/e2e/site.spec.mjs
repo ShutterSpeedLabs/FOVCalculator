@@ -112,13 +112,13 @@ test('tools hub filters by text and category, and keeps the filter in the URL', 
   await expect(page.locator('#hub-empty')).toBeVisible();
 });
 
-test('every tool page renders complete metrics and tables without errors', async ({ page }) => {
+test('every tool page renders complete metrics, tables and working without errors', async ({ page }) => {
   test.setTimeout(240000);
   const { TOOLS } = await import('../../src/lib/catalog.js');
   const problems = [];
   page.on('pageerror', (e) => problems.push('JS error: ' + e.message));
-  for (const tool of TOOLS.filter((t) => /^(industrial|tools)\//.test(t.path))) {
-    await page.goto(tool.path);
+  for (const tool of TOOLS) {
+    await page.goto(tool.path || './');
     const issues = await page.evaluate(() => {
       const out = [];
       document.querySelectorAll('table.data').forEach((t, i) => {
@@ -129,6 +129,9 @@ test('every tool page renders complete metrics and tables without errors', async
         });
       });
       document.querySelectorAll('.metric .v').forEach((e) => { if (/—|NaN|undefined/.test(e.textContent)) out.push(e.id + ' = ' + e.textContent); });
+      const steps = document.querySelectorAll('[data-ex]');
+      if (!steps.length) out.push('no show-working steps');
+      steps.forEach((e, i) => { if (/^—$|NaN|undefined/.test(e.textContent)) out.push('working step ' + (i + 1) + ' = ' + e.textContent); });
       return [...new Set(out)];
     });
     issues.forEach((issue) => problems.push(tool.path + ' ' + issue));

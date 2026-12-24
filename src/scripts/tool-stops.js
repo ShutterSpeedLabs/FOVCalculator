@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { entrancePupilMm, workingFNumber, numericalAperture, paraxialNA, relativeIrradiance } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 3) => formatNumber(v, d);
 
@@ -34,6 +35,12 @@ function render(sys) {
     return '<tr><td>f/' + f + '</td><td>' + fmt(entrancePupilMm(system.focal, f), 2) + '</td><td>' + fmt(w, 3) +
       '</td><td>' + fmt(numericalAperture(f, m), 4) + '</td><td>' + fmt(relativeIrradiance(f, ref), 4) + '</td></tr>';
   }).join('');
+  explain([
+    [fmt(system.focal, 1) + ' mm / ' + fmt(N, 2), fmt(ep, 2) + ' mm'],
+    [fmt(N, 2) + ' × (1 + ' + fmt(m, 3) + ')', fmt(nw, 3)],
+    ['sin(atan(1 / (2 × ' + fmt(nw, 3) + ')))', fmt(na, 4) + ' (paraxial ' + fmt(pna, 4) + ')'],
+    ['(' + fmt(ref, 2) + ' / ' + fmt(N, 2) + ')²', fmt(rel, 3) + '×'],
+  ]);
 }
 
 initToolSettings('stops', ['stops-fnumber', 'stops-mag', 'stops-ref']);

@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Camera data rate & storage calculator · FOVLab';
 const description = 'Camera data rate and storage: raw and compressed bitrate, frame size, MB/s, storage for a capture duration and time to fill a drive.';
 ---
-<ToolLayout title={title} description={description} heading="Data rate & storage" sub="Raw vs compressed bitrate · frame size · storage for a capture">
+<ToolLayout title={title} description={description} heading="Data rate & storage" sub="Raw vs compressed bitrate · frame size · storage for a capture" explain={CORE_EXPLAIN['data-rate']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

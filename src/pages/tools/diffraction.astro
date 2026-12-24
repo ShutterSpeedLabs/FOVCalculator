@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Diffraction & resolution calculator · FOVLab';
 const description = 'Diffraction limit calculator: Airy disk diameter and radius, Rayleigh and Dawes angular resolution, diffraction cut-off frequency and pixels per Airy disk for any f-number.';
 ---
-<ToolLayout title={title} description={description} heading="Diffraction & resolution" sub="Airy disk · Rayleigh · Dawes · cut-off · pixel sampling">
+<ToolLayout title={title} description={description} heading="Diffraction & resolution" sub="Airy disk · Rayleigh · Dawes · cut-off · pixel sampling" explain={CORE_EXPLAIN['diffraction']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>
@@ -27,7 +28,7 @@ const description = 'Diffraction limit calculator: Airy disk diameter and radius
       <div class="metric"><div class="k">Rayleigh</div><div class="v" id="diff-rayleigh">—</div><div class="s">angular, 1.22·λ/D</div></div>
       <div class="metric"><div class="k">Sparrow</div><div class="v" id="diff-sparrow">—</div><div class="s">numerical</div></div>
       <div class="metric"><div class="k">Dawes limit</div><div class="v" id="diff-dawes">—</div><div class="s">empirical</div></div>
-      <div class="metric"><div class="k">Cut-off</div><div class="v" id="diff-cutoff">—</div><div class="s">cy/mm · 1/λ</div></div>
+      <div class="metric"><div class="k">Cut-off</div><div class="v" id="diff-cutoff">—</div><div class="s">cy/mm at the sensor · 1/(λN)</div></div>
       <div class="metric"><div class="k">Pixels per Airy</div><div class="v" id="diff-ppa">—</div><div class="s">sampling</div></div>
     </div>
 
@@ -51,7 +52,7 @@ r_Airy = 1.22 · λ · f/#
 θ_Rayleigh ≈ 1.22 · λ / D
 θ_Sparrow: separation where d²I/dθ² = 0 at the midpoint
 θ_Dawes ≈ 116″ / D(mm) · (λ / 550 nm)
-ν_cut-off = 1 / λ</div>
+ν_cut-off = 1 / (λ · N)</div>
     <p>The Airy pattern is the incoherent point-spread function of a circular aperture. Rayleigh places the second source on the first dark ring; Dawes is an empirical visual split limit. Sampling the Airy disk with about 2 pixels across its diameter is the usual Nyquist match; fewer pixels under-sample the optics.</p>
   </div>
 </ToolLayout>

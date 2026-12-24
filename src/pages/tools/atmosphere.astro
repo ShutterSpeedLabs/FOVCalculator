@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Atmospheric transmission calculator · FOVLab';
 const description = 'Atmospheric extinction and transmission from visibility (Koschmieder), transmission versus range, attenuation in dB and range for a target transmission.';
 ---
-<ToolLayout title={title} description={description} heading="Atmospheric transmission" sub="Visibility → extinction → transmission vs range">
+<ToolLayout title={title} description={description} heading="Atmospheric transmission" sub="Visibility → extinction → transmission vs range" explain={CORE_EXPLAIN['atmosphere']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

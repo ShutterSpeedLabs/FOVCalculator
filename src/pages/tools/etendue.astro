@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Étendue & optical invariant calculator · FOVLab';
 const description = 'Optical throughput calculator: étendue of a source and receiver cone, coupling efficiency, maximum source area and the Lagrange invariant.';
 ---
-<ToolLayout title={title} description={description} heading="Étendue & optical invariant" sub="Throughput · cone solid angle · coupling efficiency · Lagrange invariant">
+<ToolLayout title={title} description={description} heading="Étendue & optical invariant" sub="Throughput · cone solid angle · coupling efficiency · Lagrange invariant" explain={CORE_EXPLAIN['etendue']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

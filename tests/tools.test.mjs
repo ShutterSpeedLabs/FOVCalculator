@@ -156,7 +156,10 @@ test('diffraction and resolution limits', () => {
   assert.ok(Math.abs(airyRadiusUm(10, 2) - 24.4) < 1e-9);
   assert.ok(Math.abs(rayleighUrad(10, 35) - (1.22 * 10 * 1000) / 35) < 1e-9);
   assert.ok(Math.abs(dawesArcsec(100) - 1.16) < 1e-9);
-  assert.equal(cutoffCyclesPerMm(10), 100);
+  // Image-plane cut-off 1/(λN): 10 µm at f/2 → 50 cy/mm; 0.55 µm at f/4 → 454.5 cy/mm.
+  assert.equal(cutoffCyclesPerMm(10, 2), 50);
+  assert.ok(Math.abs(cutoffCyclesPerMm(0.55, 4) - 454.545) < 0.001);
+  assert.equal(cutoffCyclesPerMm(10, 0), Infinity);
   assert.ok(Math.abs(pixelsPerAiry(12, 10, 2) - 48.8 / 12) < 1e-9);
   assert.equal(airyIntensity(0), 1);
   assert.ok(airyIntensity(3.8317) < 1e-6, 'first zero of the Airy pattern');

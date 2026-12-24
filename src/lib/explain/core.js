@@ -1,0 +1,127 @@
+/* "Show working" steps for the hand-built tool pages (pages/tools/*.astro)
+   and the range calculator. Each page script supplies one numeric line per step. */
+const s = (what, tex) => ({ what, tex });
+const r = String.raw;
+
+export const CORE_EXPLAIN = {
+  mtf: [
+    s('Instantaneous field of view', r`\mathrm{IFOV} = \dfrac{p}{f}`),
+    s('Nyquist frequency', r`\nu_N = \dfrac{1}{2\,\mathrm{IFOV}}`),
+    s('Diffraction cut-off', r`\nu_c = \dfrac{D}{\lambda} = \dfrac{f}{N\lambda}`),
+    s('Optics MTF at Nyquist', r`M_\text{opt} = \tfrac{2}{\pi}\left(\arccos v - v\sqrt{1 - v^2}\right),\ v = \dfrac{\nu_N}{\nu_c}`),
+    s('Detector MTF at Nyquist', r`M_\text{det} = \left|\operatorname{sinc}(\pi\,\nu_N\,\mathrm{IFOV}\,\mathrm{FF})\right|`),
+    s('System MTF at Nyquist', r`M = M_\text{opt}\,M_\text{det}\,M_\text{motion}`),
+    s('Airy disk in pixels', r`n = \dfrac{2.44\,\lambda N}{p}`),
+  ],
+  atmosphere: [
+    s('Extinction from visibility (Koschmieder)', r`\sigma = \dfrac{3.912}{V}`),
+    s('Transmission at the System range', r`\tau = e^{-\sigma R}`),
+    s('Attenuation', r`A = -10\log_{10}\tau\ \mathrm{dB}`),
+    s('Range for the target transmission', r`R^* = \dfrac{-\ln\tau^*}{\sigma}`),
+  ],
+  'link-budget': [
+    s('Laser spot at the target', r`d = \theta R`),
+    s('Fraction of the spot on the target', r`F = \min\!\left(1, \dfrac{a^2}{\pi d^2/4}\right)`),
+    s('Received power (Lambertian target)', r`P_r = \dfrac{P\,\rho\,A_r\,\tau^2\,F}{\pi R^2}`),
+    s('Signal electrons per pulse', r`S = \dfrac{P_r\,t_p}{hc/\lambda}\,\eta`),
+    s('Noise and SNR', r`\sigma = \sqrt{S + I_d t_p + \sigma_r^2}, \quad \mathrm{SNR} = \dfrac{S}{\sigma}`),
+    s('SNR after averaging n pulses', r`\mathrm{SNR}_n = \mathrm{SNR}\sqrt{n}`),
+  ],
+  'data-rate': [
+    s('Raw bit rate', r`R_\text{raw} = N_x N_y\,b\,f_\text{fps}`),
+    s('Payload bit rate', r`R = \dfrac{R_\text{raw}}{C}\,(1 + o)`),
+    s('Storage for the capture', r`V = \dfrac{R\,t}{8}`),
+    s('Frames captured', r`n = f_\text{fps}\,t`),
+  ],
+  'motion-blur': [
+    s('Instantaneous field of view', r`\mathrm{IFOV} = \dfrac{p}{f}`),
+    s('Angle swept during the exposure', r`\Delta\theta = \dot\theta\,\dfrac{\pi}{180}\,t_\text{exp}`),
+    s('Blur in pixels', r`n = \dfrac{\Delta\theta}{\mathrm{IFOV}}`),
+    s('Longest exposure for 1 px', r`t_\text{max} = \dfrac{\mathrm{IFOV}}{\dot\theta}`),
+    s('Motion MTF at Nyquist', r`M = \left|\operatorname{sinc}(\pi\,\nu_N\,\Delta\theta)\right|`),
+  ],
+  lens: [
+    s('Thin-lens equation', r`\dfrac{1}{s} + \dfrac{1}{s'} = \dfrac{1}{f} \;\Rightarrow\; s' = \dfrac{f s}{s - f}`),
+    s('Magnification', r`m = \dfrac{f}{s - f}`),
+    s('Image height', r`h' = m\,h`),
+    s('Object-to-image distance', r`L = s + s'`),
+  ],
+  stops: [
+    s('Entrance pupil', r`D = \dfrac{f}{N}`),
+    s('Working f-number', r`N_w = N(1 + m)`),
+    s('Numerical aperture', r`\mathrm{NA} = \sin\!\left(\arctan\dfrac{1}{2N_w}\right) \approx \dfrac{1}{2N_w}`),
+    s('Light relative to the reference', r`\dfrac{E}{E_\text{ref}} = \left(\dfrac{N_\text{ref}}{N}\right)^2`),
+  ],
+  etendue: [
+    s('Source étendue', r`G_s = A_s\,\pi\sin^2 u_s`),
+    s('Receiver étendue', r`G_r = A_r\,\pi\sin^2 u_r`),
+    s('Coupling', r`\eta = \min\!\left(1, \dfrac{G_r}{G_s}\right)`),
+    s('Largest fully coupled source', r`A_\text{max} = \dfrac{G_r}{\pi\sin^2 u_s}`),
+    s('Lagrange invariant', r`H = n\,y\,u, \quad y = \sqrt{A_s/\pi}`),
+  ],
+  diffraction: [
+    s('Aperture diameter', r`D = \dfrac{f}{N}`),
+    s('Airy disk diameter', r`d = 2.44\,\lambda N`),
+    s('Rayleigh limit', r`\theta_R = 1.22\,\dfrac{\lambda}{D}`),
+    s('Dawes limit', r`\theta_D = \dfrac{116''}{D_\text{mm}}\cdot\dfrac{\lambda}{0.55\ \mu\mathrm{m}}`),
+    s('Optical cut-off (image plane)', r`\nu_c = \dfrac{1}{\lambda N}`),
+    s('Pixels across the Airy disk', r`n = \dfrac{d}{p}`),
+  ],
+  dof: [
+    s('Hyperfocal distance', r`H = \dfrac{f^2}{N c} + f`),
+    s('Near limit', r`s_n = \dfrac{s(H - f)}{H + s - 2f}`),
+    s('Far limit', r`s_f = \dfrac{s(H - f)}{H - s}\quad (\infty \text{ if } s \ge H)`),
+    s('Total depth of field', r`\mathrm{DoF} = s_f - s_n`),
+    s('Diffraction blur for comparison', r`d = 2.44\,\lambda N`),
+  ],
+  sensor: [
+    s('Sensor size', r`W = N_x\,p, \quad H = N_y\,p`),
+    s('Diagonal', r`d = \sqrt{W^2 + H^2}`),
+    s('Image-circle coverage', r`c = \min\!\left(1, \dfrac{\varnothing}{d}\right)`),
+    s('Field of view', r`\mathrm{FOV} = 2\arctan\dfrac{W}{2f}`),
+    s('Instantaneous field of view', r`\mathrm{IFOV} = \dfrac{p}{f}`),
+  ],
+  blackbody: [
+    s('Wien peak', r`\lambda_\text{max} = \dfrac{2897.8\ \mu\mathrm{m\,K}}{T}`),
+    s('Planck spectral radiance', r`L_\lambda = \dfrac{2hc^2}{\lambda^5}\,\dfrac{1}{e^{hc/\lambda k T} - 1}`),
+    s('Band radiance', r`L = \int_{\lambda_1}^{\lambda_2} L_\lambda\,d\lambda`),
+    s('Band exitance (Lambertian)', r`M = \pi L`),
+    s('Total exitance and in-band fraction', r`M_\text{tot} = \sigma T^4, \quad f = \dfrac{M}{\sigma T^4}`),
+  ],
+  radiometry: [
+    s('Image irradiance', r`E = \dfrac{\pi\,L\,\tau}{4 N_w^2}, \quad N_w = N(1 + m)`),
+    s('Photon energy', r`E_\gamma = \dfrac{hc}{\lambda}`),
+    s('Photons per pixel', r`n_\gamma = \dfrac{E}{E_\gamma}\,p^2\,t`),
+    s('Signal electrons', r`S = \eta\,n_\gamma`),
+    s('Well fill', r`S / \mathrm{FW}`),
+  ],
+  exposure: [
+    s('Shot noise', r`\sigma_s = \sqrt{S}`),
+    s('Dark noise', r`\sigma_d = \sqrt{I_d\,t}`),
+    s('Total noise', r`\sigma = \sqrt{\sigma_s^2 + \sigma_d^2 + \sigma_r^2}`),
+    s('Signal-to-noise ratio', r`\mathrm{SNR} = \dfrac{S}{\sigma}, \quad 20\log_{10}\mathrm{SNR}\ \mathrm{dB}`),
+    s('Dynamic range', r`\mathrm{DR} = 20\log_{10}\dfrac{\mathrm{FW}}{\sigma_r}\ \mathrm{dB} = \dfrac{\mathrm{DR}}{6.02}\ \mathrm{bit}`),
+  ],
+  photometry: [
+    s('Photopic sensitivity', r`V(\lambda)\ \text{(CIE 1924 table)}`),
+    s('Luminous efficacy', r`K = 683\,V(\lambda)\ \mathrm{lm/W}`),
+    s('Illuminance → irradiance', r`E_e = \dfrac{E_v}{K}`),
+    s('Watts → lumens', r`\Phi_v = K\,\Phi_e`),
+    s('Radiance → luminance', r`L_v = K\,L_e`),
+  ],
+  'gaussian-beam': [
+    s('Rayleigh range', r`z_R = \dfrac{\pi w_0^2}{\lambda}`),
+    s('Beam radius at z', r`w(z) = w_0\sqrt{1 + (z/z_R)^2}`),
+    s('Far-field divergence (half-angle)', r`\theta = \dfrac{\lambda}{\pi w_0}`),
+    s('Peak intensity at the waist', r`I_0 = \dfrac{2P}{\pi w_0^2}`),
+    s('Waist after focusing with f', r`w_f = \dfrac{f\,\lambda}{\pi\,w(f)}`),
+  ],
+  calculator: [
+    s('Instantaneous field of view (first lens)', r`\mathrm{IFOV} = \dfrac{p}{f}`),
+    s('Horizontal field of view', r`\mathrm{FOV}_h = 2\arctan\dfrac{N_x\,p}{2f}`),
+    s('Spatial frequency of n line pairs at range R', r`\nu = \dfrac{n\,R}{H}\ \ (\mathrm{cy/mrad},\ R\ \text{in km},\ H\ \text{in m})`),
+    s('Geometric (Johnson) range', r`R = \dfrac{H}{2n\,\mathrm{IFOV}}`),
+    s('STANAG range: contrast meets MRTD', r`\Delta T_0\,e^{-\sigma R} = \mathrm{MRTD}_\text{av}\!\left(\dfrac{nR}{H}\right)`),
+    s('Atmospheric transmission at that range', r`\tau = e^{-\sigma R}`),
+  ],
+};

@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { photopicV, luminousEfficacy, luxToIrradiance, wattToLumens, radianceToLuminance, irradianceToLux } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 3) => formatNumber(v, d);
 
@@ -36,6 +37,13 @@ function render(sys) {
     return '<tr><td>' + l + ' nm</td><td>' + fmt(vv, 3) + '</td><td>' + fmt(kk, 1) + '</td><td>' +
       (kk > 0 ? fmt(1000 / kk, 4) : '∞') + '</td><td>' + fmt(1 * kk, 1) + '</td></tr>';
   }).join('');
+  explain([
+    ['λ = ' + fmt(lambda, 0) + ' nm', fmt(v, 4)],
+    ['683 × ' + fmt(v, 4), fmt(k, 1) + ' lm/W'],
+    [fmt(lux, 1) + ' lx / ' + fmt(k, 1) + ' lm/W', Number.isFinite(irradiance) ? fmt(irradiance, 4) + ' W/m²' : '∞ (outside the visible)'],
+    [fmt(k, 1) + ' × ' + fmt(watts, 3) + ' W', fmt(lumens, 1) + ' lm'],
+    [fmt(k, 1) + ' × ' + fmt(radiance, 3) + ' W/(m²·sr)', fmt(luminance, 1) + ' cd/m²'],
+  ]);
 }
 
 initToolSettings('photometry', ['ph-wl', 'ph-lux', 'ph-watt', 'ph-rad']);

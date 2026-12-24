@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Gaussian beam propagation calculator · FOVLab';
 const description = 'Gaussian beam calculator: Rayleigh range, beam radius and diameter versus distance, far-field divergence, peak intensity and the waist focused by a lens.';
 ---
-<ToolLayout title={title} description={description} heading="Gaussian beam propagation" sub="Rayleigh range · beam expansion · divergence · focused waist">
+<ToolLayout title={title} description={description} heading="Gaussian beam propagation" sub="Rayleigh range · beam expansion · divergence · focused waist" explain={CORE_EXPLAIN['gaussian-beam']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

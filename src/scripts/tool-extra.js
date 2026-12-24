@@ -4,6 +4,7 @@ import { initSystemPanel } from './system-panel.js';
 import { initToolSettings } from './tool-settings.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { fmt, set, table, plot, lineChart, barChart } from './render-helpers.js';
+import { explain } from './explain.js';
 import { optimalAperture, rollingShutter, quantization, binning, craMismatch, detectionProbability, range50Km, apparentThermalContrast, friedParameter, BANDS, spectralTransmission, laserIrradiance, lidarPointDensity, strehlFromRms, stereoDepth, swapBudget, slantedEdge, edgeSampleIntensity, projectedAreaBox } from '../lib/tools2.js';
 
 const ifovMradOf = (sys) => (sys.focal > 0 ? sys.pitch / sys.focal : Infinity);
@@ -16,6 +17,14 @@ const renderers = {
     set('oa-pixelmatched', isFinite(r.pixelMatched) ? 'f/' + fmt(r.pixelMatched, 2) : '∞');
     set('oa-airy', fmt(r.recommended.airyUm, 2) + ' µm');
     set('oa-dof', fmt(r.recommended.totalDofM, 2) + ' m');
+    const oaFocus = Math.max(0.05, num('oa-focus', 5));
+    const oaN = r.recommended.fNumber;
+    explain([
+      [fmt(sys.pitch, 2) + ' µm / (2.44 × ' + fmt(sys.wavelength, 2) + ' µm)', isFinite(r.pixelMatched) ? 'f/' + fmt(r.pixelMatched, 2) : '∞'],
+      ['2.44 × ' + fmt(sys.wavelength, 2) + ' µm × ' + oaN + ' = ' + fmt(r.recommended.airyUm, 2) + ' µm vs ' + fmt(sys.pitch, 2) + ' µm pitch',
+        'f/' + oaN + (r.recommended.airyUm <= sys.pitch ? '' : ' (no stop fits: widest shown)')],
+      ['f = ' + fmt(sys.focal, 1) + ' mm, N = ' + oaN + ', c = ' + fmt(sys.pitch, 2) + ' µm, focus ' + fmt(oaFocus, 2) + ' m', fmt(r.recommended.totalDofM, 2) + ' m'],
+    ]);
     plot(lineChart([
       { label: 'Airy diameter (µm)', color: 'var(--accent)', pts: r.rows.map((x) => [x.fNumber, x.airyUm]) },
       { label: 'Pixel pitch (µm)', color: 'var(--text-soft)', pts: [[r.rows[0].fNumber, sys.pitch], [r.rows[r.rows.length - 1].fNumber, sys.pitch]] },
@@ -38,6 +47,13 @@ const renderers = {
       const off = -s / 2 + (s * i) / 6;
       rowsSvg += `<line x1="${110 + off}" y1="${y.toFixed(1)}" x2="${470 + off}" y2="${y.toFixed(1)}" stroke="var(--accent-2)" stroke-width="1" opacity="0.6"/>`;
     }
+    const rsReadout = Math.max(0, num('rs-readout', 10)), rsRate = Math.max(0, num('rs-rate', 10));
+    explain([
+      [fmt(rsRate, 2) + ' °/s × π/180 × 1000', fmt(r.rateMradPerSec, 2) + ' mrad/s'],
+      [fmt(r.rateMradPerSec, 2) + ' mrad/s × ' + fmt(rsReadout, 2) + ' ms', fmt(r.skewMrad, 3) + ' mrad'],
+      [fmt(r.skewMrad, 3) + ' mrad / ' + fmt(ifov, 4) + ' mrad (' + fmt(sys.pitch, 2) + ' µm / ' + fmt(sys.focal, 1) + ' mm)', fmt(r.skewPx, 2) + ' px'],
+      [fmt(ifov, 4) + ' mrad / ' + fmt(rsReadout, 2) + ' ms, in °/s', fmt(r.maxRateFor1Px, 2) + ' °/s'],
+    ]);
     plot(`<svg viewBox="0 0 560 240" role="img" aria-label="Rolling shutter skew visualisation"><polygon points="${pts}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>${rowsSvg}<text x="280" y="225" fill="var(--muted)" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">skew ${fmt(r.skewPx, 2)} px (capped for display)</text></svg>`);
     table([1, 5, 10, 20, 50].map((rate) => {
       const x = rollingShutter({ readoutMs: Math.max(0, num('rs-readout', 10)), rateDegPerSec: rate, exposureMs: Math.max(0, num('rs-exposure', 5)), ifovMrad: ifov });
@@ -54,6 +70,13 @@ const renderers = {
     set('bd-snr', fmt(q.snrDb, 1) + ' dB');
     set('bd-effbits', fmt(q.effectiveBits, 2) + ' bit');
     const sweep = [8, 10, 12, 14, 16];
+    explain([
+      [fmt(input.fullWell, 0) + ' e⁻ / 2^' + input.bits, fmt(q.stepElectrons, 2) + ' e⁻'],
+      [fmt(q.stepElectrons, 2) + ' / √12', fmt(q.quantNoiseElectrons, 2) + ' e⁻'],
+      ['√(' + fmt(input.readNoise, 2) + '² + ' + fmt(q.quantNoiseElectrons, 2) + '²)', fmt(q.noiseFloorElectrons, 2) + ' e⁻'],
+      ['log₂(' + fmt(input.fullWell, 0) + ' / ' + fmt(q.noiseFloorElectrons, 2) + ')', fmt(q.effectiveBits, 2) + ' bit'],
+      ['6.02 × ' + input.bits + ' + 1.76', fmt(q.snrDb, 1) + ' dB'],
+    ]);
     plot(barChart(sweep.map((b) => ({ label: b + ' bit', value: quantization({ ...input, bits: b }).effectiveBits, display: fmt(quantization({ ...input, bits: b }).effectiveBits, 1) }))));
     table(sweep.map((b) => { const x = quantization({ ...input, bits: b }); return [b, fmt(x.stepElectrons, 2), fmt(x.quantNoiseElectrons, 2), fmt(x.effectiveBits, 2)]; }));
   },
@@ -67,6 +90,12 @@ const renderers = {
     set('pb-mp', fmt(r.megapixels, 3) + ' MP');
     set('pb-ifov', fmt(r.ifovMrad, 3) + ' mrad');
     set('pb-data', fmt(r.rawMbps, 1) + ' Mbps');
+    explain([
+      [r.mode + ' × ' + fmt(sys.pitch, 2) + ' µm', fmt(r.effPitchUm, 2) + ' µm'],
+      ['⌈' + sys.width + '/' + r.mode + '⌉ × ⌈' + sys.height + '/' + r.mode + '⌉', r.effWidth + ' × ' + r.effHeight + ' (' + fmt(r.megapixels, 3) + ' MP)'],
+      [fmt(r.effPitchUm, 2) + ' µm / ' + fmt(sys.focal, 1) + ' mm', fmt(r.ifovMrad, 4) + ' mrad'],
+      [r.effWidth + ' × ' + r.effHeight + ' × ' + depth + ' bit × ' + fmt(fps, 1) + ' fps', fmt(r.rawMbps, 1) + ' Mbps'],
+    ]);
     plot(barChart([1, 2, 3, 4].map((m) => ({ label: m + '×' + m, value: binning({ ...base, mode: m }).rawMbps, display: fmt(binning({ ...base, mode: m }).rawMbps, 0) + ' Mbps' }))));
     table([1, 2, 3, 4].map((m) => { const x = binning({ ...base, mode: m }); return [m + '×' + m, fmt(x.effPitchUm, 2), fmt(x.ifovMrad, 3), fmt(x.megapixels, 3), fmt(x.rawMbps, 1)]; }));
   },
@@ -79,6 +108,11 @@ const renderers = {
     set('cm-risk', r.risk);
     set('cm-loss', fmt((1 - r.relativeIllumination) * 100, 1) + ' %');
     const deltas = [0, 1, 2, 5, 10, 15, 20];
+    explain([
+      ['|' + fmt(num('cm-lens', 15), 1) + '° − ' + fmt(num('cm-sensor', 12), 1) + '°|', fmt(r.deltaDeg, 1) + '°'],
+      ['cos⁴(' + fmt(r.deltaDeg, 1) + '°)', fmt(r.relativeIllumination * 100, 1) + ' %'],
+      ['1 − ' + fmt(r.relativeIllumination, 4), fmt((1 - r.relativeIllumination) * 100, 1) + ' % · ' + r.risk + ' risk'],
+    ]);
     plot(barChart(deltas.map((d) => { const x = craMismatch({ lensCraDeg: d, sensorCraDeg: 0 }); return { label: d + '°', value: x.relativeIllumination, display: fmt(x.relativeIllumination * 100, 1) + ' %' }; })));
     table(deltas.map((d) => { const x = craMismatch({ lensCraDeg: d, sensorCraDeg: 0 }); return [fmt(d, 0), fmt(x.relativeIllumination * 100, 1) + ' %', x.risk]; }));
   },
@@ -92,6 +126,12 @@ const renderers = {
     set('tt-rec', fmt(r50s[1], 2) + ' km');
     set('tt-id', fmt(r50s[2], 2) + ' km');
     const ranges = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3].map((f) => f * r50s[0]);
+    const ttpR50 = (i) => [fmt(cd, 2) + ' m / (2 × ' + tasks[i].lp + ' × ' + fmt(ifov, 4) + ' mrad)', fmt(r50s[i], 3) + ' km'];
+    explain([
+      [fmt(sys.pitch, 2) + ' µm / ' + fmt(sys.focal, 1) + ' mm', fmt(ifov, 4) + ' mrad'],
+      ttpR50(0), ttpR50(1), ttpR50(2),
+      ['1 / (1 + (' + fmt(sys.range, 2) + ' / ' + fmt(r50s[0], 3) + ')^4.5)', fmt(detectionProbability({ rangeKm: sys.range, targetCdM: cd, ifovMrad: ifov, lp: 1 }) * 100, 1) + ' %'],
+    ]);
     plot(lineChart(tasks.map((t) => ({ label: t.label, color: t.color, pts: ranges.map((R) => [R, detectionProbability({ rangeKm: R, targetCdM: cd, ifovMrad: ifov, lp: t.lp })]) })), 'range (km)'));
     table(ranges.map((R) => [fmt(R, 2), ...tasks.map((t) => fmt(detectionProbability({ rangeKm: R, targetCdM: cd, ifovMrad: ifov, lp: t.lp }), 2))]));
   },
@@ -104,6 +144,12 @@ const renderers = {
     set('tc-tau', fmt(atRange.transmittance, 3));
     set('tc-targetapp', fmt(input.bgK + atRange.apparentDeltaK, 1) + ' K');
     const ranges = [0, 0.5, 1, 2, 5, 10, 20];
+    explain([
+      ['e^(−' + fmt(input.sigmaPerKm, 3) + ' × ' + fmt(sys.range, 2) + ')', fmt(atRange.transmittance, 4)],
+      ['ε = ' + fmt(input.emissivity, 2) + ', T = ' + fmt(input.targetK, 1) + ' K, T_amb = ' + fmt(input.ambientK, 1) + ' K, τ = ' + fmt(atRange.transmittance, 3), fmt(atRange.targetRadiance, 2) + ' W/m²'],
+      ['T_b = ' + fmt(input.bgK, 1) + ' K, τ = ' + fmt(atRange.transmittance, 3), fmt(atRange.backgroundRadiance, 2) + ' W/m²'],
+      ['brightness temperature difference', fmt(atRange.apparentDeltaK, 3) + ' K (intrinsic ' + fmt(atRange.intrinsicDeltaK, 1) + ' K)'],
+    ]);
     plot(lineChart([{ label: 'Apparent ΔT (K)', color: 'var(--accent)', pts: ranges.map((R) => [R, apparentThermalContrast({ ...input, rangeKm: R }).apparentDeltaK]) }], 'range (km)'));
     table(ranges.map((R) => { const x = apparentThermalContrast({ ...input, rangeKm: R }); return [R, fmt(x.transmittance, 3), fmt(x.apparentDeltaK, 2)]; }));
   },
@@ -120,6 +166,14 @@ const renderers = {
     set('tb-seeingpx', fmt(atRange.seeingUrad / ifovUrad, 2) + ' px');
     set('tb-totalpx', fmt(Math.hypot(atRange.seeingUrad, diffUrad) / ifovUrad, 2) + ' px');
     const ranges = [0.5, 1, 2, 5, 10, 20];
+    const tbK = (2 * Math.PI) / (sys.wavelength * 1e-6);
+    explain([
+      ['2π / ' + fmt(sys.wavelength, 2) + ' µm', fmt(tbK, 0) + ' rad/m'],
+      ['(0.423 × ' + fmt(tbK, 0) + '² × ' + cn2.toExponential(0) + ' × ' + fmt(sys.range * 1000, 0) + ' m)^(−3/5)', fmt(atRange.r0Cm, 2) + ' cm'],
+      ['0.98 × ' + fmt(sys.wavelength, 2) + ' µm / ' + fmt(atRange.r0Cm, 2) + ' cm', fmt(atRange.seeingUrad, 1) + ' µrad'],
+      [fmt(atRange.seeingUrad, 1) + ' µrad / ' + fmt(ifovUrad, 1) + ' µrad', fmt(atRange.seeingUrad / ifovUrad, 2) + ' px'],
+      ['√(' + fmt(atRange.seeingUrad, 1) + '² + ' + fmt(diffUrad, 1) + '²) / ' + fmt(ifovUrad, 1) + ' (D = ' + fmt(apertureMm, 1) + ' mm)', fmt(Math.hypot(atRange.seeingUrad, diffUrad) / ifovUrad, 2) + ' px'],
+    ]);
     plot(lineChart([{ label: 'Seeing (px)', color: 'var(--accent)', pts: ranges.map((R) => [R, friedParameter({ wavelengthUm: sys.wavelength, cn2, rangeKm: R }).seeingUrad / ifovUrad]) }], 'range (km)'));
     table(ranges.map((R) => { const x = friedParameter({ wavelengthUm: sys.wavelength, cn2, rangeKm: R }); return [R, fmt(x.r0Cm, 2), fmt(x.seeingUrad, 1), fmt(x.seeingUrad / ifovUrad, 2)]; }));
   },
@@ -133,6 +187,7 @@ const renderers = {
     set('sb-lwir', fmt(byKey.lwir, 3));
     const ranges = [0.5, 1, 2, 5, 10, 20, 50];
     const colors = { visible: '#f5b544', swir: '#22d3ee', mwir: '#4f8cff', lwir: '#a78bfa' };
+    explain(BANDS.map((b) => ['e^(−' + fmt(b.sigmaPerKm, 2) + ' × ' + fmt(scale, 2) + ' × ' + fmt(sys.range, 2) + ')', fmt(byKey[b.key], 4)]));
     plot(lineChart(BANDS.map((b) => ({ label: b.label, color: colors[b.key], pts: ranges.map((R) => [R, spectralTransmission(b.sigmaPerKm, R, scale)]) })), 'range (km)'));
     table(ranges.map((R) => [R, ...BANDS.map((b) => fmt(spectralTransmission(b.sigmaPerKm, R, scale), 3))]));
   },
@@ -145,6 +200,12 @@ const renderers = {
     set('ls-nohd', fmt(atRange.nohdKm, 2) + ' km');
     set('ls-spot', fmt(atRange.spotM, 2) + ' m');
     const ranges = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10];
+    explain([
+      [fmt(input.divergenceMrad, 3) + ' mrad × ' + fmt(sys.range, 2) + ' km', fmt(atRange.spotM, 3) + ' m'],
+      [fmt(input.powerW, 2) + ' W × ' + fmt(input.transmission, 2) + ' / (π × ' + fmt(atRange.spotM, 3) + '² / 4)', fmt(atRange.irradianceMwCm2, 4) + ' mW/cm²'],
+      [fmt(atRange.irradianceMwCm2, 4) + ' / ' + fmt(input.mpeMwCm2, 3), fmt(atRange.ratioToMpe, 2) + '×'],
+      ['(1 / ' + fmt(input.divergenceMrad, 3) + ' mrad) × √(4 × ' + fmt(input.powerW * input.transmission, 3) + ' W / (π × ' + fmt(input.mpeMwCm2 * 10, 2) + ' W/m²))', fmt(atRange.nohdKm, 3) + ' km'],
+    ]);
     plot(lineChart([{ label: 'Irradiance (mW/cm²)', color: 'var(--accent)', pts: ranges.map((R) => [R, laserIrradiance({ ...input, rangeKm: R }).irradianceMwCm2]) }], 'range (km)'));
     table(ranges.map((R) => { const x = laserIrradiance({ ...input, rangeKm: R }); return [R, fmt(x.spotM, 2), fmt(x.irradianceMwCm2, 3), fmt(x.ratioToMpe, 2)]; }));
   },
@@ -157,6 +218,12 @@ const renderers = {
     set('ld-hspace', fmt(atRange.spacingHM, 3) + ' m');
     set('ld-vspace', fmt(atRange.spacingVM, 3) + ' m');
     const ranges = [0.05, 0.1, 0.5, 1, 2, 5];
+    explain([
+      [fmt(input.prfHz, 0) + ' Hz / ' + fmt(input.scanHz, 2) + ' Hz', fmt(atRange.pulsesPerRev, 0)],
+      [fmt(sys.range * 1000, 0) + ' m × 2π / ' + fmt(atRange.pulsesPerRev, 0), fmt(atRange.spacingHM, 3) + ' m'],
+      [fmt(sys.range * 1000, 0) + ' m × ' + fmt(input.verticalFovMrad, 1) + ' mrad / ' + input.channels, fmt(atRange.spacingVM, 3) + ' m'],
+      ['1 / (' + fmt(atRange.spacingHM, 3) + ' × ' + fmt(atRange.spacingVM, 3) + ')', fmt(atRange.pointsPerM2, 3) + ' pts/m²'],
+    ]);
     plot(lineChart([{ label: 'Horizontal spacing (m)', color: 'var(--accent)', pts: ranges.map((R) => [R, lidarPointDensity({ ...input, rangeKm: R }).spacingHM]) }], 'range (km)'));
     table(ranges.map((R) => { const x = lidarPointDensity({ ...input, rangeKm: R }); return [R, fmt(x.spacingHM, 3), fmt(x.spacingVM, 3), fmt(x.pointsPerM2, 2)]; }));
     function lowerDigits(v) { return v >= 100 ? 0 : v >= 1 ? 1 : 2; }
@@ -171,6 +238,11 @@ const renderers = {
     set('st-verdict', sigma <= 1 / 14 ? 'diffraction-limited' : 'aberrated');
     set('st-mtf', fmt(Math.sqrt(Math.max(0, s)), 3));
     const sigmas = [0.01, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3];
+    explain([
+      ['e^(−(2π × ' + fmt(sigma, 3) + ')²)', fmt(s, 4)],
+      ['4 × ' + fmt(sigma, 3), fmt(4 * sigma, 3) + ' waves'],
+      [fmt(sigma, 3) + ' vs 1/14 = 0.0714', sigma <= 1 / 14 ? 'diffraction-limited' : 'aberrated'],
+    ]);
     plot(barChart(sigmas.map((x) => ({ label: x.toFixed(2) + 'λ', value: strehlFromRms(x), display: fmt(strehlFromRms(x), 2) }))));
     table(sigmas.map((x) => [x.toFixed(2), fmt(strehlFromRms(x), 3), fmt(Math.sqrt(strehlFromRms(x)), 3)]));
   },
@@ -183,6 +255,12 @@ const renderers = {
     set('sd-rel', fmt(atRange.relativeError * 100, 2) + ' %');
     set('sd-fb', fmt(sys.focal * input.baselineM, 1) + ' mm·m');
     const ranges = [1, 2, 5, 10, 20, 50, 100];
+    const sdRange = Math.max(0.1, num('sd-range', 20));
+    explain([
+      [fmt(sys.focal, 1) + ' mm × ' + fmt(input.baselineM, 3) + ' m / ' + fmt(sdRange, 1) + ' m, ÷ ' + fmt(sys.pitch, 2) + ' µm', fmt(atRange.disparityPx, 1) + ' px'],
+      [fmt(sdRange, 1) + '² m² / (' + fmt(sys.focal, 1) + ' mm × ' + fmt(input.baselineM, 3) + ' m) × ' + fmt(input.disparityAccuracyPx, 2) + ' px × ' + fmt(sys.pitch, 2) + ' µm', fmt(atRange.errorM, 4) + ' m'],
+      [fmt(atRange.errorM, 4) + ' m / ' + fmt(sdRange, 1) + ' m', fmt(atRange.relativeError * 100, 2) + ' %'],
+    ]);
     plot(lineChart([{ label: 'Depth error (m)', color: 'var(--accent)', pts: ranges.map((R) => [R, stereoDepth({ ...input, rangeM: R }).errorM]) }], 'range (m)'));
     table(ranges.map((R) => { const x = stereoDepth({ ...input, rangeM: R }); return [R, fmt(x.disparityPx, 1), fmt(x.errorM, 3), fmt(x.relativeError * 100, 2)]; }));
   },
@@ -201,6 +279,12 @@ const renderers = {
       ['Transmitter avg', r.transmitterAvgW, '#a78bfa'],
       ['Cooling elec.', r.coolingElectricW, '#f5b544'],
     ];
+    explain([
+      [fmt(input.transmitterW, 1) + ' W × ' + fmt(input.duty * 100, 0) + ' %', fmt(r.transmitterAvgW, 2) + ' W'],
+      [fmt(input.coolingHeatW, 1) + ' W / ' + fmt(input.cop, 2), fmt(r.coolingElectricW, 2) + ' W'],
+      [[input.sensorW, input.processorW, r.transmitterAvgW, r.coolingElectricW].map((v) => fmt(v, 2)).join(' + '), fmt(r.totalW, 2) + ' W'],
+      [fmt(input.batteryWh, 0) + ' Wh / ' + fmt(r.totalW, 2) + ' W', fmt(r.batteryHours, 2) + ' h'],
+    ]);
     plot(barChart(loads.map(([label, value, color]) => ({ label, value, color, display: fmt(value, 1) + ' W' }))));
     table(loads.map(([label, value]) => [label, fmt(value, 2)]).concat([['Total average', fmt(r.totalW, 2)]]));
   },
@@ -225,6 +309,11 @@ const renderers = {
         cells += `<rect x="${ox + col * cell}" y="${oy + row * cell}" width="${cell - 1}" height="${cell - 1}" fill="rgb(${rr},${gg},${bb})"/>`;
       }
     }
+    explain([
+      ['1 / sin ' + fmt(angle, 1) + '°', fmt(r.oversampling, 2) + '×'],
+      ['sin ' + fmt(angle, 1) + '°', fmt(r.sampleSpacingPx, 4) + ' px'],
+      [fmt(sys.pitch, 2) + ' µm × sin ' + fmt(angle, 1) + '°', fmt(r.sampleSpacingUm, 3) + ' µm'],
+    ]);
     plot(`<svg viewBox="0 0 560 280" role="img" aria-label="Synthetic slanted edge samples">${cells}</svg>`);
     table([-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3].map((d) => [fmt(d, 1), fmt(edgeSampleIntensity(d, sigma), 3)]));
   },
@@ -241,6 +330,14 @@ const renderers = {
     set('aa-max', fmt(r.maxAreaM2, 2) + ' m²');
     const scale = 170 / Math.max(dims.lengthM, dims.widthM);
     const w = dims.lengthM * scale, h = dims.widthM * scale;
+    const aaAz = (az * Math.PI) / 180, aaEl = (el * Math.PI) / 180;
+    const aaV = [Math.cos(aaEl) * Math.cos(aaAz), Math.cos(aaEl) * Math.sin(aaAz), Math.sin(aaEl)];
+    explain([
+      ['φ = ' + fmt(az, 0) + '°, ε = ' + fmt(el, 0) + '°', '(' + aaV.map((v) => fmt(v, 3)).join(', ') + ')'],
+      [fmt(dims.widthM * dims.heightM, 2) + '×' + fmt(Math.abs(aaV[0]), 3) + ' + ' + fmt(dims.lengthM * dims.heightM, 2) + '×' + fmt(Math.abs(aaV[1]), 3) + ' + ' + fmt(dims.lengthM * dims.widthM, 2) + '×' + fmt(Math.abs(aaV[2]), 3), fmt(r.areaM2, 3) + ' m²'],
+      ['√' + fmt(r.areaM2, 3), fmt(r.effectiveCdM, 3) + ' m'],
+      [fmt(r.areaM2, 3) + ' / ' + fmt(r.maxAreaM2, 3), fmt(r.fractionOfMax * 100, 1) + ' %'],
+    ]);
     plot(`<svg viewBox="0 0 560 240" role="img" aria-label="Top view of the target at this azimuth"><g transform="rotate(${fmt(az % 360, 0)} 280 120)"><rect x="${280 - w / 2}" y="${120 - h / 2}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/></g><line x1="280" y1="120" x2="280" y2="30" stroke="var(--accent-2)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="288" y="38" fill="var(--accent-2)" font-size="10" font-family="JetBrains Mono, monospace">sensor</text><text x="280" y="225" fill="var(--muted)" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">azimuth ${fmt(az, 0)}° · elevation ${fmt(el, 0)}°</text></svg>`);
     table([0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const x = projectedAreaBox({ ...dims, azimuthDeg: a, elevationDeg: el }); return [a, fmt(x.areaM2, 2), fmt(x.effectiveCdM, 2)]; }));
   },

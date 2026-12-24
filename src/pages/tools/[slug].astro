@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { EXTENDED_EXPLAIN } from '../../lib/explain/extended.js';
 
 interface Field {
   id: string; label: string; badge: string;
@@ -391,7 +392,7 @@ export function getStaticPaths() {
 const { slug } = Astro.props as { slug: string };
 const tool = TOOLS.find((t) => t.slug === slug)!;
 ---
-<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub}>
+<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub} explain={EXTENDED_EXPLAIN[slug as keyof typeof EXTENDED_EXPLAIN]}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

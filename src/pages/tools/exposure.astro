@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Exposure, SNR & dynamic range calculator · FOVLab';
 const description = 'Camera exposure and noise calculator: SNR from shot, dark and read noise, noise budget, dynamic range in dB and bits, and well fill for a given signal.';
 ---
-<ToolLayout title={title} description={description} heading="Exposure, SNR & dynamic range" sub="Shot · dark · read noise → SNR → dynamic range">
+<ToolLayout title={title} description={description} heading="Exposure, SNR & dynamic range" sub="Shot · dark · read noise → SNR → dynamic range" explain={CORE_EXPLAIN['exposure']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

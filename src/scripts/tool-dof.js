@@ -3,6 +3,7 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { depthOfField, hyperfocalMm, diffractionCocUm } from '../lib/tools.js';
 import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const fmt = (v, d = 2) => formatNumber(v, d);
 
@@ -42,6 +43,13 @@ function render(sys) {
       '</td><td>' + fmt(r.farM, 2) + '</td><td>' + fmt(r.totalM, 2) + '</td></tr>');
   }
   document.getElementById('dof-table').innerHTML = rows.join('');
+  explain([
+    [fmt(f, 1) + '² / (' + fmt(N, 2) + ' × ' + fmt(cocUm / 1000, 4) + ' mm) + ' + fmt(f, 1), fmt(H, 2) + ' m'],
+    ['s = ' + fmt(focusM, 2) + ' m, H = ' + fmt(H, 2) + ' m', fmt(dof.nearM, 3) + ' m'],
+    ['s = ' + fmt(focusM, 2) + ' m, H = ' + fmt(H, 2) + ' m', Number.isFinite(dof.farM) ? fmt(dof.farM, 3) + ' m' : '∞ (focus beyond hyperfocal)'],
+    [(Number.isFinite(dof.farM) ? fmt(dof.farM, 3) : '∞') + ' − ' + fmt(dof.nearM, 3) + ' m', Number.isFinite(dof.totalM) ? fmt(dof.totalM, 3) + ' m' : '∞'],
+    ['2.44 × ' + fmt(wl, 3) + ' µm × ' + fmt(N, 2), fmt(diffCoc, 1) + ' µm vs CoC ' + fmt(cocUm, 1) + ' µm'],
+  ]);
 }
 
 initToolSettings('dof', ['dof-fnumber', 'dof-focus', 'dof-coc']);

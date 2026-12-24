@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Photometry ↔ radiometry calculator · FOVLab';
 const description = 'Convert between photometric and radiometric units: photopic luminosity V(λ), luminous efficacy, lux to irradiance, watts to lumens and radiance to luminance for monochromatic light.';
 ---
-<ToolLayout title={title} description={description} heading="Photometry ↔ radiometry" sub="V(λ) · luminous efficacy · lux ↔ W/m² · lumens ↔ watts">
+<ToolLayout title={title} description={description} heading="Photometry ↔ radiometry" sub="V(λ) · luminous efficacy · lux ↔ W/m² · lumens ↔ watts" explain={CORE_EXPLAIN['photometry']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

@@ -9,6 +9,8 @@ import {
 } from '../lib/math.js';
 import { BASE } from '../lib/url.js';
 import { toast } from './toast.js';
+import { explain } from './explain.js';
+import { formatNumber } from '../lib/format.js';
 
 /* ---------------- Local state ---------------- */
 let customFocalLengths = [];
@@ -575,6 +577,25 @@ function recalculate() {
     '</div>' +
     '<p class="hint">Ranges above always use the official 50% STANAG criteria (1/3/6 line pairs), the standard 2.3 × 2.3 m target and the selected transmission condition. The table above uses your chosen targets, focal lengths and criteria model.</p>';
   document.getElementById('report-content').innerHTML = reportHtml;
+
+  /* ---- Show working: first lens, first target, detection ---- */
+  {
+    const o = optics[0];
+    const t = v.targets[0];
+    const task = tasks[0];
+    const lpSel = task['lp' + prob];
+    const geo = t.cd / (2 * lpSel * o.ifovRad) / 1000;
+    const rDet = stanagReport.detection;
+    const f = (x, d) => formatNumber(x, d);
+    explain([
+      [f(v.pitch, 2) + ' µm / ' + f(o.f, 1) + ' mm', f(o.ifovMrad, 4) + ' mrad'],
+      ['2 × atan(' + v.width + ' × ' + f(v.pitch, 2) + ' µm / (2 × ' + f(o.f, 1) + ' mm))', f(o.hFov, 2) + '°'],
+      ['1 × ' + f(rDet, 3) + ' km / 2.3 m (STANAG detection range)', f(rDet / 2.3, 3) + ' cy/mrad'],
+      [f(t.cd, 2) + ' m / (2 × ' + f(lpSel, 2) + ' lp × ' + f(o.ifovMrad, 4) + ' mrad) · ' + t.label + ', ' + task.task + ' @ ' + prob + '%', f(geo, 3) + ' km'],
+      ['ΔT₀ = ' + f(v.dt0, 2) + ' K, σ = ' + (sigma === null ? '0' : f(sigma, 3)) + ' km⁻¹, n = 1 lp, H = 2.3 m, ' + v.mrtdMethod + ' MRTD', Number.isFinite(rDet) ? f(rDet, 3) + ' km' : 'beyond 500 km'],
+      [sigma === null ? 'no atmosphere selected' : 'e^(−' + f(sigma, 3) + ' × ' + f(rDet, 3) + ')', sigma === null ? '1' : f(Math.exp(-sigma * rDet), 4)],
+    ]);
+  }
 
   /* ---- Method / reference ---- */
   document.getElementById('method-content').innerHTML = methodHtml();
