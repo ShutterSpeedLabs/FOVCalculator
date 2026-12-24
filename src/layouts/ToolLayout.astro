@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import SystemPanel from '../components/SystemPanel.astro';
 import Icon from '../components/Icon.astro';
+import Explain, { type ExplainStep } from '../components/Explain.astro';
 import { BASE as base } from '../lib/url.js';
 
 interface Props {
@@ -11,8 +12,10 @@ interface Props {
   sub: string;
   /** Section index this tool belongs to, relative to the site base. */
   section?: { href: string; label: string };
+  /** Step-by-step working, typeset at build time and filled in at runtime. */
+  explain?: ExplainStep[];
 }
-const { title, description, heading, sub, section = { href: 'tools/', label: 'All tools' } } = Astro.props;
+const { title, description, heading, sub, section = { href: 'tools/', label: 'All tools' }, explain } = Astro.props;
 ---
 <BaseLayout title={title} description={description}>
   <main id="main" class="page">
@@ -30,6 +33,7 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
       </aside>
       <div class="dashboard">
         <slot name="results" />
+        {explain && explain.length > 0 && <Explain steps={explain} />}
         <section class="panel method">
           <details>
             <summary><Icon name="book" /> Method &amp; assumptions</summary>

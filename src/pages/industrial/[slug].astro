@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { INDUSTRIAL_EXPLAIN } from '../../lib/explain/industrial.js';
 
 interface Field {
   id: string; label: string; badge: string;
@@ -716,7 +717,7 @@ export function getStaticPaths() {
 const { slug } = Astro.props as { slug: string };
 const tool = TOOLS.find((t) => t.slug === slug)!;
 ---
-<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub} section={{ href: 'industrial/', label: 'All industrial tools' }}>
+<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub} section={{ href: 'industrial/', label: 'All industrial tools' }} explain={INDUSTRIAL_EXPLAIN[slug as keyof typeof INDUSTRIAL_EXPLAIN]}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

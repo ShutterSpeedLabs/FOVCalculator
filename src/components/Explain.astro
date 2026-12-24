@@ -1,0 +1,48 @@
+---
+/* "Show working" panel. Formulas are typeset with KaTeX at build time
+   (no maths JavaScript ships); scripts/explain.js fills each step with the
+   user's numbers at runtime. */
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import Icon from './Icon.astro';
+
+export interface ExplainStep {
+  /** What this step finds, in words. */
+  what: string;
+  /** The symbolic formula, in LaTeX. */
+  tex: string;
+}
+interface Props { steps: ExplainStep[] }
+const { steps } = Astro.props;
+const render = (tex: string) => katex.renderToString(tex, { throwOnError: true, displayMode: false, output: 'htmlAndMathml' });
+---
+<section class="panel explain" aria-labelledby="explain-title">
+  <details id="explain-panel">
+    <summary>
+      <Icon name="book" />
+      <span id="explain-title">Show working</span>
+      <span class="explain-sub">step by step, with your numbers</span>
+    </summary>
+    <ol class="explain-steps">
+      {steps.map((step, i) => (
+        <li>
+          <div class="ex-what">{step.what}</div>
+          <div class="ex-tex" set:html={render(step.tex)} />
+          <div class="ex-num" data-ex={i}>—</div>
+        </li>
+      ))}
+    </ol>
+    <p class="hint explain-note">Numbers update live as you change the inputs and the System configuration. Results are rounded for display.</p>
+  </details>
+</section>
+
+<script>
+  // Remember whether the reader keeps the working open.
+  const panel = document.getElementById('explain-panel') as HTMLDetailsElement | null;
+  if (panel) {
+    try { panel.open = localStorage.getItem('fov-explain-open') === '1'; } catch { /* storage unavailable */ }
+    panel.addEventListener('toggle', () => {
+      try { localStorage.setItem('fov-explain-open', panel.open ? '1' : '0'); } catch { /* ignore */ }
+    });
+  }
+</script>
