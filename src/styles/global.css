@@ -592,7 +592,10 @@ table.mrtd input:focus { outline: none; border-color: var(--accent); background:
 .chart-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
 .plot-wrap { margin-top: 10px; }
-.plot-wrap svg { display: block; width: 100%; height: auto; }
+.plot-wrap svg { display: block; width: 100%; max-width: 760px; height: auto; margin: 0 auto; }
+.plot-wrap .chart-legend { max-width: 760px; margin-left: auto; margin-right: auto; }
+.plot-wrap svg .pt { cursor: help; transition: r 0.1s; }
+.plot-wrap svg .pt:hover { r: 5; }
 
 /* ---------------- Report cards ---------------- */
 .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }

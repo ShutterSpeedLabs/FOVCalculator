@@ -2,14 +2,10 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { linkBudget, linkBudgetMaxRange, averagedSnr, unambiguousRangeKm, averagePowerW } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const fmt = (v, d = 2) => {
-  if (Number.isNaN(v)) return '—';
-  if (!Number.isFinite(v)) return v < 0 ? '-∞' : '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 

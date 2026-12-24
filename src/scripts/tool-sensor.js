@@ -2,8 +2,9 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { sensorSizeMm, sensorSummary, imageCircleCoverage } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 const FORMATS = [
   ['1/3"', 6.0],

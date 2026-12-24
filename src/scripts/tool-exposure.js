@@ -1,12 +1,9 @@
 import { initToolSettings } from './tool-settings.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { noiseBudget, dynamicRangeDb, dynamicRangeBits, wellFill } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
-const fmt = (v, d = 2) => {
-  if (!Number.isFinite(v)) return '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 function render() {
   const signal = Math.max(0, num('snr-signal', 5000));

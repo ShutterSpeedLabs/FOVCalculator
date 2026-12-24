@@ -2,12 +2,9 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { depthOfField, hyperfocalMm, diffractionCocUm } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
-const fmt = (v, d = 2) => {
-  if (!Number.isFinite(v)) return '∞';
-  if (v !== 0 && (Math.abs(v) >= 1000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 

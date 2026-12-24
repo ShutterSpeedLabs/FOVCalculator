@@ -456,7 +456,13 @@ const renderers = {
     set('grr-ndc', Number.isNaN(r.ndc) ? '— (enter PV)' : isFinite(r.ndc) ? String(r.ndc) : '∞');
     set('grr-verdict', r.verdict);
     const tols = [0.01, 0.02, 0.05, 0.1, 0.2];
-    plot(lineChart([{ label: '% of tolerance', color: 'var(--accent)', pts: tols.map((t) => [t, at(t).pctTolerance]) }], 'tolerance (mm)'));
+    plot(lineChart([{ label: '% of tolerance', color: 'var(--accent)', pts: tols.map((t) => [t, at(t).pctTolerance]) }], 'tolerance (mm)', {
+      bands: [
+        { from: 0, to: 10, color: 'var(--good)', label: '< 10% acceptable' },
+        { from: 10, to: 30, color: 'var(--warn)', label: '10–30% conditional' },
+        { from: 30, to: 1e9, color: 'var(--danger)', label: '> 30% unacceptable' },
+      ],
+    }));
     table(tols.map((t) => { const x = at(t); return [t, fmt(x.pctTolerance, 1), Number.isNaN(x.ndc) ? '—' : String(x.ndc), x.verdict]; }));
   },
 

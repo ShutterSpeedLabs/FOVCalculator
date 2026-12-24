@@ -2,8 +2,9 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { entrancePupilMm, workingFNumber, numericalAperture, paraxialNA, relativeIrradiance } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
-const fmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
+const fmt = (v, d = 3) => formatNumber(v, d);
 
 let system = null;
 

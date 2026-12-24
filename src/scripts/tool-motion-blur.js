@@ -3,8 +3,9 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { motionBlur } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
 
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 

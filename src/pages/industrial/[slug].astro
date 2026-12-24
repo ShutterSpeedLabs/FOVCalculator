@@ -100,7 +100,7 @@ const TOOLS: ToolDef[] = [
       { id: 'ht-px', label: 'Total in pixels', sub: 'at System sampling' },
     ],
     plotTitle: 'Edge shift vs height offset', plotSub: 'Shift grows linearly with height',
-    tableTitle: 'Height sweep', columns: ['Height (mm)', 'Shift (mm)', 'Total (mm)'],
+    tableTitle: 'Height sweep', columns: ['Height (mm)', 'Shift (mm)', 'Tilt (mm)', 'Total (mm)'],
     formula: 'shift = h · sensorWidth / (2f)\ntilt error = feature · tan(tilt)',
     method: [
       'A feature above the nominal object plane is imaged with a slightly different magnification: at the edge of the field the lateral error is approximately h·(sensor half-width)/focal.',
@@ -544,7 +544,7 @@ const TOOLS: ToolDef[] = [
       { id: 'rsel-pass', label: 'Current sensor', sub: 'meets the requirement' },
     ],
     plotTitle: 'Required megapixels vs feature size', plotSub: 'Falls as 1/feature²',
-    tableTitle: 'Feature sweep', columns: ['Feature (mm)', 'Required width (px)', 'Required MP'],
+    tableTitle: 'Feature sweep', columns: ['Feature (mm)', 'Required width (px)', 'Required MP', 'Current sensor OK'],
     formula: 'requiredPx = FOV / feature · pxPerFeature',
     method: [
       'To detect or measure a feature you need a minimum number of pixels across it: 2–3 px for reliable detection, more for dimensional measurement. Multiplying by the field of view gives the required sensor width; with the aspect ratio, the megapixels.',

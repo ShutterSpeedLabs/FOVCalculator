@@ -111,3 +111,27 @@ test('tools hub filters by text and category, and keeps the filter in the URL', 
   await page.locator('#hub-query').fill('zzzz');
   await expect(page.locator('#hub-empty')).toBeVisible();
 });
+
+test('every tool page renders complete metrics and tables without errors', async ({ page }) => {
+  test.setTimeout(240000);
+  const { TOOLS } = await import('../../src/lib/catalog.js');
+  const problems = [];
+  page.on('pageerror', (e) => problems.push('JS error: ' + e.message));
+  for (const tool of TOOLS.filter((t) => /^(industrial|tools)\//.test(t.path))) {
+    await page.goto(tool.path);
+    const issues = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('table.data').forEach((t, i) => {
+        const th = t.querySelectorAll('thead th').length;
+        t.querySelectorAll('tbody tr').forEach((r) => {
+          const td = r.querySelectorAll('td').length;
+          if (td !== th) out.push('table ' + i + ': ' + th + ' headers vs ' + td + ' cells');
+        });
+      });
+      document.querySelectorAll('.metric .v').forEach((e) => { if (/—|NaN|undefined/.test(e.textContent)) out.push(e.id + ' = ' + e.textContent); });
+      return [...new Set(out)];
+    });
+    issues.forEach((issue) => problems.push(tool.path + ' ' + issue));
+  }
+  expect(problems).toEqual([]);
+});
