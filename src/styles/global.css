@@ -893,6 +893,43 @@ kbd {
   .ex-tex, .ex-num { grid-column: 2; }
 }
 
+/* ---------------- Teacher tools ---------------- */
+.teach-panel .group-num { font-size: 0.56rem; }
+.teach-panel .hint { margin: 4px 0 10px; }
+.teach-check { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.72rem; color: var(--text-soft); cursor: pointer; }
+.teach-check input { accent-color: var(--accent); }
+.teach-banner { display: flex; gap: 14px; align-items: center; justify-content: space-between; border-color: var(--accent-line); background: var(--accent-soft); }
+.teach-banner p { margin: 4px 0 0; font-size: 0.74rem; color: var(--text-soft); }
+.teach-banner-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
+.teach-score { font-weight: 700; color: var(--accent) !important; min-height: 1em; }
+.teach-answer { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.teach-answer input {
+  width: 100%; min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.teach-answer input:focus { outline: none; box-shadow: var(--ring); }
+.teach-mark { width: 1.2em; font-weight: 800; text-align: center; }
+.teach-mark.ok { color: var(--good); }
+.teach-mark.bad { color: var(--danger); }
+.teach-locked { opacity: 0.85; cursor: not-allowed; }
+/* Student mode: hide anything that gives the answer away until revealed. */
+.teach-student #teach-panel { display: none; }
+.teach-student:not(.teach-revealed) .dashboard .summary-strip .metric .v,
+.teach-student:not(.teach-revealed) .dashboard .summary-strip .metric .s[id],
+.teach-student:not(.teach-revealed) .dashboard section.panel:not(.teach-banner):not(.method) { display: none !important; }
+.teach-student.teach-revealed .metric .v { color: var(--accent); }
+.teach-student .metric.teach-ok { border-color: var(--good); }
+@media (max-width: 700px) { .teach-banner { flex-direction: column; align-items: stretch; } }
+
+/* Worksheet: only exists while printing */
+.worksheet { display: none; }
+
 /* ---------------- Docs page ---------------- */.doc { max-width: 880px; margin: 0 auto; padding: 20px 16px 32px; }
 .doc h1 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin: 0 0 6px; }
 .doc .lead { color: var(--text-soft); font-size: 0.82rem; margin: 0 0 16px; max-width: 72ch; }
@@ -956,6 +993,31 @@ kbd {
 
 /* ---------------- Print / PDF export ---------------- */
 @media print {
+  body.print-worksheet .page > :not(#worksheet), body.print-worksheet .topbar, body.print-worksheet .site-footer { display: none !important; }
+  body.print-worksheet .worksheet { display: block; color: #000; font-size: 10.5pt; }
+  .worksheet .ws-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 6pt; margin-bottom: 10pt; }
+  .worksheet h1 { font-size: 15pt; margin: 0; }
+  .worksheet .ws-head p { margin: 2pt 0 0; }
+  .worksheet .ws-meta { font-family: var(--font-mono); font-size: 8.5pt; }
+  .worksheet .ws-problem { break-inside: avoid; margin: 0 0 12pt; padding: 8pt 10pt; border: 1px solid #999; border-radius: 4pt; }
+  .worksheet h2 { font-size: 11.5pt; margin: 0 0 5pt; }
+  .worksheet .ws-givens { border-collapse: collapse; margin-bottom: 5pt; }
+  .worksheet .ws-givens th { text-align: left; font-weight: 600; padding: 1pt 12pt 1pt 0; }
+  .worksheet .ws-givens td { font-family: var(--font-mono); }
+  .worksheet .ws-find { margin: 4pt 0 2pt; font-weight: 700; }
+  .worksheet .ws-blanks { margin: 0; padding-left: 16pt; }
+  .worksheet .ws-blanks li { display: flex; gap: 8pt; margin: 6pt 0; }
+  .worksheet .ws-blanks em { color: #555; font-size: 9pt; }
+  .worksheet .ws-line { flex: 1; border-bottom: 1px solid #000; min-width: 120pt; }
+  .worksheet .ws-break { break-after: page; }
+  .worksheet .ws-answers { list-style: none; padding: 0; margin: 0 0 5pt; columns: 2; }
+  .worksheet .ws-answers li { display: flex; justify-content: space-between; gap: 8pt; padding: 1pt 0; border-bottom: 1px dotted #bbb; }
+  .worksheet .ws-answers strong { font-family: var(--font-mono); }
+  .worksheet .ws-working { margin: 4pt 0 0; padding-left: 16pt; font-size: 9.5pt; }
+  .worksheet .ws-working li { margin: 3pt 0; }
+  .worksheet .ws-what { font-weight: 600; margin-right: 8pt; }
+  .worksheet .ws-tex { margin-right: 8pt; }
+  .worksheet .ws-num { font-family: var(--font-mono); font-size: 8.5pt; display: block; color: #333; }
   :root, html[data-theme='light'] {
     --bg: #fff; --bg-soft: #fff; --surface: #fff; --surface-2: #fff; --surface-3: #f2f4f8;
     --border: #ccd3df; --border-strong: #ccd3df; --text: #111827; --text-soft: #222;

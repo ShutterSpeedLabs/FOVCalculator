@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import SystemPanel from '../components/SystemPanel.astro';
 import Icon from '../components/Icon.astro';
 import Explain, { type ExplainStep } from '../components/Explain.astro';
+import TeachPanel from '../components/TeachPanel.astro';
 import { BASE as base } from '../lib/url.js';
 
 interface Props {
@@ -30,8 +31,20 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
       <aside class="console no-print" aria-label="Input parameters">
         <SystemPanel />
         <slot name="inputs" />
+        <TeachPanel />
       </aside>
       <div class="dashboard">
+        <section class="panel teach-banner no-print" id="teach-banner" hidden aria-labelledby="teach-banner-title">
+          <div class="teach-banner-text">
+            <h2 class="panel-title" id="teach-banner-title">Assignment</h2>
+            <p>Work out each result from the givens on the left, type your answers in the boxes and press <strong>Check</strong>. Answers within <span id="teach-tol-note">±2 %</span> count as correct. <span id="teach-lock-note"></span></p>
+            <p class="teach-score" id="teach-score" aria-live="polite"></p>
+          </div>
+          <div class="teach-banner-actions">
+            <button type="button" class="btn btn-primary" id="teach-check">Check answers</button>
+            <button type="button" class="btn" id="teach-reveal">Reveal solution</button>
+          </div>
+        </section>
         <slot name="results" />
         {explain && explain.length > 0 && <Explain steps={explain} />}
         <section class="panel method">
@@ -44,3 +57,7 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  import '../scripts/teach.js';
+</script>

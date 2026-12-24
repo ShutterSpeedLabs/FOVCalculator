@@ -138,3 +138,54 @@ test('every tool page renders complete metrics, tables and working without error
   }
   expect(problems).toEqual([]);
 });
+
+test('student link: givens locked, answers checked, solution revealed', async ({ page }) => {
+  await page.goto('industrial/fov-solver/?teach=1&tol=2');
+  await expect(page.locator('#teach-banner')).toBeVisible();
+  await expect(page.locator('#teach-panel')).toBeHidden();
+  await expect(page.locator('#fs-wd')).toHaveAttribute('readonly', '');
+  await expect(page.locator('#sys-focal')).toHaveAttribute('readonly', '');
+  const value = page.locator('#fs-mmpx');
+  await expect(value).toBeHidden();
+  await expect(page.locator('#x-plot')).toBeHidden();
+  const expected = (await value.textContent()).trim(); // e.g. "0.1714 mm"
+  const boxes = page.locator('.teach-answer input');
+  await expect(boxes).toHaveCount(4);
+  const mmpxBox = page.locator('.metric', { has: page.locator('#fs-mmpx') }).locator('.teach-answer input');
+  await mmpxBox.fill(expected.split(' ')[0]);
+  await page.locator('.metric', { has: page.locator('#fs-focal') }).locator('.teach-answer input').fill('1');
+  await page.locator('#teach-check').click();
+  await expect(page.locator('.metric', { has: page.locator('#fs-mmpx') }).locator('.teach-mark')).toHaveText('✓');
+  await expect(page.locator('.metric', { has: page.locator('#fs-focal') }).locator('.teach-mark')).toHaveText('✗');
+  await expect(page.locator('#teach-score')).toHaveText('1 / 4 correct');
+  await page.locator('#teach-reveal').click();
+  await expect(value).toBeVisible();
+  await expect(page.locator('#explain-panel')).toHaveAttribute('open', '');
+});
+
+test('student link with explore allowed keeps the givens editable', async ({ page }) => {
+  await page.goto('industrial/fov-solver/?teach=1&explore=1');
+  await expect(page.locator('#fs-wd')).not.toHaveAttribute('readonly', '');
+});
+
+test('teacher tools: random problem and a worksheet with answer key, then restore', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => {}; });
+  await page.goto('industrial/fov-solver/');
+  const before = { wd: await page.locator('#fs-wd').inputValue(), focal: await page.locator('#sys-focal').inputValue(), fov: await page.locator('#fs-fov').textContent() };
+  await page.locator('#teach-panel summary').click();
+  await page.locator('#teach-count').selectOption('3');
+  await page.locator('#teach-sheet').click();
+  const sheet = page.locator('#worksheet');
+  await expect(sheet.locator('.ws-problem:not(.ws-key)')).toHaveCount(3);
+  await expect(sheet.locator('.ws-key')).toHaveCount(3);
+  await expect(sheet.locator('.ws-key').first().locator('.ws-working li')).toHaveCount(4);
+  await expect(sheet.locator('.ws-key .katex').first()).toBeAttached();
+  // Wavelength and range do not affect the FOV solver, so they are not listed as givens.
+  await expect(sheet.locator('.ws-givens th', { hasText: 'Wavelength' })).toHaveCount(0);
+  await expect(page.locator('#teach-sheet-note')).toContainText(/set \d{5}/);
+  expect(await page.locator('#fs-wd').inputValue()).toBe(before.wd);
+  expect(await page.locator('#sys-focal').inputValue()).toBe(before.focal);
+  await expect(page.locator('#fs-fov')).toHaveText(before.fov);
+  await page.locator('#teach-random').click();
+  await expect(page.locator('#fs-fov')).not.toHaveText(before.fov);
+});

@@ -1,0 +1,42 @@
+---
+/* Teacher tools: random problems, student assignment links and printable
+   worksheets. Works on any ToolLayout page; logic in scripts/teach.js. */
+import Icon from './Icon.astro';
+---
+<details class="group teach-panel no-print" id="teach-panel">
+  <summary>
+    <span class="group-num">EDU</span>
+    <div><h2 class="group-title">Teacher tools</h2><p class="group-sub">Random problems · student links · worksheets</p></div>
+  </summary>
+  <div class="group-body">
+    <button type="button" class="btn btn-sm btn-block" id="teach-random"><Icon name="zap" /> New random problem</button>
+    <p class="hint">Varies this tool's inputs and the System configuration within realistic ranges.</p>
+
+    <h4 class="subhead">Student link</h4>
+    <label class="teach-check"><input type="checkbox" id="teach-explore" /> Let students change the givens</label>
+    <div class="field">
+      <div class="field-label"><span>Answer tolerance</span><span class="badge">±%</span></div>
+      <select class="field-input" id="teach-tol" aria-label="Answer tolerance in percent">
+        <option value="1">1 %</option>
+        <option value="2" selected>2 %</option>
+        <option value="5">5 %</option>
+        <option value="10">10 %</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-sm btn-block btn-primary" id="teach-link"><Icon name="share" /> Copy student link</button>
+    <p class="hint">Students see the givens and answer boxes; results, charts and working stay hidden until they reveal them.</p>
+
+    <h4 class="subhead">Worksheet</h4>
+    <div class="field">
+      <div class="field-label"><span>Problems</span><span class="badge">#</span></div>
+      <select class="field-input" id="teach-count" aria-label="Number of problems">
+        <option value="3">3</option>
+        <option value="5" selected>5</option>
+        <option value="8">8</option>
+        <option value="10">10</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-sm btn-block" id="teach-sheet"><Icon name="print" /> Print worksheet + answer key</button>
+    <p class="hint" id="teach-sheet-note">Each worksheet gets a set number so you can print the same set again.</p>
+  </div>
+</details>
