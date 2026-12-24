@@ -22,6 +22,8 @@ function currentWorkspace(name) {
     system: parseJson(read(STORAGE_KEYS.system), {}),
     tools: parseJson(read(STORAGE_KEYS.tools), {}),
     calculator: read(STORAGE_KEYS.calculator) || '',
+    requirements: parseJson(read(STORAGE_KEYS.requirements), {}),
+    results: parseJson(read(STORAGE_KEYS.results), {}),
   });
 }
 
@@ -31,6 +33,8 @@ function openProject(project) {
   write(STORAGE_KEYS.system, JSON.stringify(project.system));
   write(STORAGE_KEYS.tools, JSON.stringify(project.tools));
   write(STORAGE_KEYS.calculator, project.calculator);
+  write(STORAGE_KEYS.requirements, JSON.stringify(project.requirements ?? {}));
+  write(STORAGE_KEYS.results, JSON.stringify(project.results ?? {}));
   // Reload without query or hash so the stored workspace, not the old URL, applies.
   window.location.href = window.location.pathname;
 }

@@ -35,6 +35,20 @@ test('projects: untrusted input is validated and cleaned', () => {
   assert.equal(dirty.calculator, '');
 });
 
+test('projects: requirements and result snapshots round-trip and are sanitised', () => {
+  const p = makeProject('Req', {
+    system: {},
+    requirements: { 'tools/mtf/': [{ metric: 'MTF at Nyquist', op: '>=', value: '0.1' }], 'evil/path': [{ metric: 'x' }] },
+    results: { 'tools/mtf/': { title: 'MTF budget', at: '2026-12-24T10:00:00Z', inputs: [{ name: 'f-number', value: '2', unit: 'f/#' }], results: [{ name: 'Cut-off', value: '1.750' }], requirements: [{ metric: 'MTF at Nyquist', op: '>=', value: '0.1', current: '0.051', pass: false, margin: -0.49 }] } },
+  });
+  assert.deepEqual(Object.keys(p.requirements), ['tools/mtf/']);
+  const snap = p.results['tools/mtf/'];
+  assert.equal(snap.requirements[0].value, '0.1');
+  assert.equal(snap.requirements[0].current, '0.051');
+  assert.equal(snap.requirements[0].pass, false);
+  assert.deepEqual(decodeProject(encodeProject(p)), p);
+});
+
 test('projects: list updates replace by name, newest first, and drop junk', () => {
   const a = sample();
   const b = { ...sample(), name: 'Second' };

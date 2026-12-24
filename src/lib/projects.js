@@ -6,7 +6,7 @@
 import { normalizeSystem } from './system.js';
 
 export const PROJECTS_KEY = 'fov-projects';
-export const STORAGE_KEYS = { system: 'fov-system', tools: 'fov-tool-settings', calculator: 'fov-calculator-search' };
+export const STORAGE_KEYS = { system: 'fov-system', tools: 'fov-tool-settings', calculator: 'fov-calculator-search', requirements: 'fov-requirements', results: 'fov-results' };
 export const PROJECT_FORMAT = 'fovlab-project';
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -32,8 +32,47 @@ function cleanSearch(search) {
   return s.length <= 2000 && /^(\?[\w%.,~=&+-]*)?$/.test(s) ? s : '';
 }
 
+const short = (v, n = 120) => String(v ?? '').slice(0, n);
+const PATH_RE = /^((tools|industrial)\/[a-z0-9-]{1,60}\/)?$/;
+
+/** Requirements per tool path: [{metric, op, value}]. */
+function cleanRequirements(reqs) {
+  const out = {};
+  if (!isPlainObject(reqs)) return out;
+  for (const [path, list] of Object.entries(reqs)) {
+    if (!PATH_RE.test(path) || !Array.isArray(list)) continue;
+    out[path] = list.slice(0, 30).filter(isPlainObject).map((r) => ({ metric: short(r.metric, 80), op: r.op === '<=' ? '<=' : '>=', value: short(r.value, 30) }));
+  }
+  return out;
+}
+
+/** Latest result snapshots per tool path (text only, bounded). */
+function cleanResults(results) {
+  const out = {};
+  if (!isPlainObject(results)) return out;
+  const rows = (list, keys) => (Array.isArray(list) ? list.slice(0, 40).filter(isPlainObject).map((x) => Object.fromEntries(keys.map((k) => [k, short(x[k])]))) : []);
+  for (const [path, snap] of Object.entries(results)) {
+    if (!PATH_RE.test(path) || !isPlainObject(snap)) continue;
+    out[path] = {
+      title: short(snap.title, 100),
+      path,
+      at: typeof snap.at === 'string' && !Number.isNaN(Date.parse(snap.at)) ? snap.at : '',
+      system: isPlainObject(snap.system) ? normalizeSystem(snap.system) : null,
+      inputs: rows(snap.inputs, ['name', 'value', 'unit']),
+      results: rows(snap.results, ['name', 'value']),
+      requirements: Array.isArray(snap.requirements) ? snap.requirements.slice(0, 30).filter(isPlainObject).map((r) => ({
+        metric: short(r.metric, 80), op: r.op === '<=' ? '<=' : '>=', value: short(r.value, 30),
+        current: short(r.current, 40),
+        pass: r.pass === true ? true : r.pass === false ? false : null,
+        margin: Number.isFinite(r.margin) ? r.margin : null,
+      })) : [],
+    };
+  }
+  return out;
+}
+
 /** Build a project from the current workspace values. */
-export function makeProject(name, { system, tools, calculator }, now = new Date()) {
+export function makeProject(name, { system, tools, calculator, requirements, results }, now = new Date()) {
   return {
     format: PROJECT_FORMAT,
     version: 1,
@@ -42,6 +81,8 @@ export function makeProject(name, { system, tools, calculator }, now = new Date(
     system: normalizeSystem(system ?? {}),
     tools: cleanTools(tools),
     calculator: cleanSearch(calculator),
+    requirements: cleanRequirements(requirements),
+    results: cleanResults(results),
   };
 }
 

@@ -18,8 +18,11 @@ function positive(value, fallback) {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
+/** @typedef {{width: number, height: number, pitch: number, focal: number, wavelength: number, range: number}} SystemConfig */
+
+/** @param {Record<string, unknown>} [input] @returns {SystemConfig} */
 export function normalizeSystem(input = {}) {
-  const s = {};
+  const s = /** @type {SystemConfig} */ ({});
   for (const key of FIELDS) s[key] = positive(input[key], SYSTEM_DEFAULTS[key]);
   s.width = Math.round(s.width);
   s.height = Math.round(s.height);

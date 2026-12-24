@@ -309,3 +309,30 @@ test('engineering analysis: Monte Carlo and trade space run and restore the desi
   await page.locator('#an-trade-plot .an-cell').last().click();
   await expect(page.locator('#fs-wd')).not.toHaveValue(wd);
 });
+
+test('design-review report collects System, requirements and tool results', async ({ page }) => {
+  // Use two tools and set a failing requirement on one.
+  await page.goto('industrial/fov-solver/');
+  await page.locator('#an-req-add').click();
+  const row = page.locator('#an-req-body tr[data-i]').first();
+  await row.locator('.an-r-metric').selectOption('mm per pixel');
+  await row.locator('.an-r-op').selectOption('<=');
+  await row.locator('.an-r-value').fill('0.1');
+  await page.waitForTimeout(600); // snapshot debounce
+  await page.goto('tools/mtf/');
+  await page.waitForTimeout(600);
+  await page.goto('report/');
+  const doc = page.locator('#report-doc');
+  await expect(doc.locator('h2')).toHaveCount(4);
+  await expect(doc).toContainText('640 × 480 px');
+  await expect(doc.locator('.rp-verdict')).toHaveText('0 of 1 requirements met · 1 not met');
+  await expect(doc.locator('.rp-tool h3')).toHaveCount(2);
+  await expect(doc.locator('.rp-tool h3').first()).toContainText('MTF budget'); // catalog order
+  await page.locator('#rp-system').fill('Gate camera');
+  await expect(doc.locator('.rp-sub')).toHaveText('Gate camera');
+  await page.locator('#rp-tools input[type=checkbox]').first().uncheck();
+  await expect(doc.locator('.rp-tool h3')).toHaveCount(1);
+  const download = page.waitForEvent('download');
+  await page.locator('#rp-word').click();
+  expect((await download).suggestedFilename()).toBe('gate-camera.doc');
+});

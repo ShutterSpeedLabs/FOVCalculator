@@ -5,7 +5,7 @@ import { BASE } from '../lib/url.js';
 import { parseDisplayedNumber, seededRandom } from '../lib/teach.js';
 import { samplePerturbed, summarize, yieldFraction, histogram, tornado, linspace, requirementStatus } from '../lib/analysis.js';
 import { formatNumber as fmt } from '../lib/format.js';
-import { allInputs, metrics, metricName, metricValue, labelFor, inputDisplay, setValue, snapshot, restore, batch, analysisInputs, textOf } from './page-model.js';
+import { allInputs, isSystem, metrics, metricName, metricValue, labelFor, inputDisplay, setValue, snapshot, restore, batch, analysisInputs, relevantSystemInputs, textOf } from './page-model.js';
 
 const root = document.getElementById('analysis');
 const PAGE = window.location.pathname.startsWith(BASE) ? window.location.pathname.slice(BASE.length) : window.location.pathname;
@@ -121,9 +121,10 @@ function scheduleSnapshot() {
       title: textOf(document.querySelector('.page-head h1')),
       path: PAGE,
       at: new Date().toISOString(),
-      inputs: allInputs().map((el) => ({ name: labelFor(el).name, value: inputDisplay(el), unit: el.tagName === 'SELECT' ? '' : labelFor(el).unit })),
+      system: (() => { try { return JSON.parse(store?.getItem('fov-system') || 'null'); } catch { return null; } })(),
+      inputs: (() => { const rel = new Set(relevantSystemInputs()); return allInputs().filter((el) => !isSystem(el) || rel.has(el)); })().map((el) => ({ name: labelFor(el).name, value: inputDisplay(el), unit: el.tagName === 'SELECT' ? '' : labelFor(el).unit })),
       results: outputs().map((o, i) => ({ name: o.name, value: metricValue(metrics()[i]) })),
-      requirements: requirements.map((r) => ({ ...r, ...statusFor(r) })),
+      requirements: requirements.map((r) => { const st = statusFor(r); return { metric: r.metric, op: r.op, value: r.value, current: st.value, pass: st.pass, margin: st.margin }; }),
     };
     writeJson(RES_KEY, all);
   }, 400);

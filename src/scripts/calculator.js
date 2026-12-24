@@ -603,6 +603,36 @@ function recalculate() {
     ]);
   }
 
+  /* ---- Snapshot for the design-review report ---- */
+  try {
+    const all = JSON.parse(localStorage.getItem('fov-results') || '{}') || {};
+    const o0 = optics[0];
+    all[''] = {
+      title: 'EO/IR range performance (STANAG 4347)',
+      path: '',
+      at: new Date().toISOString(),
+      system: null,
+      inputs: [
+        { name: 'Array resolution', value: v.width + '×' + v.height, unit: 'px' },
+        { name: 'Detector pitch', value: String(v.pitch), unit: 'µm' },
+        { name: 'Focal lengths', value: v.focalLengths.join(', '), unit: 'mm' },
+        { name: 'Criteria', value: isStanag ? 'STANAG 4347' : 'Johnson legacy', unit: '' },
+        { name: 'MRTD method', value: v.mrtdMethod + (v.mrtdMethod === 'calculated' ? ' (NETD ' + v.netd + ' K)' : ''), unit: '' },
+        { name: 'Transmission', value: v.atmosphere.label, unit: '' },
+        { name: 'ΔT₀ / background', value: v.dt0 + ' K / ' + v.bg + ' K', unit: '' },
+      ],
+      results: [
+        { name: 'FOV (' + o0.f + ' mm)', value: o0.hFov.toFixed(2) + '° × ' + o0.vFov.toFixed(2) + '°' },
+        { name: 'IFOV (' + o0.f + ' mm)', value: o0.ifovMrad.toFixed(3) + ' mrad' },
+        { name: 'STANAG detection range', value: fmtKm(stanagReport.detection) },
+        { name: 'STANAG recognition range', value: fmtKm(stanagReport.recognition) },
+        { name: 'STANAG identification range', value: fmtKm(stanagReport.identification) },
+      ],
+      requirements: [],
+    };
+    localStorage.setItem('fov-results', JSON.stringify(all));
+  } catch (e) { /* storage unavailable */ }
+
   /* ---- Method / reference ---- */
   document.getElementById('method-content').innerHTML = methodHtml();
   document.getElementById('method-content').insertAdjacentHTML('beforeend',

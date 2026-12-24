@@ -7,6 +7,7 @@
         "http://127.0.0.1:8080/FOVCalculator/tools/",
         "http://127.0.0.1:8080/FOVCalculator/method/",
         "http://127.0.0.1:8080/FOVCalculator/privacy/",
+        "http://127.0.0.1:8080/FOVCalculator/report/",
         "http://127.0.0.1:8080/FOVCalculator/tools/atmosphere/",
         "http://127.0.0.1:8080/FOVCalculator/tools/blackbody/",
         "http://127.0.0.1:8080/FOVCalculator/tools/data-rate/",
