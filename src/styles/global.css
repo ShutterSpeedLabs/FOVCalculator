@@ -930,6 +930,46 @@ kbd {
 /* Worksheet: only exists while printing */
 .worksheet { display: none; }
 
+/* ---------------- Presets ---------------- */
+.preset-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; }
+#sys-preset-note { margin: -2px 0 8px; min-height: 0; }
+#sys-preset-note:empty { display: none; }
+@media (max-width: 560px) { .preset-row { grid-template-columns: 1fr; } }
+
+/* ---------------- A / B comparison ---------------- */
+.ab-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.ab-bar .hint { margin: 0; }
+.ab-bar.pinned #ab-pin { border-color: var(--accent); color: var(--accent); }
+.ab-panel .panel-head { justify-content: space-between; }
+.ab-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.ab-table td:nth-child(2) { color: var(--muted); }
+.ab-table td:nth-child(3) { font-weight: 700; }
+.ab-up { color: var(--good); }
+.ab-down { color: var(--danger); }
+.ab-same { color: var(--muted); }
+.teach-student .ab-bar, .teach-student .ab-panel { display: none !important; }
+
+/* ---------------- Projects ---------------- */
+.projects-dialog { width: min(720px, calc(100vw - 24px)); }
+.projects-head { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+.projects-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.9rem; }
+.projects-head .ico { width: 16px; height: 16px; color: var(--accent); }
+.projects-body { padding: 12px 14px 14px; overflow-y: auto; }
+.projects-body > .hint { margin: 0 0 10px; }
+.projects-save { display: flex; gap: 6px; margin-bottom: 12px; }
+.projects-save input { flex: 1; min-width: 0; }
+.projects-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.projects-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); }
+.projects-list li > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+.projects-list strong { font-size: 0.8rem; overflow-wrap: anywhere; }
+.projects-meta { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); }
+.projects-actions { display: flex; gap: 4px; flex: 0 0 auto; }
+.projects-empty { color: var(--muted); font-size: 0.74rem; justify-content: center !important; }
+.projects-import { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.projects-import label { cursor: pointer; }
+.projects-import .hint { margin: 0; }
+@media (max-width: 600px) { .projects-list li { flex-direction: column; align-items: stretch; } .projects-save { flex-direction: column; } }
+
 /* ---------------- Docs page ---------------- */.doc { max-width: 880px; margin: 0 auto; padding: 20px 16px 32px; }
 .doc h1 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin: 0 0 6px; }
 .doc .lead { color: var(--text-soft); font-size: 0.82rem; margin: 0 0 16px; max-width: 72ch; }

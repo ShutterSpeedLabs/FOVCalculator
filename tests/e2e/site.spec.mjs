@@ -189,3 +189,68 @@ test('teacher tools: random problem and a worksheet with answer key, then restor
   await page.locator('#teach-random').click();
   await expect(page.locator('#fs-fov')).not.toHaveText(before.fov);
 });
+
+test('sensor and lens presets fill the System configuration', async ({ page }) => {
+  await page.goto('tools/sensor/');
+  await page.locator('#sys-preset-sensor').selectOption('flir-boson-640');
+  await expect(page.locator('#sys-width')).toHaveValue('640');
+  await expect(page.locator('#sys-height')).toHaveValue('512');
+  await expect(page.locator('#sys-pitch')).toHaveValue('12');
+  await expect(page.locator('#sys-preset-sensor')).toHaveValue('flir-boson-640');
+  await expect(page.locator('#sys-preset-note')).toContainText('source:');
+  await page.locator('#sys-preset-lens').selectOption('ir-75');
+  await expect(page.locator('#sys-focal')).toHaveValue('75');
+  await page.locator('#sys-pitch').fill('10');
+  await expect(page.locator('#sys-preset-sensor')).toHaveValue('');
+});
+
+test('projects: save a workspace, change it, open it again and share it', async ({ page, context }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('tools/mtf/');
+  await page.locator('#mtf-fnumber').fill('4');
+  await page.locator('#projects-open').click();
+  await page.locator('#projects-name').fill('Study A');
+  await page.locator('#projects-save button[type=submit]').click();
+  await expect(page.locator('#projects-list li', { hasText: 'Study A' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('#mtf-fnumber').fill('2');
+  await page.locator('#projects-open').click();
+  await page.locator('#projects-list li', { hasText: 'Study A' }).getByRole('button', { name: 'Open' }).click();
+  await expect(page.locator('#mtf-fnumber')).toHaveValue('4');
+  // Share link opens in a fresh browser profile.
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#projects-open').click();
+  await page.locator('#projects-list li', { hasText: /^Study A/ }).first().getByRole('button', { name: 'Link' }).click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toMatch(/tools\/#project=[\w-]+$/);
+  const fresh = await context.browser().newContext();
+  const other = await fresh.newPage();
+  other.on('dialog', (d) => d.accept());
+  await other.goto(link);
+  await other.waitForURL(/tools\/$/);
+  await other.goto('tools/mtf/'.replace(/^/, link.split('tools/#')[0]));
+  await expect(other.locator('#mtf-fnumber')).toHaveValue('4');
+  await fresh.close();
+});
+
+test('the range calculator remembers its last configuration', async ({ page }) => {
+  await page.goto('./?res=640x480&pitch=12&fl=35,50');
+  await page.goto('./');
+  await expect(page).toHaveURL(/fl=35(%2C|,)50/);
+});
+
+test('A/B comparison: pin, change an input, compare and restore', async ({ page }) => {
+  await page.goto('industrial/fov-solver/');
+  await expect(page.locator('#ab-panel')).toBeHidden();
+  await page.locator('#ab-pin').click();
+  await expect(page.locator('#ab-panel')).toBeVisible();
+  await page.locator('#fs-wd').fill('1000');
+  const row = page.locator('#ab-results tr', { hasText: 'mm per pixel' });
+  await expect(row.locator('td').nth(3)).toContainText(/\(\+100\.\d %\)/); // doubled, from rounded display values
+  await expect(page.locator('#ab-inputs')).toContainText('Working distance: 500 → 1000');
+  await page.locator('#ab-restore').click();
+  await expect(page.locator('#fs-wd')).toHaveValue('500');
+  await expect(row.locator('td').nth(3)).toHaveText('same');
+  await page.locator('#ab-clear').click();
+  await expect(page.locator('#ab-panel')).toBeHidden();
+});

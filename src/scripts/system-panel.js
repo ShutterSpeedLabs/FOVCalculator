@@ -2,6 +2,20 @@ import {
   SYSTEM_DEFAULTS, normalizeSystem, readStoredSystem, writeStoredSystem,
   systemFromSearch, systemToSearch,
 } from '../lib/system.js';
+import { SENSOR_PRESETS, LENS_PRESETS, matchSensorPreset } from '../lib/presets.js';
+
+/** Fill the preset selects once, grouped as in the library. */
+function buildPresetOptions(sensorSel, lensSel) {
+  if (sensorSel && sensorSel.options.length === 1) {
+    for (const group of [...new Set(SENSOR_PRESETS.map((p) => p.group))]) {
+      const og = document.createElement('optgroup');
+      og.label = group;
+      for (const p of SENSOR_PRESETS.filter((x) => x.group === group)) og.append(new Option(p.label, p.id));
+      sensorSel.append(og);
+    }
+  }
+  if (lensSel && lensSel.options.length === 1) for (const p of LENS_PRESETS) lensSel.append(new Option(p.label, p.id));
+}
 
 const IDS = {
   width: 'sys-width',
@@ -54,6 +68,36 @@ export function initSystemPanel(onChange) {
   };
 
   for (const el of Object.values(inputs)) el.addEventListener('input', update);
+
+  // Presets: choosing one fills the System fields; editing a field shows "Custom".
+  const sensorSel = document.getElementById('sys-preset-sensor');
+  const lensSel = document.getElementById('sys-preset-lens');
+  const note = document.getElementById('sys-preset-note');
+  buildPresetOptions(sensorSel, lensSel);
+  const matches = (p) => p && p.width === state.width && p.height === state.height && p.pitch === state.pitch && p.wavelength === state.wavelength;
+  const syncPresets = () => {
+    // Keep the preset the user picked while it still matches (several share specs).
+    const chosen = SENSOR_PRESETS.find((p) => p.id === sensorSel?.value);
+    const sensor = matches(chosen) ? chosen : matchSensorPreset(state);
+    if (sensorSel) sensorSel.value = sensor ? sensor.id : '';
+    if (lensSel) lensSel.value = LENS_PRESETS.find((p) => p.focal === state.focal)?.id ?? '';
+    if (note) note.textContent = sensor ? sensor.note + (sensor.source ? ' · source: ' + sensor.source : '') : '';
+  };
+  const apply = (values) => {
+    for (const [key, value] of Object.entries(values)) if (inputs[key]) inputs[key].value = value;
+    update();
+    syncPresets();
+  };
+  sensorSel?.addEventListener('change', () => {
+    const p = SENSOR_PRESETS.find((x) => x.id === sensorSel.value);
+    if (p) apply({ width: p.width, height: p.height, pitch: p.pitch, wavelength: p.wavelength });
+  });
+  lensSel?.addEventListener('change', () => {
+    const p = LENS_PRESETS.find((x) => x.id === lensSel.value);
+    if (p) apply({ focal: p.focal });
+  });
+  for (const el of Object.values(inputs)) el.addEventListener('input', syncPresets);
+  syncPresets();
   derived();
   onChange?.(state);
   return { get: () => state };

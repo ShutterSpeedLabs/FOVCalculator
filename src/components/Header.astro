@@ -34,6 +34,9 @@ const isIndustrial = path.includes('/industrial');
       <button type="button" id="theme-dark" data-theme-value="dark" title="Dark theme" aria-label="Dark theme" aria-pressed="true"><Icon name="moon" /></button>
       <button type="button" id="theme-light" data-theme-value="light" title="Light theme" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
     </div>
+    <button type="button" class="btn btn-sm" id="projects-open" aria-haspopup="dialog" title="Save, open and share whole workspaces">
+      <Icon name="folder" /><span class="label">Projects</span>
+    </button>
     <button type="button" class="btn btn-sm" id="share-button" title="Copy a link to this configuration" aria-label="Share configuration link">
       <Icon name="share" /><span class="label">Share</span>
     </button>
@@ -47,6 +50,26 @@ const isIndustrial = path.includes('/industrial');
     )}
   </div>
 </header>
+
+<dialog class="search-dialog projects-dialog no-print" id="projects-dialog" aria-labelledby="projects-title">
+  <div class="projects-head">
+    <h2 id="projects-title"><Icon name="folder" /> Projects</h2>
+    <button type="button" class="search-close" id="projects-close" aria-label="Close projects"><kbd>Esc</kbd></button>
+  </div>
+  <div class="projects-body">
+    <p class="hint">A project saves the whole workspace: the System configuration, the inputs of every tool you have used and the range calculator. Projects stay in this browser; export a file or copy a link to move or share one.</p>
+    <form class="projects-save" id="projects-save">
+      <input type="text" class="field-input" id="projects-name" placeholder="Project name, e.g. Border camera trade study" maxlength="80" aria-label="Project name" required />
+      <button type="submit" class="btn btn-primary">Save current workspace</button>
+    </form>
+    <ul class="projects-list" id="projects-list" aria-label="Saved projects"></ul>
+    <div class="projects-import">
+      <label class="btn btn-sm" for="projects-file">Import project file (.json)</label>
+      <input type="file" id="projects-file" accept=".json,application/json" hidden />
+      <span class="hint" id="projects-msg" aria-live="polite"></span>
+    </div>
+  </div>
+</dialog>
 
 <dialog class="search-dialog no-print" id="search-dialog" aria-label="Search tools">
   <div class="search-box">

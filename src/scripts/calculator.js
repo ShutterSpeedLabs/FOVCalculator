@@ -34,8 +34,13 @@ function iconSvg(name) {
 /* Toast lives in scripts/toast.js, shared with the header actions. */
 
 /* ---------------- Shared URL state ---------------- */
+const CALC_KEY = 'fov-calculator-search';
+function storedSearch() {
+  try { return localStorage.getItem(CALC_KEY) || ''; } catch { return ''; }
+}
 function readStateFromUrl() {
-  const q = new URLSearchParams(window.location.search);
+  // The URL wins; otherwise restore the last configuration (or a loaded project).
+  const q = new URLSearchParams(window.location.search || storedSearch());
   if (![...q.keys()].length) return null;
   const list = (k) => q.get(k) ? q.get(k).split(',').map(parseFractional).filter(isFinite) : undefined;
   const str = (k) => q.get(k) || undefined;
@@ -76,6 +81,7 @@ function writeStateToUrl(v) {
   q.set('dt0', fmtNumber(v.dt0));
   q.set('bg', fmtNumber(v.bg));
   const url = window.location.pathname + '?' + q.toString();
+  try { localStorage.setItem(CALC_KEY, '?' + q.toString()); } catch (e) { /* storage unavailable */ }
   try { window.history.replaceState(null, '', url); } catch (e) { /* file:// or history restrictions */ }
 }
 

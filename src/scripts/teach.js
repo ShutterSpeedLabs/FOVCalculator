@@ -4,26 +4,9 @@
    Generic: it reads the shared page structure (fields, metrics, working). */
 import { seededRandom, randomValue, checkAnswer, teachSettings, assignmentSearch } from '../lib/teach.js';
 import { toast } from './toast.js';
+import { allInputs, isSystem, metrics, metricValue, labelFor, setValue, textOf } from './page-model.js';
 
 const console_ = document.querySelector('.console');
-const allInputs = () => [...(console_?.querySelectorAll('input.field-input, select.field-input') ?? [])]
-  .filter((el) => el.id && !el.closest('#teach-panel'));
-const isSystem = (el) => el.id.startsWith('sys-');
-const metrics = () => [...document.querySelectorAll('.dashboard .summary-strip .metric')];
-const metricValue = (m) => m.querySelector('.v')?.textContent.trim() ?? '';
-const textOf = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-
-function labelFor(el) {
-  const field = el.closest('.field');
-  const name = textOf(field?.querySelector('.field-label span')) || el.getAttribute('aria-label') || el.id;
-  const unit = textOf(field?.querySelector('.field-label .badge'));
-  return { name, unit };
-}
-
-function setValue(el, value) {
-  el.value = String(value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-}
 
 const snapshot = () => new Map(allInputs().map((el) => [el, el.value]));
 function restore(snap) {

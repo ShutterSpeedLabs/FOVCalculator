@@ -45,6 +45,27 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
             <button type="button" class="btn" id="teach-reveal">Reveal solution</button>
           </div>
         </section>
+        <div class="ab-bar no-print" id="ab-bar">
+          <button type="button" class="btn btn-sm" id="ab-pin" title="Freeze the current inputs and results as design A, then change inputs to compare">Pin as A</button>
+          <span class="hint" id="ab-status">Compare two designs: pin this one as A, then change any input.</span>
+        </div>
+        <section class="panel ab-panel" id="ab-panel" hidden aria-labelledby="ab-title">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="ab-title">A / B comparison</h2><p class="panel-sub">A is pinned · B follows the current inputs</p></div>
+            <div class="ab-actions">
+              <button type="button" class="btn btn-sm" id="ab-restore" title="Put design A's inputs back">Restore A</button>
+              <button type="button" class="btn btn-sm" id="ab-swap" title="Pin the current design as A">Pin B as A</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="ab-clear">Clear</button>
+            </div>
+          </div>
+          <div class="table-wrap" tabindex="0">
+            <table class="data ab-table">
+              <thead><tr><th>Result</th><th>A</th><th>B</th><th>Change</th></tr></thead>
+              <tbody id="ab-results"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="ab-inputs"></p>
+        </section>
         <slot name="results" />
         {explain && explain.length > 0 && <Explain steps={explain} />}
         <section class="panel method">
@@ -60,4 +81,5 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
 
 <script>
   import '../scripts/teach.js';
+  import '../scripts/compare.js';
 </script>
