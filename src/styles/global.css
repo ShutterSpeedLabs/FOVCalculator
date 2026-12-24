@@ -895,6 +895,8 @@ kbd {
 
 /* ---------------- Teacher tools ---------------- */
 .teach-panel .group-num { font-size: 0.56rem; }
+.teach-toggle { align-self: flex-start; margin: 2px 0 6px; font-size: 0.66rem; }
+.teach-student .teach-toggle { display: none; }
 .teach-panel .hint { margin: 4px 0 10px; }
 .teach-check { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.72rem; color: var(--text-soft); cursor: pointer; }
 .teach-check input { accent-color: var(--accent); }
@@ -969,6 +971,33 @@ kbd {
 .projects-import label { cursor: pointer; }
 .projects-import .hint { margin: 0; }
 @media (max-width: 600px) { .projects-list li { flex-direction: column; align-items: stretch; } .projects-save { flex-direction: column; } }
+
+/* ---------------- Engineering analysis ---------------- */
+.an-tabs { display: flex; gap: 2px; margin: 4px 0 10px; border-bottom: 1px solid var(--border); }
+.an-tabs [role=tab] { padding: 6px 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
+.an-tabs [role=tab][aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); }
+.an-tabs [role=tab]:focus-visible { outline: none; box-shadow: var(--ring); }
+.an-pane > .hint:first-child { margin-top: 0; }
+.an-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0 0 8px; }
+.an-controls label { display: flex; flex-direction: column; gap: 3px; font-size: 0.64rem; color: var(--muted); }
+.an-controls .field-input { min-width: 120px; }
+.an-controls .an-num { width: 100px; min-width: 0; }
+.an-req-table select, .an-req-table input { min-width: 0; width: 100%; }
+.an-req-table td { vertical-align: middle; }
+.an-tols { margin: 0 0 8px; font-size: 0.72rem; }
+.an-tols summary { cursor: pointer; color: var(--text-soft); }
+.an-tol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin-top: 8px; }
+.an-tol-grid label { display: grid; grid-template-columns: 1fr 70px auto; align-items: center; gap: 6px; font-size: 0.66rem; color: var(--text-soft); }
+.an-stats { margin-top: 8px; }
+.an-cell { cursor: pointer; }
+.an-cell:hover rect:first-child { stroke: #fff; stroke-width: 1.5; }
+.metric.req-pass { border-color: var(--good); }
+.metric.req-fail { border-color: var(--danger); }
+.req-badge { margin-top: 4px; font-family: var(--font-mono); font-size: 0.58rem; font-weight: 700; }
+.req-pass .req-badge { color: var(--good); }
+.req-fail .req-badge { color: var(--danger); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.teach-student .analysis { display: none !important; }
 
 /* ---------------- Docs page ---------------- */.doc { max-width: 880px; margin: 0 auto; padding: 20px 16px 32px; }
 .doc h1 { font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin: 0 0 6px; }

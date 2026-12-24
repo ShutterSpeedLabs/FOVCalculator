@@ -3,7 +3,8 @@
    worksheets. Works on any ToolLayout page; logic in scripts/teach.js. */
 import Icon from './Icon.astro';
 ---
-<details class="group teach-panel no-print" id="teach-panel">
+<button type="button" class="btn btn-sm btn-ghost teach-toggle no-print" id="teach-toggle" aria-expanded="false" aria-controls="teach-panel">Show teaching tools</button>
+<details class="group teach-panel no-print" id="teach-panel" hidden>
   <summary>
     <span class="group-num">EDU</span>
     <div><h2 class="group-title">Teacher tools</h2><p class="group-sub">Random problems · student links · worksheets</p></div>

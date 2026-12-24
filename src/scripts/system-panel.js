@@ -61,8 +61,9 @@ export function initSystemPanel(onChange) {
       if (Number.isFinite(n) && n > 0) next[key] = n;
     }
     state = normalizeSystem(next);
-    writeStoredSystem(state);
-    try { window.history.replaceState(null, '', window.location.pathname + systemToSearch(state, window.location.search)); } catch (e) { /* ignore */ }
+    const batch = document.documentElement.dataset.batch;
+    if (!batch) writeStoredSystem(state);
+    if (!batch) { try { window.history.replaceState(null, '', window.location.pathname + systemToSearch(state, window.location.search)); } catch (e) { /* ignore */ } }
     derived();
     onChange?.(state);
   };

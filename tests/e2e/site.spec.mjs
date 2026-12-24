@@ -124,7 +124,7 @@ test('every tool page renders complete metrics, tables and working without error
       document.querySelectorAll('table.data').forEach((t, i) => {
         const th = t.querySelectorAll('thead th').length;
         t.querySelectorAll('tbody tr').forEach((r) => {
-          const td = r.querySelectorAll('td').length;
+          const td = [...r.querySelectorAll('td')].reduce((n, c) => n + (c.colSpan || 1), 0); // spanning placeholder rows count fully
           if (td !== th) out.push('table ' + i + ': ' + th + ' headers vs ' + td + ' cells');
         });
       });
@@ -172,7 +172,7 @@ test('teacher tools: random problem and a worksheet with answer key, then restor
   await page.addInitScript(() => { window.print = () => {}; });
   await page.goto('industrial/fov-solver/');
   const before = { wd: await page.locator('#fs-wd').inputValue(), focal: await page.locator('#sys-focal').inputValue(), fov: await page.locator('#fs-fov').textContent() };
-  await page.locator('#teach-panel summary').click();
+  await page.locator('#teach-toggle').click();
   await page.locator('#teach-count').selectOption('3');
   await page.locator('#teach-sheet').click();
   const sheet = page.locator('#worksheet');
@@ -253,4 +253,59 @@ test('A/B comparison: pin, change an input, compare and restore', async ({ page 
   await expect(row.locator('td').nth(3)).toHaveText('same');
   await page.locator('#ab-clear').click();
   await expect(page.locator('#ab-panel')).toBeHidden();
+});
+
+test('engineering analysis: requirements show pass/fail and margin on the result cards', async ({ page }) => {
+  await page.goto('industrial/fov-solver/');
+  await page.locator('#an-req-add').click();
+  const row = page.locator('#an-req-body tr[data-i]').first();
+  await row.locator('.an-r-metric').selectOption('mm per pixel');
+  await row.locator('.an-r-op').selectOption('<=');
+  await row.locator('.an-r-value').fill('0.2');
+  const card = page.locator('.metric', { has: page.locator('#fs-mmpx') });
+  await expect(card).toHaveClass(/req-pass/);
+  await expect(card.locator('.req-badge')).toContainText('✓ ≤ 0.2');
+  await page.locator('#fs-wd').fill('2000');
+  await expect(card).toHaveClass(/req-fail/);
+  await expect(row.locator('.an-r-margin')).toContainText('✗');
+  await page.reload();
+  await expect(page.locator('#an-req-body tr[data-i]')).toHaveCount(1); // kept in storage
+});
+
+test('engineering analysis: sensitivity ranks inputs with the right elasticities', async ({ page }) => {
+  await page.goto('industrial/fov-solver/');
+  const before = await page.locator('#fs-mmpx').textContent();
+  await page.locator('#an-tab-sens').click();
+  await page.locator('#an-sens-out').selectOption({ label: 'mm per pixel' });
+  await page.locator('#an-sens-run').click();
+  const rows = page.locator('#an-sens-body tr');
+  await expect(page.locator('#an-sens-plot svg')).toBeVisible();
+  const elasticity = async (name) => Number(await rows.filter({ hasText: name }).locator('td').nth(4).textContent());
+  expect(Math.abs((await elasticity('Working distance')) - 1)).toBeLessThan(0.02);
+  expect(Math.abs((await elasticity('Pitch')) - 1)).toBeLessThan(0.02);
+  expect(Math.abs((await elasticity('Focal')) + 1)).toBeLessThan(0.03);
+  await expect(page.locator('#fs-mmpx')).toHaveText(before); // inputs restored
+});
+
+test('engineering analysis: Monte Carlo and trade space run and restore the design', async ({ page }) => {
+  await page.goto('industrial/fov-solver/');
+  const wd = await page.locator('#fs-wd').inputValue();
+  await page.locator('#an-tab-mc').click();
+  await page.locator('#an-mc-out').selectOption({ label: 'mm per pixel' });
+  await page.locator('#an-mc-n').selectOption('200');
+  await page.locator('#an-mc-op').selectOption('<=');
+  await page.locator('#an-mc-limit').fill('0.18');
+  await page.locator('#an-mc-run').click();
+  await expect(page.locator('#an-mc-progress')).toContainText('Done: 200 samples');
+  const mean = Number((await page.locator('#an-mc-stats .metric').first().locator('.v').textContent()));
+  expect(Math.abs(mean - 0.1714) / 0.1714).toBeLessThan(0.03);
+  await expect(page.locator('#an-mc-stats .metric').nth(3).locator('.v')).toHaveText(/%$/);
+  expect(await page.locator('#fs-wd').inputValue()).toBe(wd);
+  await page.locator('#an-tab-trade').click();
+  await page.locator('#an-tn').selectOption('8');
+  await page.locator('#an-trade-run').click();
+  await expect(page.locator('#an-trade-plot .an-cell')).toHaveCount(64);
+  expect(await page.locator('#fs-wd').inputValue()).toBe(wd);
+  await page.locator('#an-trade-plot .an-cell').last().click();
+  await expect(page.locator('#fs-wd')).not.toHaveValue(wd);
 });

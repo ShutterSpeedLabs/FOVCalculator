@@ -4,31 +4,9 @@
    Generic: it reads the shared page structure (fields, metrics, working). */
 import { seededRandom, randomValue, checkAnswer, teachSettings, assignmentSearch } from '../lib/teach.js';
 import { toast } from './toast.js';
-import { allInputs, isSystem, metrics, metricValue, labelFor, setValue, textOf } from './page-model.js';
+import { allInputs, isSystem, metrics, metricValue, labelFor, setValue, textOf, snapshot, restore, relevantSystemInputs } from './page-model.js';
 
 const console_ = document.querySelector('.console');
-
-const snapshot = () => new Map(allInputs().map((el) => [el, el.value]));
-function restore(snap) {
-  for (const [el, value] of snap) if (el.value !== value) setValue(el, value);
-}
-
-const metricSignature = () => metrics().map(metricValue).join('|');
-
-/** System fields this tool actually uses: perturb each one and watch the results. */
-let relevantCache = null;
-function relevantSystemInputs() {
-  if (relevantCache) return relevantCache;
-  const base = metricSignature();
-  relevantCache = allInputs().filter(isSystem).filter((el) => {
-    const before = el.value;
-    setValue(el, String(Number(before) * 1.37 + 1));
-    const changed = metricSignature() !== base;
-    setValue(el, before);
-    return changed;
-  });
-  return relevantCache;
-}
 
 const SENSORS = [[320, 240], [640, 480], [640, 512], [1280, 1024], [1920, 1080], [2448, 2048]];
 const PITCHES = [2.2, 3.45, 5, 7.5, 10, 12, 15, 17];
@@ -154,6 +132,22 @@ async function copy(text) {
 
 /* ---------------- Teacher side ---------------- */
 function initTeacher() {
+  const toggle = document.getElementById('teach-toggle');
+  const panel = document.getElementById('teach-panel');
+  const show = (on) => {
+    if (panel) panel.hidden = !on;
+    toggle?.setAttribute('aria-expanded', String(on));
+    if (toggle) toggle.textContent = on ? 'Hide teaching tools' : 'Show teaching tools';
+  };
+  let on = false;
+  try { on = localStorage.getItem('fov-teach-ui') === '1'; } catch { /* storage unavailable */ }
+  show(on);
+  toggle?.addEventListener('click', () => {
+    on = !on;
+    show(on);
+    if (on && panel) panel.open = true;
+    try { localStorage.setItem('fov-teach-ui', on ? '1' : '0'); } catch { /* ignore */ }
+  });
   document.getElementById('teach-random')?.addEventListener('click', () => {
     randomProblem(seededRandom(Math.floor(Math.random() * 2 ** 31)), snapshot());
     toast('New random problem');

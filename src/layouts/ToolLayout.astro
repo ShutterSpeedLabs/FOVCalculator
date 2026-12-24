@@ -4,6 +4,7 @@ import SystemPanel from '../components/SystemPanel.astro';
 import Icon from '../components/Icon.astro';
 import Explain, { type ExplainStep } from '../components/Explain.astro';
 import TeachPanel from '../components/TeachPanel.astro';
+import Analysis from '../components/Analysis.astro';
 import { BASE as base } from '../lib/url.js';
 
 interface Props {
@@ -67,6 +68,7 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
           <p class="hint" id="ab-inputs"></p>
         </section>
         <slot name="results" />
+        <Analysis />
         {explain && explain.length > 0 && <Explain steps={explain} />}
         <section class="panel method">
           <details>
@@ -82,4 +84,5 @@ const { title, description, heading, sub, section = { href: 'tools/', label: 'Al
 <script>
   import '../scripts/teach.js';
   import '../scripts/compare.js';
+  import '../scripts/analysis.js';
 </script>

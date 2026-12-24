@@ -22,6 +22,7 @@ export function initToolSettings(tool, ids) {
   }
 
   const save = () => {
+    if (document.documentElement.dataset.batch) return; // analysis runs: don't persist each sample
     const values = {};
     for (const el of elements) values[el.id] = el.value;
     store = mergeToolSettings(store, tool, values);
