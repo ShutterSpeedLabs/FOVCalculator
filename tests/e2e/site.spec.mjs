@@ -205,6 +205,7 @@ test('sensor and lens presets fill the System configuration', async ({ page }) =
 });
 
 test('projects: save a workspace, change it, open it again and share it', async ({ page, context }) => {
+  test.setTimeout(90000); // two browser contexts and several reloads
   page.on('dialog', (d) => d.accept());
   await page.goto('tools/mtf/');
   await page.locator('#mtf-fnumber').fill('4');
@@ -399,6 +400,7 @@ test('TTP tool: system CTF chain mode responds to display and turbulence', async
 
 test('light theme stays light under Chrome forced dark mode', async ({ browserName, baseURL }) => {
   test.skip(browserName !== 'chromium');
+  test.setTimeout(90000); // launches a second Chrome; slow under parallel load
   const { chromium } = await import('@playwright/test');
   const browser = await chromium.launch({ args: ['--enable-features=WebContentsForceDark'], ...(process.env.CI ? {} : { channel: 'chrome' }) });
   const page = await browser.newPage({ colorScheme: 'dark' });
@@ -410,4 +412,20 @@ test('light theme stays light under Chrome forced dark mode', async ({ browserNa
   expect(data[0]).toBeGreaterThan(200); // light background, not force-darkened
   expect(await page.locator('meta[name="theme-color"]').first().getAttribute('content')).toBe('#f4f6fa');
   await browser.close();
+});
+
+test('range overview shows D/R/I for every selected target', async ({ page }) => {
+  await page.goto('./?res=640x480&pitch=12&fl=35,50&t=HumanHeight,SmallVehicle&mode=stanag&p=50&tsk=dri&mm=calculated&netd=0.05&atm=stanag-good&dt0=2&bg=288');
+  const bars = page.locator('#chart-content .ov-bar');
+  await expect(page.locator('#chart-target')).toHaveValue('all');
+  await expect(bars).toHaveCount(2 * 2 * 3);
+  await expect(page.locator('#chart-content svg')).toContainText('Small vehicle');
+  await expect(page.locator('#chart-content svg')).toContainText('Human (1.8 m)');
+  // D/O/R/I adds Orientation for every target
+  await page.locator('#stanag-taskset-buttons button[data-value="dori"]').click();
+  await expect(bars).toHaveCount(2 * 2 * 4);
+  // Focus on one target; the choice is kept in the URL
+  await page.locator('#chart-target').selectOption({ label: 'Small vehicle / boat (2.3 m)' });
+  await expect(bars).toHaveCount(2 * 4);
+  await expect(page).toHaveURL(/ct=1/);
 });

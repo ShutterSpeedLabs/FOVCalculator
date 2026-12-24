@@ -266,13 +266,13 @@ const description = 'Free EO/IR sensor performance calculator: field of view, IF
         <section class="panel" aria-labelledby="p-range">
           <div class="panel-head">
             <span class="panel-icon"><Icon name="chart" /></span>
-            <div><h2 class="panel-title" id="p-range">Range overview</h2><p class="panel-sub">All selected lenses compared for the chosen target</p></div>
+            <div><h2 class="panel-title" id="p-range">Range overview</h2><p class="panel-sub">D / R / I for every selected target and lens</p></div>
           </div>
           <div class="chart-toolbar">
             <label>Target
               <select id="chart-target" aria-label="Chart target"></select>
             </label>
-            <span class="hint" style="margin:0">One bar per selected lens inside each D / R / I group · same scale</span>
+            <span class="hint" style="margin:0">One panel per target · one bar per lens in each task group · same km scale</span>
           </div>
           <div class="chart-wrap" id="chart-content"></div>
           <div class="chart-legend" id="chart-legend"></div>

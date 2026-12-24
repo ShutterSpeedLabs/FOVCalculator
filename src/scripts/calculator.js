@@ -83,6 +83,8 @@ function writeStateToUrl(v) {
   if ((getSelectedValue('atmosphere-buttons') || '') === 'custom') q.set('vis', document.getElementById('atmosphere-visibility').value);
   q.set('dt0', fmtNumber(v.dt0));
   q.set('bg', fmtNumber(v.bg));
+  const ct = document.getElementById('chart-target')?.value;
+  if (ct && ct !== 'all') q.set('ct', ct);
   const url = window.location.pathname + '?' + q.toString();
   try { localStorage.setItem(CALC_KEY, '?' + q.toString()); } catch (e) { /* storage unavailable */ }
   try { window.history.replaceState(null, '', url); } catch (e) { /* file:// or history restrictions */ }
@@ -357,39 +359,48 @@ function updateSummary(v, rows, isStanag, sigma) {
 
 function populateChartControls(v) {
   const targetSel = document.getElementById('chart-target');
-  const prevTarget = targetSel.value;
-  targetSel.innerHTML = v.targets.map((t, i) =>
+  const prev = targetSel.value || 'all';
+  targetSel.innerHTML = '<option value="all">All targets</option>' + v.targets.map((t, i) =>
     '<option value="' + i + '">' + t.label + '</option>'
   ).join('');
-  if (Array.from(targetSel.options).some((o) => o.value === prevTarget)) targetSel.value = prevTarget;
+  const has = (val) => Array.from(targetSel.options).some((o) => o.value === val);
+  targetSel.value = has(prev) ? prev : 'all';
   if (initialChartTarget !== null) {
-    if (Array.from(targetSel.options).some((o) => o.value === initialChartTarget)) targetSel.value = initialChartTarget;
+    if (has(initialChartTarget)) targetSel.value = initialChartTarget;
     initialChartTarget = null;
   }
 }
 
+/** Range overview: one panel per target (or the chosen one), a group per task, a bar per lens, one shared km scale. */
 function renderChart() {
   if (!lastChartData) return;
   const { rows, v, prob, tasks } = lastChartData;
   const targetSel = document.getElementById('chart-target');
-  const target = v.targets[parseInt(targetSel.value, 10)] || v.targets[0];
+  const choice = targetSel.value || 'all';
+  const shown = choice === 'all' ? v.targets : [v.targets[parseInt(choice, 10)] || v.targets[0]];
   const keys = { '50': 'r50', '70': 'r70', '90': 'r90' };
-  const chartTasks = tasks.filter((t) => ['Detection', 'Recognition', 'Identification'].indexOf(t.task) !== -1);
   const focals = v.focalLengths;
   const colors = ['#4f8cff', '#22d3ee', '#a78bfa', '#f5b544', '#34d399', '#f472b6', '#facc15', '#60a5fa', '#fb7185'];
-  const W = 720; const left = 132; const right = 96; const top = 18; const barH = 12; const barGap = 3;
+  const W = 720; const left = 132; const right = 96; const barH = 12; const barGap = 3;
   const groupH = 20 + focals.length * (barH + barGap) + 6;
-  const H = top + chartTasks.length * groupH + 26;
+  const headH = shown.length > 1 ? 26 : 0;
+  const panelH = headH + tasks.length * groupH + 8;
+  const top = 18;
+  const H = top + shown.length * panelH + 26;
   const usable = W - left - right;
+  const valueOf = (target, f, task) => {
+    const row = rows.find((r) => r.target === target && r.f === f && r.task === task);
+    return row ? row[keys[prob]] : NaN;
+  };
 
   let max = 0;
-  focals.forEach((f) => chartTasks.forEach((t) => {
-    const row = rows.find((r) => r.target === target && r.f === f && r.task === t);
-    const value = row ? row[keys[prob]] : NaN;
+  shown.forEach((t) => focals.forEach((f) => tasks.forEach((task) => {
+    const value = valueOf(t, f, task);
     if (isFinite(value) && value > max) max = value;
-  }));
+  })));
 
-  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="D/R/I range comparison for all selected lenses">';
+  const label = (shown.length > 1 ? 'D/R/I range comparison for all selected targets and lenses' : 'D/R/I range comparison for ' + shown[0].label + ' and all selected lenses') + ' at ' + prob + '% probability';
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + label + '">';
   [0, max / 2, max].forEach((tick) => {
     const x = left + (max > 0 ? (tick / max) * usable : 0);
     svg += '<line x1="' + x + '" y1="' + (top - 6) + '" x2="' + x + '" y2="' + (H - 24) + '" stroke="var(--border)" stroke-dasharray="3 4"/>';
@@ -397,20 +408,29 @@ function renderChart() {
       (max > 0 ? tick.toFixed(2) + ' km' : '—') + '</text>';
   });
 
-  chartTasks.forEach((t, ti) => {
-    const gTop = top + ti * groupH;
-    svg += '<text x="' + left + '" y="' + (gTop + 10) + '" fill="var(--text-soft)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">' +
-      t.task.toUpperCase() + '</text>';
-    focals.forEach((f, fi) => {
-      const row = rows.find((r) => r.target === target && r.f === f && r.task === t);
-      const value = row ? row[keys[prob]] : NaN;
-      const y = gTop + 16 + fi * (barH + barGap);
-      const c = colors[fi % colors.length];
-      const w = (isFinite(value) && max > 0) ? Math.max(2, (value / max) * usable) : 0;
-      svg += '<rect x="' + left + '" y="' + y + '" width="' + usable + '" height="' + barH + '" rx="4" fill="var(--surface-3)" opacity="0.7"/>';
-      svg += '<rect x="' + left + '" y="' + y + '" width="' + w + '" height="' + barH + '" rx="4" fill="' + c + '"/>';
-      svg += '<text x="' + (left + w + 7) + '" y="' + (y + barH - 2) + '" fill="var(--text)" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">' +
-        (isFinite(value) ? fmtKm(value) : '—') + '</text>';
+  shown.forEach((t, pi) => {
+    const pTop = top + pi * panelH;
+    if (shown.length > 1) {
+      if (pi > 0) svg += '<line x1="12" y1="' + (pTop - 4) + '" x2="' + (W - 12) + '" y2="' + (pTop - 4) + '" stroke="var(--border-strong)"/>';
+      svg += '<text x="12" y="' + (pTop + 14) + '" fill="var(--text)" font-size="12.5" font-weight="700">' + t.label +
+        '<tspan fill="var(--muted)" font-weight="400" font-size="11"> · CD ' + t.cd.toFixed(2) + ' m</tspan></text>';
+    }
+    tasks.forEach((task, ti) => {
+      const gTop = pTop + headH + ti * groupH;
+      svg += '<text x="' + left + '" y="' + (gTop + 10) + '" fill="var(--text-soft)" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">' +
+        task.task.toUpperCase() + '</text>';
+      focals.forEach((f, fi) => {
+        const value = valueOf(t, f, task);
+        const y = gTop + 16 + fi * (barH + barGap);
+        const c = colors[fi % colors.length];
+        const w = (isFinite(value) && max > 0) ? Math.max(2, (value / max) * usable) : 0;
+        svg += '<rect x="' + left + '" y="' + y + '" width="' + usable + '" height="' + barH + '" rx="4" fill="var(--surface-3)" opacity="0.7"/>';
+        svg += '<rect class="ov-bar" x="' + left + '" y="' + y + '" width="' + w + '" height="' + barH + '" rx="4" fill="' + c + '"><title>' +
+          t.label + ' · ' + task.task + ' · ' + fmtNumber(f) + ' mm: ' + (isFinite(value) ? fmtKm(value) : '—') + '</title></rect>';
+        svg += '<text x="' + (left - 8) + '" y="' + (y + barH - 2) + '" fill="var(--muted)" font-size="9.5" text-anchor="end" font-family="JetBrains Mono, monospace">' + fmtNumber(f) + ' mm</text>';
+        svg += '<text x="' + (left + w + 7) + '" y="' + (y + barH - 2) + '" fill="var(--text)" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace">' +
+          (isFinite(value) ? fmtKm(value) : '—') + '</text>';
+      });
     });
   });
   svg += '</svg>';
@@ -419,11 +439,12 @@ function renderChart() {
     '<span><i style="background:' + colors[i % colors.length] + '"></i>' + fmtNumber(f) + ' mm</span>'
   ).join('');
   document.getElementById('chart-hint').textContent =
-    v.mode === 'stanag' && v.mrtdMethod !== 'calculated'
+    (shown.length > 1 ? shown.length + ' targets · ' : '') +
+    (v.mode === 'stanag' && v.mrtdMethod !== 'calculated'
       ? 'Measured MRTD is fixed for one system, so STANAG ranges do not change with focal length. Switch MRTD method to Calculated to model a separate curve per lens.'
       : v.mode === 'stanag'
         ? 'Calculated MRTD is modelled per lens from NETD and sampling MTF, so each bar reflects that lens. Annex A/B intersection math is unchanged.'
-        : 'Johnson legacy ranges scale with IFOV, so each selected lens produces a different range.';
+        : 'Johnson legacy ranges scale with IFOV, so each selected lens produces a different range.');
 }
 
 /* ---------------- MRTD curve plot (log–log) ---------------- */
@@ -940,7 +961,13 @@ function init() {
     generateMrtd();
     recalculate();
   });
-  document.getElementById('chart-target').addEventListener('change', renderChart);
+  document.getElementById('chart-target').addEventListener('change', () => {
+    renderChart();
+    const q = new URLSearchParams(window.location.search);
+    const ct = document.getElementById('chart-target').value;
+    if (ct && ct !== 'all') q.set('ct', ct); else q.delete('ct');
+    try { window.history.replaceState(null, '', window.location.pathname + '?' + q.toString()); } catch (e) { /* history unavailable */ }
+  });
   document.getElementById('calculate-button').addEventListener('click', recalculate);
   document.getElementById('download-csv').addEventListener('click', () => {
     const csv = buildCsv();

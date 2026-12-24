@@ -9,6 +9,9 @@ if (!process.env.CI) use.channel = 'chrome';
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // Several tests drive hundreds of model evaluations or launch extra browsers;
+  // 30 s was too tight when the suite runs in parallel.
+  timeout: 60000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
