@@ -2,88 +2,118 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { BASE as base } from '../../lib/url.js';
+import { TOOLS, CATEGORIES, TASKS, normalize } from '../../lib/catalog.js';
 
-const title = 'Tools · FOVLab optical & camera system design';
-const description = 'Free browser tools for optical and camera system design: MTF budget, atmospheric transmission, laser/LiDAR link budget, data rate & storage, motion blur, plus EO/IR range performance.';
+const title = 'All tools · FOVLab optical, EO/IR & machine-vision calculators';
+const description = `${TOOLS.length} free browser calculators for optical, EO/IR and machine-vision design: range performance, MTF, radiometry, lasers, lens selection, measurement accuracy and more.`;
 
-const available = [
-  { href: base, icon: 'target', name: 'EO/IR range performance', text: 'FOV, IFOV, STANAG 4347 D/R/I ranges, MRTD method and Johnson criteria.', tag: 'Calculator' },
-  { href: base + 'tools/mtf/', icon: 'chart', name: 'MTF budget', text: 'Diffraction × detector × motion MTF, MTF50 and contrast at Nyquist.', tag: 'System performance' },
-  { href: base + 'tools/atmosphere/', icon: 'wifi', name: 'Atmospheric transmission', text: 'Koschmieder extinction from visibility, transmission vs range, attenuation in dB.', tag: 'System performance' },
-  { href: base + 'tools/link-budget/', icon: 'zap', name: 'Laser / LiDAR link budget', text: 'Spot size, received power, signal electrons, SNR and maximum range.', tag: 'System performance' },
-  { href: base + 'tools/data-rate/', icon: 'table', name: 'Data rate & storage', text: 'Raw vs compressed bitrate, frame size, storage for a capture duration.', tag: 'System performance' },
-  { href: base + 'tools/motion-blur/', icon: 'layers', name: 'Motion blur & stabilization', text: 'Blur in pixels, maximum exposure, motion MTF at Nyquist.', tag: 'System performance' },
-  { href: base + 'tools/lens/', icon: 'ruler', name: 'Lens & imaging equation', text: 'Image distance, magnification and image height for any object distance.', tag: 'Optical foundations' },
-  { href: base + 'tools/stops/', icon: 'target', name: 'Stops, pupils & f-number', text: 'Entrance pupil, working f/#, numerical aperture and relative light.', tag: 'Optical foundations' },
-  { href: base + 'tools/etendue/', icon: 'layers', name: 'Étendue & optical invariant', text: 'Throughput, cone solid angle, coupling efficiency and the Lagrange invariant.', tag: 'Optical foundations' },
-  { href: base + 'tools/diffraction/', icon: 'grid', name: 'Diffraction & resolution', text: 'Airy disk, Rayleigh and Dawes limits, cut-off and pixels per Airy.', tag: 'Optical foundations' },
-  { href: base + 'tools/dof/', icon: 'chart', name: 'Depth of field & focus', text: 'Hyperfocal distance, near and far limits, total DoF.', tag: 'Optical foundations' },
-  { href: base + 'tools/sensor/', icon: 'table', name: 'Sensor format & coverage', text: 'Physical sensor size, diagonal, image-circle coverage and FOV.', tag: 'Optical foundations' },
-  { href: base + 'tools/blackbody/', icon: 'sun', name: 'Blackbody & band radiance', text: 'Planck radiance, Wien peak, band integration and in-band fraction.', tag: 'Radiometry & photometry' },
-  { href: base + 'tools/radiometry/', icon: 'zap', name: 'Radiometric chain', text: 'Radiance → irradiance → photons → signal electrons → well fill.', tag: 'Radiometry & photometry' },
-  { href: base + 'tools/exposure/', icon: 'shield', name: 'Exposure, SNR & dynamic range', text: 'Shot, dark and read noise budget, SNR and DR in dB and bits.', tag: 'Radiometry & photometry' },
-  { href: base + 'tools/photometry/', icon: 'chart', name: 'Photometry ↔ radiometry', text: 'V(λ), luminous efficacy, lux ↔ W/m², lumens ↔ watts.', tag: 'Radiometry & photometry' },
-  { href: base + 'tools/gaussian-beam/', icon: 'grid', name: 'Gaussian beam propagation', text: 'Rayleigh range, beam expansion, divergence and focused waist.', tag: 'Lasers & beams' },
-  { href: base + 'tools/optimal-aperture/', icon: 'target', name: 'Optimal aperture finder', text: 'Airy disk vs depth of field, pixel-matched f-number and a per-stop table.', tag: 'Optical foundations' },
-  { href: base + 'tools/rolling-shutter/', icon: 'layers', name: 'Rolling-shutter distortion', text: 'Readout time × angular rate → skew in pixels, with a sheared-frame view.', tag: 'System performance' },
-  { href: base + 'tools/bit-depth/', icon: 'table', name: 'Bit-depth & quantisation', text: 'ADC step, quantisation noise, SQNR and effective bits vs full well.', tag: 'System performance' },
-  { href: base + 'tools/pixel-binning/', icon: 'grid', name: 'Pixel binning', text: '2×2–4×4 binning: effective pitch, IFOV, megapixels and data rate.', tag: 'System performance' },
-  { href: base + 'tools/cra-mismatch/', icon: 'target', name: 'Chief-ray angle mismatch', text: 'Lens vs sensor CRA, cos⁴ illumination loss and a shading risk grade.', tag: 'Optical foundations' },
-  { href: base + 'tools/ttp-curves/', icon: 'chart', name: 'TTP probability curves', text: 'P(detect/recognise/identify) versus range around the Johnson R50 ranges.', tag: 'EO/IR analysis' },
-  { href: base + 'tools/thermal-contrast/', icon: 'sun', name: 'Thermal contrast & emissivity', text: 'Apparent ΔT with emissivity, reflected ambient and atmospheric path.', tag: 'Radiometry & photometry' },
-  { href: base + 'tools/turbulence/', icon: 'wifi', name: 'Turbulence & seeing', text: 'Fried parameter r₀ and seeing blur in µrad and pixels versus range.', tag: 'EO/IR analysis' },
-  { href: base + 'tools/spectral-bands/', icon: 'chart', name: 'Spectral band transmission', text: 'Visible, SWIR, MWIR and LWIR transmittance versus range.', tag: 'EO/IR analysis' },
-  { href: base + 'tools/laser-safety/', icon: 'zap', name: 'Laser eye safety estimator', text: 'Irradiance vs range, ×MPE and nominal ocular hazard distance (estimate only).', tag: 'Lasers & beams' },
-  { href: base + 'tools/lidar-density/', icon: 'grid', name: 'LiDAR point density', text: 'Points per revolution, spacing and points/m² from PRF, scan and channels.', tag: 'Lasers & beams' },
-  { href: base + 'tools/strehl-ratio/', icon: 'target', name: 'Strehl ratio & wavefront error', text: 'Maréchal Strehl from RMS σ in waves, with the λ/14 criterion.', tag: 'Optical foundations' },
-  { href: base + 'tools/stereo-depth/', icon: 'ruler', name: 'Stereo depth error', text: 'Disparity accuracy → depth error versus range for a stereo pair.', tag: 'System performance' },
-  { href: base + 'tools/swap-budget/', icon: 'zap', name: 'SWaP power budget', text: 'Average watts, battery life and heat load: sensor, processor, TX duty, cooling.', tag: 'System performance' },
-  { href: base + 'tools/slanted-edge/', icon: 'chart', name: 'Slanted-edge MTF simulator', text: 'Oversampling 1/sin θ and a synthetic edge-spread sample grid.', tag: 'System performance' },
-  { href: base + 'tools/aspect-area/', icon: 'grid', name: 'Projected area vs aspect', text: 'Box-target projected area and effective critical dimension vs azimuth.', tag: 'EO/IR analysis' },
-];
-
-const planned: [string, string][] = [];
+const byPath = new Map(TOOLS.map((t) => [t.path, t]));
+const groups = CATEGORIES.map((c) => ({ ...c, tools: TOOLS.filter((t) => t.category === c.key) }));
 ---
 <BaseLayout title={title} description={description} path="tools/">
   <main id="main" class="page">
     <div class="page-head">
       <div>
-        <h1>Tools</h1>
-        <p>Optical and camera system design calculators. All run locally in your browser and share one System configuration.</p>
+        <h1>All tools</h1>
+        <p>{TOOLS.length} calculators for optics, EO/IR and machine vision. All run locally in your browser and share one System configuration.</p>
       </div>
-      <div class="page-meta">FOVLab suite</div>
+      <div class="page-meta"><a href={base + 'industrial/'}>Machine-vision section</a> · <a href={base}>Range calculator</a></div>
     </div>
 
-    <section class="panel" style="margin-bottom:12px">
+    <section class="panel" style="margin-bottom:12px" aria-labelledby="tasks-title">
       <div class="panel-head">
-        <div><h2 class="panel-title">Available now</h2><p class="panel-sub">{available.length} tools, one shared sensor/lens configuration</p></div>
+        <span class="panel-icon"><Icon name="arrow" /></span>
+        <div><h2 class="panel-title" id="tasks-title">Start with a task</h2><p class="panel-sub">Not sure which tool? Pick what you want to do</p></div>
       </div>
-      <div class="tool-grid">
-        {available.map((t) => (
-          <a class="tool-card" href={t.href}>
-            <span class="tool-top"><span class="tool-ico"><Icon name={t.icon} /></span><h3>{t.name}</h3></span>
-            <p>{t.text}</p>
-            <span class="tool-tag live">{t.tag}</span>
+      <div class="task-grid">
+        {TASKS.map((task) => (
+          <a class="task-card" href={base + task.path}>
+            <span class="task-label">{task.label}</span>
+            <span class="task-hint">{task.hint}</span>
+            <span class="task-tool">{byPath.get(task.path)!.name} →</span>
           </a>
         ))}
       </div>
     </section>
 
-    {planned.length > 0 && (
-      <section class="panel">
+    <div class="hub-filter" role="search">
+      <div class="hub-search">
+        <Icon name="search" />
+        <input type="search" id="hub-query" class="field-input" placeholder="Filter tools by name, quantity or keyword" aria-label="Filter tools" autocomplete="off" />
+      </div>
+      <div class="chips" id="hub-cats" role="group" aria-label="Filter by category">
+        <button type="button" class="chip selected" data-cat="" aria-pressed="true">All</button>
+        {CATEGORIES.map((c) => <button type="button" class="chip" data-cat={c.key} aria-pressed="false">{c.label}</button>)}
+      </div>
+      <p class="hint" id="hub-count" aria-live="polite">{TOOLS.length} tools</p>
+    </div>
+
+    {groups.map((group) => (
+      <section class="panel hub-group" style="margin-bottom:12px" data-cat={group.key}>
         <div class="panel-head">
-          <div><h2 class="panel-title">Planned</h2><p class="panel-sub">Next packs from the design catalog</p></div>
+          <div><h2 class="panel-title">{group.label}</h2><p class="panel-sub">{group.tools.length} tools · {group.section === 'industrial' ? 'machine vision' : 'EO/IR & optics'}</p></div>
         </div>
         <div class="tool-grid">
-          {planned.map(([name, text]) => (
-            <div class="tool-card" style="opacity:.75">
-              <span class="tool-top"><h3>{name}</h3></span>
-              <p>{text}</p>
-              <span class="tool-tag">Planned</span>
-            </div>
+          {group.tools.map((t) => (
+            <a class="tool-card" href={base + t.path} data-path={t.path} data-search={normalize([t.name, t.keywords, t.text].join(' '))}>
+              <span class="tool-top"><span class="tool-ico"><Icon name={t.icon} /></span><h3>{t.name}</h3></span>
+              <p>{t.text}</p>
+              <span class="tool-tag live">{group.label}</span>
+            </a>
           ))}
         </div>
       </section>
-    )}
+    ))}
+    <p class="hint hub-empty" id="hub-empty" hidden>No tool matches that filter. Try a quantity (SNR, MTF, FOV) or a component (lens, laser, encoder).</p>
   </main>
 </BaseLayout>
+
+<script>
+  import { searchTools } from '../../lib/catalog.js';
+
+  const query = document.getElementById('hub-query') as HTMLInputElement;
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('#hub-cats .chip'));
+  const groups = Array.from(document.querySelectorAll<HTMLElement>('.hub-group'));
+  const count = document.getElementById('hub-count')!;
+  const empty = document.getElementById('hub-empty')!;
+  let category = '';
+
+  function apply() {
+    const matches = new Set(searchTools(query.value).map((t) => t.path));
+    let shown = 0;
+    for (const group of groups) {
+      const inCategory = !category || group.dataset.cat === category;
+      let visible = 0;
+      group.querySelectorAll<HTMLElement>('.tool-card').forEach((card) => {
+        const on = inCategory && matches.has(card.dataset.path!);
+        card.hidden = !on;
+        if (on) visible++;
+      });
+      group.hidden = visible === 0;
+      shown += visible;
+    }
+    count.textContent = shown + (shown === 1 ? ' tool' : ' tools');
+    empty.hidden = shown > 0;
+    const params = new URLSearchParams(window.location.search);
+    query.value ? params.set('q', query.value) : params.delete('q');
+    category ? params.set('cat', category) : params.delete('cat');
+    const s = params.toString();
+    history.replaceState(null, '', window.location.pathname + (s ? '?' + s : ''));
+  }
+
+  function selectCategory(key: string) {
+    category = chips.some((c) => c.dataset.cat === key) ? key : '';
+    chips.forEach((c) => {
+      const on = c.dataset.cat === category;
+      c.classList.toggle('selected', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  const initial = new URLSearchParams(window.location.search);
+  query.value = initial.get('q') ?? '';
+  selectCategory(initial.get('cat') ?? '');
+  apply();
+  query.addEventListener('input', apply);
+  chips.forEach((chip) => chip.addEventListener('click', () => { selectCategory(chip.dataset.cat!); apply(); }));
+</script>

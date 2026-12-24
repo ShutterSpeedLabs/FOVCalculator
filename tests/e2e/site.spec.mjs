@@ -72,3 +72,42 @@ test('industrial tools render and group under Industrial', async ({ page }) => {
   await expect(page.locator('#x-plot svg')).toBeVisible();
   await expect(page.locator('.topnav a[aria-current=page]')).toHaveText('Industrial');
 });
+
+test('header search finds a tool from the keyboard and opens it', async ({ page }) => {
+  await page.goto('industrial/gauge-rr/');
+  await page.locator('body').press('/');
+  const dialog = page.locator('#search-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.search-group')).toHaveText('Start with a task');
+  await page.locator('#search-input').fill('etendue');
+  await expect(dialog.locator('[role=option]').first()).toContainText('Étendue');
+  await page.locator('#search-input').press('Enter');
+  await expect(page).toHaveURL(/tools\/etendue\/$/);
+});
+
+test('search opens with Ctrl+K and closes with Escape', async ({ page }) => {
+  await page.goto('./');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#search-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-dialog')).toBeHidden();
+});
+
+test('tools hub filters by text and category, and keeps the filter in the URL', async ({ page }) => {
+  await page.goto('tools/');
+  const visible = page.locator('.tool-card:visible');
+  await expect(page.locator('#hub-count')).toHaveText(/^\d+ tools$/);
+  const all = await visible.count();
+  expect(all).toBeGreaterThan(60);
+  await page.locator('#hub-query').fill('laser');
+  await expect(page).toHaveURL(/q=laser/);
+  const lasers = await visible.count();
+  expect(lasers).toBeGreaterThan(1);
+  expect(lasers).toBeLessThan(all);
+  await page.locator('#hub-cats .chip', { hasText: 'Illumination & lasers' }).click();
+  await expect(page).toHaveURL(/cat=mv-light/);
+  await expect(visible.filter({ hasText: 'Laser triangulation' })).toHaveCount(1);
+  expect(await visible.count()).toBeLessThanOrEqual(3);
+  await page.locator('#hub-query').fill('zzzz');
+  await expect(page.locator('#hub-empty')).toBeVisible();
+});

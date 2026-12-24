@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { BASE as base } from '../lib/url.js';
+import { TOOLS } from '../lib/catalog.js';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const root = base.replace(/\/$/, '') || '/';
 const isCalc = path === '/' || path === root || path.endsWith('/index');
@@ -26,6 +27,9 @@ const isIndustrial = path.includes('/industrial');
   </nav>
 
   <div class="topbar-actions">
+    <button type="button" class="search-trigger" id="search-open" aria-haspopup="dialog" aria-keyshortcuts="/ Control+K" title="Search all tools (/ or Ctrl+K)">
+      <Icon name="search" /><span class="label">Search {TOOLS.length} tools</span><kbd>/</kbd>
+    </button>
     <div class="seg-ico" role="group" aria-label="Colour theme">
       <button type="button" id="theme-dark" data-theme-value="dark" title="Dark theme" aria-label="Dark theme" aria-pressed="true"><Icon name="moon" /></button>
       <button type="button" id="theme-light" data-theme-value="light" title="Light theme" aria-label="Light theme" aria-pressed="false"><Icon name="sun" /></button>
@@ -43,3 +47,14 @@ const isIndustrial = path.includes('/industrial');
     )}
   </div>
 </header>
+
+<dialog class="search-dialog no-print" id="search-dialog" aria-label="Search tools">
+  <div class="search-box">
+    <Icon name="search" />
+    <input type="text" id="search-input" placeholder={'Search ' + TOOLS.length + ' tools — try “MTF”, “lens”, “SNR”, “gauge”'}
+      role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" autocomplete="off" spellcheck="false" />
+    <button type="button" class="search-close" id="search-close" aria-label="Close search"><kbd>Esc</kbd></button>
+  </div>
+  <ul id="search-results" class="search-results" role="listbox" aria-label="Matching tools"></ul>
+  <p class="search-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><a href={base + 'tools/'}>Browse all tools →</a></span></p>
+</dialog>
