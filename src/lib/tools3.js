@@ -152,15 +152,48 @@ export function ttpMetric(deltaT, mrtCurve, steps = 200, nuLimit = Infinity) {
   return sum;
 }
 
+/**
+ * TTP(ΔT) depends only on the camera (MRT curve and Nyquist), so it is tabulated
+ * once on a log-ΔT grid and interpolated — the range solver then needs no
+ * integration per trial range. Memoised per camera and ΔT₀ (small LRU).
+ */
+const ttpTables = new Map();
+function ttpTable(mrt, nyquist, deltaT0, key) {
+  if (ttpTables.has(key)) return ttpTables.get(key);
+  // The MRT curve is extrapolated below its first point, so start well below it.
+  const minDt = Math.min(...mrt.map((p) => p.dt)) / 1000;
+  const lo = Math.log(Math.min(minDt, deltaT0 / 10)), hi = Math.log(deltaT0 * 1.000001);
+  const n = 240;
+  const xs = [], ys = [];
+  for (let i = 0; i <= n; i++) {
+    const lx = lo + ((hi - lo) * i) / n;
+    xs.push(lx);
+    ys.push(Math.log(Math.max(1e-300, ttpMetric(Math.exp(lx), mrt, 200, nyquist)))); // log–log: TTP ~ power law at low ΔT
+  }
+  const fn = (dT) => {
+    if (!(dT > 0)) return 0;
+    const lx = Math.log(dT);
+    if (lx <= lo || lx >= hi) return ttpMetric(dT, mrt, 200, nyquist); // outside the table: integrate
+    const t = ((lx - lo) / (hi - lo)) * n;
+    const i = Math.min(n - 1, Math.floor(t));
+    const v = Math.exp(ys[i] + (ys[i + 1] - ys[i]) * (t - i));
+    return v < 1e-200 ? 0 : v;
+  };
+  ttpTables.set(key, fn);
+  if (ttpTables.size > 24) ttpTables.delete(ttpTables.keys().next().value);
+  return fn;
+}
+
 /** TTP range performance: probability vs range and the range for a given probability. */
 export function ttpRange({ netd, pitchUm, focalMm, cdM, deltaT0, sigmaPerKm, v50 }) {
   const curves = mrtdCurvesFromNetd(netd, pitchUm, focalMm);
   // Average H/V MRT by geometric mean of the two curves at matching frequencies.
   const mrt = curves.h.map((p, i) => ({ nu: p.nu, dt: Math.sqrt(p.dt * curves.v[i].dt) }));
   const nyquist = 1 / (2 * (pitchUm / focalMm)); // cycles/mrad
+  const ttpOf = ttpTable(mrt, nyquist, deltaT0, [netd, pitchUm, focalMm, deltaT0].join('|'));
   const at = (rKm) => {
     const dT = deltaT0 * Math.exp(-sigmaPerKm * rKm);
-    const ttp = ttpMetric(dT, mrt, 200, nyquist);
+    const ttp = ttpOf(dT);
     const v = rKm > 0 ? (ttp * cdM) / rKm : Infinity;
     return { rKm, dT, ttp, v, p: rKm > 0 ? ttpf(v, v50) : 1 };
   };

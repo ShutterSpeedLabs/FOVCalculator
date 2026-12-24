@@ -336,3 +336,44 @@ test('design-review report collects System, requirements and tool results', asyn
   await page.locator('#rp-word').click();
   expect((await download).suggestedFilename()).toBe('gate-camera.doc');
 });
+
+test('range calculator: engineering analysis on the STANAG model', async ({ page }) => {
+  await page.goto('./?res=640x480&pitch=12&fl=35&t=HumanHeight&mode=stanag&p=50&tsk=dri&mm=calculated&netd=0.05&atm=stanag-good&dt0=2&bg=288');
+  await page.waitForLoadState('load');
+  // Requirement on the STANAG identification range shows on its report card.
+  await page.locator('#an-req-add').click();
+  const row = page.locator('#an-req-body tr[data-i]').first();
+  await row.locator('.an-r-metric').selectOption('STANAG identification range (km)');
+  await row.locator('.an-r-value').fill('0.5');
+  await expect(page.locator('#report-content .report-item').nth(2)).toHaveClass(/req-pass/);
+  await expect(page.locator('#report-content .report-item').nth(2).locator('.req-badge')).toContainText('≥ 0.5');
+  // Sensitivity: a longer lens extends the range; NETD shortens it.
+  await page.locator('#an-tab-sens').click();
+  await page.locator('#an-sens-out').selectOption({ label: 'STANAG identification range (km)' });
+  await page.locator('#an-sens-run').click();
+  const rows = page.locator('#an-sens-body tr');
+  await expect(rows.filter({ hasText: 'Focal length' })).toHaveCount(1);
+  expect(Number(await rows.filter({ hasText: 'Focal length' }).locator('td').nth(4).textContent())).toBeGreaterThan(0.3);
+  expect(Number(await rows.filter({ hasText: 'NETD' }).locator('td').nth(4).textContent())).toBeLessThan(0);
+  // Monte Carlo
+  await page.locator('#an-tab-mc').click();
+  await page.locator('#an-mc-n').selectOption('500');
+  await page.locator('#an-mc-run').click();
+  await expect(page.locator('#an-mc-progress')).toContainText('Done: 500 samples');
+  // Trade space: click a cell → loads pitch and focal into the calculator controls.
+  await page.locator('#an-tab-trade').click();
+  await page.locator('#an-tn').selectOption('8');
+  await page.locator('#an-trade-run').click();
+  await expect(page.locator('#an-trade-plot .an-cell')).toHaveCount(64);
+  await page.locator('#an-trade-plot .an-cell').last().click();
+  await expect(page.locator('#pixel-pitch-buttons button.selected')).toHaveAttribute('data-value', 'custom');
+  await expect(page).toHaveURL(/fl=70/); // focal ×2 at the top-right cell
+});
+
+test('a chosen preset survives the analysis probe of System fields', async ({ page }) => {
+  await page.goto('tools/sensor/');
+  await page.waitForLoadState('load');
+  await page.locator('#sys-preset-sensor').selectOption('flir-boson-640'); // shares specs with a generic entry
+  await page.waitForTimeout(900); // snapshot debounce + relevance probe
+  await expect(page.locator('#sys-preset-sensor')).toHaveValue('flir-boson-640');
+});

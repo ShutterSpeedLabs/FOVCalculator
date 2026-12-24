@@ -11,6 +11,7 @@ import { BASE } from '../lib/url.js';
 import { toast } from './toast.js';
 import { explain } from './explain.js';
 import { formatNumber } from '../lib/format.js';
+import { initAnalysis } from './analysis.js';
 
 /* ---------------- Local state ---------------- */
 let customFocalLengths = [];
@@ -19,6 +20,8 @@ let mrtdH = [];
 let mrtdV = [];
 let lastChartData = null;
 let lastComputed = null;
+let lastValues = null;
+const analysisListeners = [];
 
 /* ---------------- Target icons ---------------- */
 const ICONS = {
@@ -603,35 +606,8 @@ function recalculate() {
     ]);
   }
 
-  /* ---- Snapshot for the design-review report ---- */
-  try {
-    const all = JSON.parse(localStorage.getItem('fov-results') || '{}') || {};
-    const o0 = optics[0];
-    all[''] = {
-      title: 'EO/IR range performance (STANAG 4347)',
-      path: '',
-      at: new Date().toISOString(),
-      system: null,
-      inputs: [
-        { name: 'Array resolution', value: v.width + '×' + v.height, unit: 'px' },
-        { name: 'Detector pitch', value: String(v.pitch), unit: 'µm' },
-        { name: 'Focal lengths', value: v.focalLengths.join(', '), unit: 'mm' },
-        { name: 'Criteria', value: isStanag ? 'STANAG 4347' : 'Johnson legacy', unit: '' },
-        { name: 'MRTD method', value: v.mrtdMethod + (v.mrtdMethod === 'calculated' ? ' (NETD ' + v.netd + ' K)' : ''), unit: '' },
-        { name: 'Transmission', value: v.atmosphere.label, unit: '' },
-        { name: 'ΔT₀ / background', value: v.dt0 + ' K / ' + v.bg + ' K', unit: '' },
-      ],
-      results: [
-        { name: 'FOV (' + o0.f + ' mm)', value: o0.hFov.toFixed(2) + '° × ' + o0.vFov.toFixed(2) + '°' },
-        { name: 'IFOV (' + o0.f + ' mm)', value: o0.ifovMrad.toFixed(3) + ' mrad' },
-        { name: 'STANAG detection range', value: fmtKm(stanagReport.detection) },
-        { name: 'STANAG recognition range', value: fmtKm(stanagReport.recognition) },
-        { name: 'STANAG identification range', value: fmtKm(stanagReport.identification) },
-      ],
-      requirements: [],
-    };
-    localStorage.setItem('fov-results', JSON.stringify(all));
-  } catch (e) { /* storage unavailable */ }
+  lastValues = v;
+  analysisListeners.forEach((cb) => cb());
 
   /* ---- Method / reference ---- */
   document.getElementById('method-content').innerHTML = methodHtml();
@@ -755,6 +731,116 @@ function initSegmentedAria() {
   });
 }
 
+
+/* ---------------- Engineering analysis adapter ----------------
+   Pure model: re-runs compute() for the first lens and first target with
+   some inputs overridden (well under a millisecond per evaluation). */
+function analysisOutputs(res, v) {
+  const t = v.targets[0];
+  const o = res.optics[0];
+  const rowsFor = res.rows.filter((r) => r.target === res.input.targets[0] && r.f === o.f);
+  const p = v.probability;
+  return [
+    { name: 'STANAG detection range (km)', value: res.stanagReport.detection, display: fmtKm(res.stanagReport.detection) },
+    { name: 'STANAG recognition range (km)', value: res.stanagReport.recognition, display: fmtKm(res.stanagReport.recognition) },
+    { name: 'STANAG identification range (km)', value: res.stanagReport.identification, display: fmtKm(res.stanagReport.identification) },
+    ...rowsFor.map((r) => ({ name: r.task.task + ' range · ' + t.label + ' @ ' + p + '% (km)', value: r['r' + p], display: fmtKm(r['r' + p]) })),
+    { name: 'Horizontal FOV (°)', value: o.hFov, display: o.hFov.toFixed(2) + '°' },
+    { name: 'IFOV (mrad)', value: o.ifovMrad, display: o.ifovMrad.toFixed(4) + ' mrad' },
+  ];
+}
+
+function withOverrides(v, ov) {
+  const next = { ...v, focalLengths: [ov.focal ?? v.focalLengths[0]], targets: [{ ...v.targets[0], cd: ov.cd ?? v.targets[0].cd }] };
+  if (ov.pitch != null) next.pitch = ov.pitch;
+  if (ov.width != null) next.width = Math.max(1, Math.round(ov.width));
+  if (ov.netd != null) next.netd = ov.netd;
+  if (ov.dt0 != null) next.dt0 = ov.dt0;
+  if (ov.sigma != null) next.sigma = ov.sigma;
+  return next;
+}
+
+const calcAdapter = {
+  key: '',
+  inputs() {
+    const v = lastValues;
+    if (!v) return [];
+    const list = [
+      { id: 'pitch', label: 'Detector pitch (µm)', value: v.pitch, min: 0.1, max: 100 },
+      { id: 'focal', label: 'Focal length, first lens (mm)', value: v.focalLengths[0], min: 0.1, max: 3000 },
+      { id: 'cd', label: 'Target size, ' + v.targets[0].label + ' (m)', value: v.targets[0].cd, min: 0.01 },
+      { id: 'dt0', label: 'ΔT₀ (K)', value: v.dt0, min: 0.001 },
+    ];
+    if (v.mode === 'stanag' && v.mrtdMethod === 'calculated') list.push({ id: 'netd', label: 'NETD (K)', value: v.netd, min: 0.0001, max: 10 });
+    if (v.sigma !== null && v.sigma > 0) list.push({ id: 'sigma', label: 'Extinction σ (km⁻¹)', value: v.sigma, min: 0 });
+    list.push({ id: 'width', label: 'Array width (px)', value: v.width, min: 1, max: 10000 });
+    return list;
+  },
+  outputs() {
+    return lastComputed && lastValues ? analysisOutputs(lastComputed, lastValues) : [];
+  },
+  evaluate(ov) {
+    const v = withOverrides(lastValues, ov);
+    return analysisOutputs(compute(v), v).map((o) => o.value);
+  },
+  apply(ov) {
+    if (ov.pitch != null) {
+      selectButton('pixel-pitch-buttons', 'custom');
+      document.getElementById('pixel-pitch-input-group').classList.add('visible');
+      document.getElementById('custom-pixel-pitch').value = fmtNumber(ov.pitch);
+    }
+    if (ov.focal != null) {
+      const value = Math.round(ov.focal * 1000) / 1000;
+      document.querySelectorAll('#focal-length-buttons input[type="checkbox"]').forEach((el) => { el.checked = false; });
+      if (!FOCAL_LENGTHS.includes(value) && !customFocalLengths.includes(value)) customFocalLengths.push(value);
+      initialFocals = [value];
+      renderFocalChips();
+    }
+    if (ov.cd != null) {
+      initialTargets = ['Custom'];
+      document.getElementById('target-size').value = fmtNumber(ov.cd);
+      renderTargetChips();
+    }
+    if (ov.netd != null) document.getElementById('netd').value = fmtNumber(ov.netd);
+    if (ov.dt0 != null) document.getElementById('dt0').value = fmtNumber(ov.dt0);
+    if (ov.sigma != null && ov.sigma > 0) {
+      selectButton('atmosphere-buttons', 'custom');
+      document.getElementById('atmosphere-custom-group').classList.add('visible');
+      document.getElementById('atmosphere-visibility').value = fmtNumber(3.912 / ov.sigma);
+    }
+    if (ov.width != null) {
+      selectButton('resolution-buttons', 'custom');
+      document.getElementById('resolution-input-group').classList.add('visible');
+      document.getElementById('custom-resolution').value = Math.round(ov.width) + 'x' + lastValues.height;
+    }
+    if (ov.netd != null && (getSelectedValue('mrtd-method-buttons') || 'calculated') === 'calculated') generateMrtd();
+    recalculate();
+  },
+  card(i) {
+    return i < 3 ? document.querySelectorAll('#report-content .report-item')[i] ?? null : null;
+  },
+  subscribe(cb) { analysisListeners.push(cb); },
+  snapshot() {
+    const v = lastValues;
+    const o0 = lastComputed.optics[0];
+    return {
+      title: 'EO/IR range performance (STANAG 4347)',
+      system: null,
+      inputs: [
+        { name: 'Array resolution', value: v.width + '×' + v.height, unit: 'px' },
+        { name: 'Detector pitch', value: String(v.pitch), unit: 'µm' },
+        { name: 'Focal lengths', value: v.focalLengths.join(', '), unit: 'mm' },
+        { name: 'Criteria', value: v.mode === 'stanag' ? 'STANAG 4347' : 'Johnson legacy', unit: '' },
+        { name: 'MRTD method', value: v.mrtdMethod + (v.mrtdMethod === 'calculated' ? ' (NETD ' + v.netd + ' K)' : ''), unit: '' },
+        { name: 'Transmission', value: v.atmosphere.label, unit: '' },
+        { name: 'ΔT₀ / background', value: v.dt0 + ' K / ' + v.bg + ' K', unit: '' },
+      ],
+      results: [{ name: 'FOV (' + o0.f + ' mm)', value: o0.hFov.toFixed(2) + '° × ' + o0.vFov.toFixed(2) + '°' }]
+        .concat(analysisOutputs(lastComputed, v).slice(0, 3).map((x) => ({ name: x.name.replace(' (km)', ''), value: x.display }))),
+    };
+  },
+};
+
 /* ---------------- Event wiring ---------------- */
 function init() {
   const urlState = readStateFromUrl();
@@ -871,6 +957,7 @@ function init() {
   renderTargetChips();
   generateMrtd();
   recalculate();
+  initAnalysis(calcAdapter);
 }
 
 init();

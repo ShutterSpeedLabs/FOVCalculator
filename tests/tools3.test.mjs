@@ -86,3 +86,20 @@ test('LOS, latency and error budgets', () => {
   assert.ok(eb.marginWorst < 0);
   close(eb.equalAllocation, 6 / Math.SQRT2, 1e-12);
 });
+
+test('TTP: tabulated TTP(ΔT) matches direct integration where it matters', async () => {
+  const { ttpMetric } = await import('../src/lib/tools3.js');
+  const { mrtdCurvesFromNetd } = await import('../src/lib/math.js');
+  for (const [netd, pitch, focal, dt0, sig] of [[0.05, 12, 35, 2, 0.3], [0.02, 17, 100, 4, 0.2], [0.1, 10, 19, 1, 0.5]]) {
+    const v50 = 8.1;
+    const fast = ttpRange({ netd, pitchUm: pitch, focalMm: focal, cdM: 2.3, deltaT0: dt0, sigmaPerKm: sig, v50 });
+    const c = mrtdCurvesFromNetd(netd, pitch, focal);
+    const mrt = c.h.map((p, i) => ({ nu: p.nu, dt: Math.sqrt(p.dt * c.v[i].dt) }));
+    const pDirect = (r) => ttpf((ttpMetric(dt0 * Math.exp(-sig * r), mrt, 200, fast.nyquist) * 2.3) / r, v50);
+    // R50 by direct integration (log bisection)
+    let lo = 0.001, hi = 1000;
+    for (let i = 0; i < 60; i++) { const mid = Math.sqrt(lo * hi); if (pDirect(mid) > 0.5) lo = mid; else hi = mid; }
+    close(fast.rangeFor(0.5), Math.sqrt(lo * hi), 0.005, 'R50');
+    for (let r = 0.05; r < 40; r *= 1.2) assert.ok(Math.abs(fast.at(r).p - pDirect(r)) < 0.001, 'P at ' + r);
+  }
+});

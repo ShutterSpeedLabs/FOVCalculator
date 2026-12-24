@@ -77,6 +77,7 @@ export function initSystemPanel(onChange) {
   buildPresetOptions(sensorSel, lensSel);
   const matches = (p) => p && p.width === state.width && p.height === state.height && p.pitch === state.pitch && p.wavelength === state.wavelength;
   const syncPresets = () => {
+    if (document.documentElement.dataset.batch) return; // analysis probes must not reset the chosen preset
     // Keep the preset the user picked while it still matches (several share specs).
     const chosen = SENSOR_PRESETS.find((p) => p.id === sensorSel?.value);
     const sensor = matches(chosen) ? chosen : matchSensorPreset(state);

@@ -3,8 +3,10 @@
    sensitivity (tornado), Monte Carlo tolerance analysis and a 2-D trade
    space. Generic: scripts/analysis.js drives the page's own inputs. */
 import Icon from './Icon.astro';
+interface Props { mode?: 'dom' | 'calc' }
+const { mode = 'dom' } = Astro.props;
 ---
-<section class="panel analysis no-print" id="analysis" aria-labelledby="an-title">
+<section class="panel analysis no-print" id="analysis" data-mode={mode} aria-labelledby="an-title">
   <div class="panel-head">
     <span class="panel-icon"><Icon name="chart" /></span>
     <div><h2 class="panel-title" id="an-title">Engineering analysis</h2><p class="panel-sub">Requirements · sensitivity · Monte Carlo · trade space — on this tool's own model</p></div>

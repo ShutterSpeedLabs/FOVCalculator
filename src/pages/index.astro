@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import Explain from '../components/Explain.astro';
+import Analysis from '../components/Analysis.astro';
 import { CORE_EXPLAIN } from '../lib/explain/core.js';
 import { BASE as base } from '../lib/url.js';
 
@@ -302,6 +303,7 @@ const description = 'Free EO/IR sensor performance calculator: field of view, IF
           <div id="criteria-content"></div>
         </section>
 
+        <Analysis mode="calc" />
         <Explain steps={CORE_EXPLAIN.calculator} />
 
         <section class="panel method" aria-labelledby="p-method">
