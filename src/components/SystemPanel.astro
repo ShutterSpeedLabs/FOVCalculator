@@ -1,9 +1,24 @@
-<details class="group" id="system-panel">
+<details class="group" id="system-panel" open>
   <summary>
     <span class="group-num">SYS</span>
     <div><h2 class="group-title">System configuration</h2><p class="group-sub">Shared across every tool</p></div>
   </summary>
   <div class="group-body">
+    <div class="preset-row">
+      <div class="field">
+        <div class="field-label"><span>Sensor preset</span><span class="badge">list</span></div>
+        <select class="field-input preset-select" id="sys-preset-sensor" aria-label="Sensor preset">
+          <option value="">Custom</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Lens preset</span><span class="badge">mm</span></div>
+        <select class="field-input preset-select" id="sys-preset-lens" aria-label="Lens preset">
+          <option value="">Custom</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" id="sys-preset-note"></p>
     <div class="input-grid">
       <div class="field">
         <div class="field-label"><span>Width</span><span class="badge">px</span></div>

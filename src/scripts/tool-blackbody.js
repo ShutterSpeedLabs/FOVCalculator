@@ -2,12 +2,10 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { wienPeakUm, planckSpectralRadiance, bandRadiance, bandExitance, bandFraction, totalExitance } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
-const fmt = (v, d = 3) => {
-  if (!Number.isFinite(v)) return '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 3) => formatNumber(v, d);
 
 let system = null;
 
@@ -40,6 +38,13 @@ function render(sys) {
     return '<tr><td>' + t + ' K</td><td>' + fmt(wienPeakUm(t), 3) + '</td><td>' + fmt(planckSpectralRadiance(t, wl), 4) +
       '</td><td>' + fmt(bandRadiance(t, l1, l2), 3) + '</td><td>' + (bandFraction(t, l1, l2) * 100).toFixed(2) + ' %</td></tr>';
   }).join('');
+  explain([
+    ['2897.8 / ' + fmt(T, 1) + ' K', Number.isFinite(peak) ? fmt(peak, 3) + ' µm' : '∞'],
+    ['T = ' + fmt(T, 1) + ' K, λ = ' + fmt(wl, 3) + ' µm', fmt(spectral, 4) + ' W/(m²·sr·µm)'],
+    ['∫ from ' + fmt(Math.min(l1, l2), 2) + ' to ' + fmt(Math.max(l1, l2), 2) + ' µm (Simpson, 200 steps)', fmt(band, 3) + ' W/(m²·sr)'],
+    ['π × ' + fmt(band, 3), fmt(exitance, 2) + ' W/m²'],
+    ['σ × ' + fmt(T, 1) + '⁴ = ' + fmt(total, 1) + ' W/m²; ' + fmt(exitance, 2) + ' / ' + fmt(total, 1), fmt(fraction * 100, 2) + ' %'],
+  ]);
 }
 
 initToolSettings('blackbody', ['bb-temp', 'bb-l1', 'bb-l2']);

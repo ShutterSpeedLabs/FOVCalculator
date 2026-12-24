@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Étendue & optical invariant calculator · FOVLab';
 const description = 'Optical throughput calculator: étendue of a source and receiver cone, coupling efficiency, maximum source area and the Lagrange invariant.';
 ---
-<ToolLayout title={title} description={description} heading="Étendue & optical invariant" sub="Throughput · cone solid angle · coupling efficiency · Lagrange invariant">
+<ToolLayout title={title} description={description} heading="Étendue & optical invariant" sub="Throughput · cone solid angle · coupling efficiency · Lagrange invariant" explain={CORE_EXPLAIN['etendue']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>
@@ -38,7 +39,7 @@ const description = 'Optical throughput calculator: étendue of a source and rec
     <div class="summary-strip">
       <div class="metric"><div class="k">Source étendue</div><div class="v" id="et-src">—</div><div class="s">mm²·sr</div></div>
       <div class="metric"><div class="k">Receiver étendue</div><div class="v" id="et-rx">—</div><div class="s">mm²·sr</div></div>
-      <div class="metric"><div class="k">Coupling</div><div class="v" id="et-coupling">—</div><div class="s">min(1, E_s/E_r)</div></div>
+      <div class="metric"><div class="k">Coupling</div><div class="v" id="et-coupling">—</div><div class="s">min(1, E_r/E_s)</div></div>
       <div class="metric"><div class="k">Max source area</div><div class="v" id="et-maxarea">—</div><div class="s">mm² for full coupling</div></div>
       <div class="metric"><div class="k">Lagrange invariant</div><div class="v" id="et-invariant">—</div><div class="s">n·y·u (mm·rad)</div></div>
     </div>
@@ -60,7 +61,7 @@ const description = 'Optical throughput calculator: étendue of a source and rec
     <h4>Étendue (throughput)</h4>
     <div class="formula">Ω = π · sin²u          (projected solid angle of a cone)
 E = A · Ω               (mm²·sr)
-coupling = min(1, E_source / E_receiver)</div>
+coupling = min(1, E_receiver / E_source)</div>
     <p>Étendue is conserved through lossless optics: no system can increase it, so coupling is limited by the smaller of the two. The Lagrange invariant n·y·u is the paraxial form of the same conservation law.</p>
   </div>
 </ToolLayout>

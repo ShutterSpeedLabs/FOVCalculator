@@ -283,10 +283,13 @@ export function lagrangeInvariant(n, yMm, uRad) {
   return n * yMm * uRad;
 }
 
-/** Coupling efficiency when an étendue source meets a receiver: min(1, E_src / E_rx). */
+/** Fraction of a uniform source's flux a receiver can accept: min(1, E_rx / E_src).
+ *  Étendue is conserved, so a receiver with less étendue than the source
+ *  can only collect that fraction of the light. */
 export function etendueCoupling(sourceEtendue, receiverEtendue) {
   if (!(receiverEtendue > 0)) return 0;
-  return Math.min(1, sourceEtendue / receiverEtendue);
+  if (!(sourceEtendue > 0)) return 1;
+  return Math.min(1, receiverEtendue / sourceEtendue);
 }
 
 /* ---------------- Diffraction & resolution ---------------- */
@@ -311,9 +314,9 @@ export function dawesArcsec(apertureMm, wavelengthUm = 0.55) {
   return apertureMm > 0 ? (116 / apertureMm) * (wavelengthUm / 0.55) : Infinity;
 }
 
-/** Diffraction cut-off spatial frequency (cycles/mm): 1 / λ(mm). */
-export function cutoffCyclesPerMm(wavelengthUm) {
-  return wavelengthUm > 0 ? 1000 / wavelengthUm : Infinity;
+/** Incoherent diffraction cut-off at the image plane (cycles/mm): 1 / (λ·N), λ in mm. */
+export function cutoffCyclesPerMm(wavelengthUm, fNumber) {
+  return wavelengthUm > 0 && fNumber > 0 ? 1000 / (wavelengthUm * fNumber) : Infinity;
 }
 
 /** Detector pixels across the Airy diameter. */

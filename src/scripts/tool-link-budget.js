@@ -2,14 +2,11 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { linkBudget, linkBudgetMaxRange, averagedSnr, unambiguousRangeKm, averagePowerW } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const fmt = (v, d = 2) => {
-  if (Number.isNaN(v)) return '—';
-  if (!Number.isFinite(v)) return v < 0 ? '-∞' : '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 
@@ -68,6 +65,15 @@ function render(sys) {
       fmt(averagedSnr(row.snr, navg), 1) + '</td><td>' +
       fmt(row.snrDb, 1) + '</td></tr>';
   }).join('');
+  const lbSpotArea = Math.PI * (r.spotM / 2) ** 2;
+  explain([
+    [fmt(base.divergenceMrad, 3) + ' mrad × ' + fmt(base.rangeKm, 2) + ' km', fmt(r.spotM, 3) + ' m'],
+    ['min(1, ' + fmt(base.targetSizeM, 2) + '² / ' + fmt(lbSpotArea, 3) + ' m²)', fmt(r.fill * 100, 1) + ' %'],
+    [fmt(base.powerW, 1) + ' W × ' + fmt(base.reflectivity, 2) + ' × ' + fmt(r.receiverArea * 1e4, 2) + ' cm² × ' + fmt(base.transmission, 2) + '² × ' + fmt(r.fill, 3) + ' / (π × ' + fmt(base.rangeKm * 1000, 0) + '² m²)', fmt(r.receivedW * 1e9, 4) + ' nW'],
+    [fmt(r.receivedW * 1e9, 4) + ' nW × ' + fmt(base.pulseNs, 1) + ' ns / (hc/' + fmt(base.wavelengthUm, 3) + ' µm) × ' + fmt(base.qe, 2), fmt(r.signalElectrons, 1) + ' e⁻'],
+    ['√(' + fmt(r.signalElectrons, 1) + ' + ' + fmt(base.darkCurrent * base.pulseNs * 1e-9, 4) + ' + ' + fmt(base.readNoise, 1) + '²) = ' + fmt(r.noiseElectrons, 2) + ' e⁻', 'SNR ' + fmt(r.snr, 2)],
+    [fmt(r.snr, 2) + ' × √' + navg, fmt(avgSnrValue, 1)],
+  ]);
 }
 
 const ids = ['lb-peak-power', 'lb-div', 'lb-target', 'lb-refl', 'lb-aperture', 'lb-trans', 'lb-qe', 'lb-pulse', 'lb-read', 'lb-dark', 'lb-snr-thresh', 'lb-prf', 'lb-navg', 'lb-wave'];

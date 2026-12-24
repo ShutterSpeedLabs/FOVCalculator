@@ -1,0 +1,80 @@
+---
+/* Engineering analysis on every ToolLayout page: requirements & margins,
+   sensitivity (tornado), Monte Carlo tolerance analysis and a 2-D trade
+   space. Generic: scripts/analysis.js drives the page's own inputs. */
+import Icon from './Icon.astro';
+interface Props { mode?: 'dom' | 'calc' }
+const { mode = 'dom' } = Astro.props;
+---
+<section class="panel analysis no-print" id="analysis" data-mode={mode} aria-labelledby="an-title">
+  <div class="panel-head">
+    <span class="panel-icon"><Icon name="chart" /></span>
+    <div><h2 class="panel-title" id="an-title">Engineering analysis</h2><p class="panel-sub">Requirements · sensitivity · Monte Carlo · trade space — on this tool's own model</p></div>
+  </div>
+
+  <div class="an-tabs" role="tablist" aria-label="Analysis type">
+    <button type="button" role="tab" id="an-tab-req" aria-controls="an-req" aria-selected="true">Requirements</button>
+    <button type="button" role="tab" id="an-tab-sens" aria-controls="an-sens" aria-selected="false" tabindex="-1">Sensitivity</button>
+    <button type="button" role="tab" id="an-tab-mc" aria-controls="an-mc" aria-selected="false" tabindex="-1">Monte Carlo</button>
+    <button type="button" role="tab" id="an-tab-trade" aria-controls="an-trade" aria-selected="false" tabindex="-1">Trade space</button>
+  </div>
+
+  <div role="tabpanel" id="an-req" aria-labelledby="an-tab-req" class="an-pane">
+    <p class="hint">Set the values this design must meet. Results cards show pass/fail and margin live; the status is kept in your project and in the design-review report.</p>
+    <div class="table-wrap"><table class="data an-req-table">
+      <thead><tr><th>Result</th><th>Must be</th><th>Limit</th><th>Current</th><th>Margin</th><th></th></tr></thead>
+      <tbody id="an-req-body"></tbody>
+    </table></div>
+    <button type="button" class="btn btn-sm" id="an-req-add">+ Add requirement</button>
+  </div>
+
+  <div role="tabpanel" id="an-sens" aria-labelledby="an-tab-sens" class="an-pane" hidden>
+    <div class="an-controls">
+      <label>Result <select class="field-input" id="an-sens-out"></select></label>
+      <label>Step <select class="field-input" id="an-sens-step"><option value="5">±5 %</option><option value="10" selected>±10 %</option><option value="20">±20 %</option></select></label>
+      <button type="button" class="btn btn-sm btn-primary" id="an-sens-run">Run sensitivity</button>
+    </div>
+    <div class="plot-wrap" id="an-sens-plot"></div>
+    <div class="table-wrap"><table class="data"><thead><tr><th>Input</th><th>Nominal</th><th>Result at −step</th><th>Result at +step</th><th>Elasticity</th></tr></thead><tbody id="an-sens-body"></tbody></table></div>
+    <p class="hint">Elasticity is the % change in the result per % change in the input (2 = the result scales with the square). Each input is changed on its own with all others at nominal.</p>
+  </div>
+
+  <div role="tabpanel" id="an-mc" aria-labelledby="an-tab-mc" class="an-pane" hidden>
+    <div class="an-controls">
+      <label>Result <select class="field-input" id="an-mc-out"></select></label>
+      <label>Samples <select class="field-input" id="an-mc-n"><option>200</option><option selected>500</option><option>1000</option><option>2000</option></select></label>
+      <label>Distribution <select class="field-input" id="an-mc-dist"><option value="normal" selected>Normal (± = 3σ)</option><option value="uniform">Uniform</option></select></label>
+      <label>Default tolerance <select class="field-input" id="an-mc-tol"><option value="1">±1 %</option><option value="2">±2 %</option><option value="5" selected>±5 %</option><option value="10">±10 %</option></select></label>
+    </div>
+    <details class="an-tols"><summary>Per-input tolerances</summary><div class="an-tol-grid" id="an-mc-tols"></div></details>
+    <div class="an-controls">
+      <label>Limit <select class="field-input" id="an-mc-op"><option value="">none</option><option value=">=">result ≥</option><option value="<=">result ≤</option></select></label>
+      <label><span class="sr-only">Limit value</span><input type="number" class="field-input" id="an-mc-limit" step="any" placeholder="limit value" /></label>
+      <button type="button" class="btn btn-sm btn-primary" id="an-mc-run">Run Monte Carlo</button>
+      <span class="hint" id="an-mc-progress" aria-live="polite"></span>
+    </div>
+    <div class="plot-wrap" id="an-mc-plot"></div>
+    <div class="summary-strip an-stats" id="an-mc-stats"></div>
+  </div>
+
+  <div role="tabpanel" id="an-trade" aria-labelledby="an-tab-trade" class="an-pane" hidden>
+    <div class="an-controls">
+      <label>X <select class="field-input" id="an-tx"></select></label>
+      <label>from <input type="number" class="field-input an-num" id="an-tx0" step="any" /></label>
+      <label>to <input type="number" class="field-input an-num" id="an-tx1" step="any" /></label>
+    </div>
+    <div class="an-controls">
+      <label>Y <select class="field-input" id="an-ty"></select></label>
+      <label>from <input type="number" class="field-input an-num" id="an-ty0" step="any" /></label>
+      <label>to <input type="number" class="field-input an-num" id="an-ty1" step="any" /></label>
+    </div>
+    <div class="an-controls">
+      <label>Result <select class="field-input" id="an-tout"></select></label>
+      <label>Grid <select class="field-input" id="an-tn"><option value="8">8 × 8</option><option value="12" selected>12 × 12</option><option value="16">16 × 16</option></select></label>
+      <button type="button" class="btn btn-sm btn-primary" id="an-trade-run">Run trade space</button>
+      <span class="hint" id="an-trade-progress" aria-live="polite"></span>
+    </div>
+    <div class="plot-wrap" id="an-trade-plot"></div>
+    <p class="hint">Cells that fail a requirement on this result are hatched. Click a cell to load that design.</p>
+  </div>
+</section>

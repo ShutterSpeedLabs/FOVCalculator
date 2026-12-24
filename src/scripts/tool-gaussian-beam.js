@@ -2,12 +2,10 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { rayleighRangeM, beamRadiusMm, divergenceMrad, peakIntensity, focusedWaistMm } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
-const fmt = (v, d = 3) => {
-  if (!Number.isFinite(v)) return '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 3) => formatNumber(v, d);
 
 let system = null;
 
@@ -39,6 +37,14 @@ function render(sys) {
     return '<tr><td>' + fmt(d, 2) + ' m</td><td>' + (zR > 0 ? (d / zR).toFixed(2) : '0') + '</td><td>' + fmt(r, 3) +
       '</td><td>' + fmt(2 * r, 3) + '</td><td>' + fmt(power / area, 3) + '</td></tr>';
   }).join('');
+  const gbWLens = beamRadiusMm(w0, system.focal / 1000, zR);
+  explain([
+    ['π × ' + fmt(w0, 3) + '² mm² / ' + fmt(wl, 3) + ' µm', Number.isFinite(zR) ? fmt(zR, 3) + ' m' : '∞'],
+    [fmt(w0, 3) + ' × √(1 + (' + fmt(z, 2) + ' / ' + fmt(zR, 3) + ')²)', fmt(w, 4) + ' mm'],
+    [fmt(wl, 3) + ' µm / (π × ' + fmt(w0, 3) + ' mm)', fmt(div, 4) + ' mrad'],
+    ['2 × ' + fmt(power, 3) + ' W / (π × ' + fmt(w0, 3) + '² mm²)', fmt(intensity, 3) + ' W/m²'],
+    [fmt(system.focal, 1) + ' mm × ' + fmt(wl, 3) + ' µm / (π × ' + fmt(gbWLens, 4) + ' mm)', fmt(focus, 5) + ' mm'],
+  ]);
 }
 
 initToolSettings('gaussian-beam', ['gb-w0', 'gb-z', 'gb-power']);

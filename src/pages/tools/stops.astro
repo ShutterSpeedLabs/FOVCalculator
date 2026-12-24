@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Stops, pupils & f-number calculator · FOVLab';
 const description = 'Aperture calculator: entrance pupil from focal length and f-number, working f-number at magnification, exact and paraxial numerical aperture, and relative irradiance.';
 ---
-<ToolLayout title={title} description={description} heading="Stops, pupils & f-number" sub="Entrance pupil · working f/# · numerical aperture · relative light">
+<ToolLayout title={title} description={description} heading="Stops, pupils & f-number" sub="Entrance pupil · working f/# · numerical aperture · relative light" explain={CORE_EXPLAIN['stops']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

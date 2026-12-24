@@ -2,12 +2,10 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { dataRate, storageGb, hoursToFillTb } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
-const fmt = (v, d = 2) => {
-  if (!Number.isFinite(v)) return '∞';
-  if (v !== 0 && (Math.abs(v) >= 10000 || Math.abs(v) < 0.01)) return v.toExponential(2);
-  return v.toFixed(d);
-};
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 
@@ -43,6 +41,12 @@ function render(sys) {
     ['Storage per hour', fmt(tbPerHour, 3) + ' TB/h'],
     ['Time to fill 1 TB', Number.isFinite(hoursToOneTb) ? hoursToOneTb.toFixed(2) + ' h' : '∞'],
   ].map(([k, v]) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>').join('');
+  explain([
+    [system.width + ' × ' + system.height + ' × ' + bitDepth + ' bit × ' + fmt(fps, 1) + ' fps', fmt(d.rawMbps, 2) + ' Mbps'],
+    [fmt(d.rawMbps, 2) + ' / ' + fmt(compression, 2) + ' × (1 + ' + fmt(overhead, 3) + ')', fmt(d.payloadMbps, 2) + ' Mbps'],
+    [fmt(d.payloadMbps, 2) + ' Mbps × ' + fmt(seconds, 0) + ' s / 8', fmt(storage, 2) + ' GB'],
+    [fmt(fps, 1) + ' fps × ' + fmt(seconds, 0) + ' s', frames.toLocaleString() + ' frames'],
+  ]);
 }
 
 initToolSettings('data-rate', ['dr-depth', 'dr-fps', 'dr-compression', 'dr-overhead', 'dr-duration']);

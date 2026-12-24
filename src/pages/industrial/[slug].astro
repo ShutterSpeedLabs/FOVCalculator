@@ -1,5 +1,6 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { INDUSTRIAL_EXPLAIN } from '../../lib/explain/industrial.js';
 
 interface Field {
   id: string; label: string; badge: string;
@@ -100,7 +101,7 @@ const TOOLS: ToolDef[] = [
       { id: 'ht-px', label: 'Total in pixels', sub: 'at System sampling' },
     ],
     plotTitle: 'Edge shift vs height offset', plotSub: 'Shift grows linearly with height',
-    tableTitle: 'Height sweep', columns: ['Height (mm)', 'Shift (mm)', 'Total (mm)'],
+    tableTitle: 'Height sweep', columns: ['Height (mm)', 'Shift (mm)', 'Tilt (mm)', 'Total (mm)'],
     formula: 'shift = h · sensorWidth / (2f)\ntilt error = feature · tan(tilt)',
     method: [
       'A feature above the nominal object plane is imaged with a slightly different magnification: at the edge of the field the lateral error is approximately h·(sensor half-width)/focal.',
@@ -126,7 +127,7 @@ const TOOLS: ToolDef[] = [
     tableTitle: 'ΔT sweep', columns: ['ΔT (K)', 'Expansion (µm)', 'ppm'],
     formula: 'ΔL = L · α · ΔT',
     method: [
-      'Linear thermal expansion: ΔL = L·α·ΔT with α in ppm/K. The pixel figure uses the System mm per pixel, so you can judge whether thermal drift is below or above your measurement resolution.',
+      'Linear thermal expansion: ΔL = L·α·ΔT with α in ppm/K. Compare the expansion with your mm per pixel (see the FOV solver) to judge whether thermal drift is below or above your measurement resolution.',
       'A 100 mm steel part changes by 11.7 µm per 10 K — often several pixels. Temperature-controlled inspection, low-expansion fixtures (Invar) or per-temperature calibration are the usual mitigations.',
     ],
   },
@@ -137,19 +138,20 @@ const TOOLS: ToolDef[] = [
     inputs: [
       { id: 'u-g', label: 'Group', badge: '#', min: -2, max: 9, step: 1, value: '2' },
       { id: 'u-e', label: 'Element', badge: '#', min: 1, max: 6, step: 1, value: '3' },
+      { id: 'u-mag', label: 'Optical magnification', badge: '×', min: 0.001, step: 0.1, value: '1' },
     ],
     metrics: [
       { id: 'u-lp', label: 'Line pairs / mm', sub: 'lp/mm' },
       { id: 'u-bar', label: 'Bar width', sub: 'µm' },
       { id: 'u-period', label: 'Line-pair period', sub: 'µm' },
-      { id: 'u-limit', label: 'Vs pixel Nyquist', sub: 'resolvable?' },
+      { id: 'u-limit', label: 'Pixels per bar', sub: 'on the sensor, at this magnification' },
     ],
     plotTitle: 'Bar width vs element', plotSub: 'Group shown; each element is ×2^(1/6) finer',
-    tableTitle: 'Elements of this group', columns: ['Element', 'lp/mm', 'Bar width (µm)', 'Period (µm)'],
-    formula: 'lp/mm = 2^(group + (element−1)/6)',
+    tableTitle: 'Elements of this group', columns: ['Element', 'lp/mm', 'Bar width (µm)', 'Px per bar', 'Verdict'],
+    formula: 'lp/mm = 2^(group + (element−1)/6)\npx per bar = bar width · m / pitch',
     method: [
       'The USAF 1951 target is defined by lp/mm = 2^(g + (e−1)/6): six elements per group, each finer by a factor 2^(1/6). The bar width is half the line-pair period.',
-      'To resolve an element you need roughly two detector pixels per bar, i.e. the bar width must exceed the pixel pitch. The table flags whether the element is above the pixel Nyquist frequency.',
+      'The bar width is defined on the target. On the sensor it is multiplied by the optical magnification, so a 1:1 relay and a 0.1× lens see very different elements. Nyquist needs at least one pixel per bar (two per line pair); two pixels per bar is a comfortable margin. Pitch comes from the System configuration.',
     ],
   },
   {
@@ -162,9 +164,9 @@ const TOOLS: ToolDef[] = [
       { id: 'tr-residual', label: 'Residual angle', badge: 'mrad', min: 0, step: 0.1, value: '1' },
     ],
     metrics: [
-      { id: 'tr-depth', label: '1-px depth', sub: 'mm of defocus at 0.5 depth' },
+      { id: 'tr-depth', label: '1-px depth', sub: 'mm of defocus each side of focus' },
       { id: 'tr-depth-total', label: 'Full 1-px range', sub: 'mm (near to far)' },
-      { id: 'tr-shift', label: 'Residual shift', sub: 'mm over that depth' },
+      { id: 'tr-shift', label: 'Residual shift', sub: 'µm over the 1-px depth' },
       { id: 'tr-angle', label: 'Cone half-angle', sub: 'mrad' },
     ],
     plotTitle: 'Blur vs defocus', plotSub: 'One pixel width is the useful telecentric range',
@@ -254,7 +256,7 @@ const TOOLS: ToolDef[] = [
       { id: 'lt-tri', label: 'Triangulation angle', badge: '°', min: 1, max: 89, step: 1, value: '30' },
     ],
     metrics: [
-      { id: 'lt-length', label: 'Line length', sub: 'mm at System range' },
+      { id: 'lt-length', label: 'Line length', sub: 'mm at the working distance' },
       { id: 'lt-height', label: 'Height per pixel', sub: 'µm' },
       { id: 'lt-lateral', label: 'Lateral per pixel', sub: 'µm' },
       { id: 'lt-mag', label: 'Aperture-side magnification', sub: 'f / WD' },
@@ -469,7 +471,7 @@ const TOOLS: ToolDef[] = [
     metrics: [
       { id: 'pol-dop', label: 'Degree of polarisation', sub: '0 = natural, 1 = fully polarised' },
       { id: 'pol-angle', label: 'Polarisation angle', sub: '° from 0°' },
-      { id: 'pol-cross', label: 'Crossed transmission', sub: 'fraction of glare removed' },
+      { id: 'pol-cross', label: 'Unpolarised fraction', sub: '1 − DoP: what a polariser cannot block' },
       { id: 'pol-contrast', label: 'Contrast ratio', sub: '(1+DoP)/(1−DoP)' },
     ],
     plotTitle: 'Intensity by analyser angle', plotSub: 'Four measurements feed the Stokes vector',
@@ -477,7 +479,7 @@ const TOOLS: ToolDef[] = [
     formula: 'S0 = (I0 + I45 + I90 + I135)/2\nS1 = I0 − I90, S2 = I45 − I135\nDoP = √(S1² + S2²)/S0',
     method: [
       'Four intensity measurements through a linear analyser at 0°, 45°, 90° and 135° determine the linear Stokes vector. The degree of polarisation is the polarised fraction and the angle is the direction of maximum transmission.',
-      'Crossing a polariser in front of the source suppresses the polarised part: the remaining transmission is (1 − DoP) for the glare component. For shiny or transparent parts this improves contrast without changing the geometry.',
+      'An analyser crossed to the polarisation angle blocks the polarised part of the light; the unpolarised fraction (1 − DoP) cannot be removed this way and half of it still passes. For specular glare (high DoP) this improves contrast a lot without changing the geometry.',
     ],
   },
   {
@@ -543,7 +545,7 @@ const TOOLS: ToolDef[] = [
       { id: 'rsel-pass', label: 'Current sensor', sub: 'meets the requirement' },
     ],
     plotTitle: 'Required megapixels vs feature size', plotSub: 'Falls as 1/feature²',
-    tableTitle: 'Feature sweep', columns: ['Feature (mm)', 'Required width (px)', 'Required MP'],
+    tableTitle: 'Feature sweep', columns: ['Feature (mm)', 'Required width (px)', 'Required MP', 'Current sensor OK'],
     formula: 'requiredPx = FOV / feature · pxPerFeature',
     method: [
       'To detect or measure a feature you need a minimum number of pixels across it: 2–3 px for reliable detection, more for dimensional measurement. Multiplying by the field of view gives the required sensor width; with the aspect ratio, the megapixels.',
@@ -564,14 +566,14 @@ const TOOLS: ToolDef[] = [
     metrics: [
       { id: 'def-px', label: 'Defect size', sub: 'pixels' },
       { id: 'def-area', label: 'Defect area', sub: 'pixels²' },
-      { id: 'def-snr', label: 'Defect SNR', sub: 'contrast · signal / noise' },
+      { id: 'def-snr', label: 'Defect SNR', sub: 'per-pixel SNR · √pixels (Rose)' },
       { id: 'def-ok', label: 'Detectable', sub: '≥3 px and SNR ≥ 5' },
     ],
     plotTitle: 'SNR vs defect size', plotSub: 'Bigger defects collect more signal',
     tableTitle: 'Defect sweep', columns: ['Defect (mm)', 'Pixels', 'SNR', 'Detectable'],
-    formula: 'px = defect / mmPerPx\nSNR = contrast · signal / noise',
+    formula: 'px = defect / mmPerPx,  N = px²\nSNR = contrast · min(1, N) · signal / noise · √max(1, N)',
     method: [
-      'A defect is detectable when it covers enough pixels to be distinguished from noise. The common rule of thumb is at least 3 pixels across and an SNR of 5 or more, where SNR is the contrast-modulated signal divided by the noise.',
+      'A defect is detectable when it covers enough pixels to be distinguished from noise. Following the Rose model, the per-pixel contrast SNR adds up over the N pixels the defect covers, growing as √N; a defect smaller than one pixel is diluted by the fraction of the pixel it fills. The rule of thumb used here is at least 3 pixels across and an integrated SNR of 5 or more.',
       'mm per pixel comes from the System pitch, focal length and working distance. Increasing integration time raises signal but also shot noise, so SNR improves only as √t - lighting and contrast usually matter more.',
     ],
   },
@@ -613,7 +615,7 @@ const TOOLS: ToolDef[] = [
       { id: 'cal-residmm', label: 'Residual', sub: 'mm per point' },
       { id: 'cal-repeatmm', label: 'Repeatability', sub: 'mm' },
       { id: 'cal-total', label: 'Total uncertainty', sub: 'mm (RSS)' },
-      { id: 'cal-ppm', label: 'Relative', sub: 'ppm of mm/px' },
+      { id: 'cal-px', label: 'Total in pixels', sub: 'uncertainty / mm per pixel' },
     ],
     plotTitle: 'Contribution by source', plotSub: 'Residual is divided by the number of points',
     tableTitle: 'Points sweep', columns: ['Points', 'Residual term (mm)', 'Total (mm)'],
@@ -628,22 +630,23 @@ const TOOLS: ToolDef[] = [
     description: 'Repeatability and reproducibility combined into % of tolerance, number of distinct categories and a verdict.',
     heading: 'Gauge R&R', sub: 'Repeatability · reproducibility → % tolerance and ndc',
     inputs: [
-      { id: 'grr-repeat', label: 'Repeatability', badge: 'mm', min: 0, step: 0.001, value: '0.005' },
-      { id: 'grr-repro', label: 'Reproducibility', badge: 'mm', min: 0, step: 0.001, value: '0.003' },
-      { id: 'grr-tol', label: 'Tolerance', badge: 'mm', min: 0.0001, step: 0.001, value: '0.05' },
+      { id: 'grr-repeat', label: 'Repeatability σ (EV)', badge: 'mm', min: 0, step: 0.001, value: '0.005' },
+      { id: 'grr-repro', label: 'Reproducibility σ (AV)', badge: 'mm', min: 0, step: 0.001, value: '0.003' },
+      { id: 'grr-tol', label: 'Tolerance width', badge: 'mm', min: 0.0001, step: 0.001, value: '0.05' },
+      { id: 'grr-pv', label: 'Part variation σ', badge: 'mm', min: 0, step: 0.001, value: '0.02' },
     ],
     metrics: [
-      { id: 'grr-value', label: 'GRR', sub: 'mm combined' },
-      { id: 'grr-pct', label: '% of tolerance', sub: 'GRR / tolerance' },
-      { id: 'grr-ndc', label: 'Distinct categories', sub: 'ndc, aim ≥ 5' },
-      { id: 'grr-verdict', label: 'Verdict', sub: '<10% excellent, <30% ok' },
+      { id: 'grr-value', label: 'GRR σ', sub: 'mm, √(EV² + AV²)' },
+      { id: 'grr-pct', label: '% of tolerance', sub: '6·GRR / tolerance' },
+      { id: 'grr-ndc', label: 'Distinct categories', sub: 'ndc = 1.41·PV/GRR, aim ≥ 5' },
+      { id: 'grr-verdict', label: 'Verdict', sub: '<10% excellent, ≤30% conditional' },
     ],
     plotTitle: 'GRR vs tolerance', plotSub: 'Lower is better; the bands are the usual acceptance limits',
     tableTitle: 'Tolerance sweep', columns: ['Tolerance (mm)', '% tolerance', 'ndc', 'Verdict'],
-    formula: 'GRR = √(repeat² + repro²)\nndc ≈ 1.41 · tolerance / GRR',
+    formula: 'GRR = √(EV² + AV²)\n%Tol = 6 · GRR / tolerance\nndc = ⌊1.41 · PV / GRR⌋',
     method: [
-      'Gauge R&R separates the measurement system variation into repeatability (same operator, same part) and reproducibility (different operators or setups), combined in quadrature. Expressing it as a percentage of the part tolerance is the standard acceptance test.',
-      'A common rule is <10% excellent, 10–30% acceptable (improve if possible) and >30% unusable. ndc estimates how many distinct part categories the gauge can resolve; below 5 it cannot reliably distinguish good from bad parts.',
+      'Gauge R&R separates the measurement system variation into repeatability (equipment variation, EV: same operator, same part) and reproducibility (appraiser variation, AV: different operators or setups), combined in quadrature. Enter them as 1σ standard deviations. Following AIAG MSA, the 6σ study variation is compared with the tolerance width.',
+      'The AIAG rule is <10% acceptable, 10–30% conditionally acceptable depending on the application, and >30% unacceptable. ndc compares the part-to-part variation (PV, 1σ) with the gauge: below 5 the gauge cannot reliably separate parts. Some organisations use 5.15σ instead of 6σ (older editions).',
     ],
   },
   {
@@ -685,14 +688,14 @@ const TOOLS: ToolDef[] = [
     metrics: [
       { id: 'roi-saved', label: 'Saved per part', sub: 'seconds' },
       { id: 'roi-annual', label: 'Annual saving', sub: '' },
-      { id: 'roi-payback', label: 'Payback', sub: 'hours of inspection' },
-      { id: 'roi-net', label: 'Net first year', sub: 'saving − setup labour' },
+      { id: 'roi-payback', label: 'Payback', sub: 'months at this volume' },
+      { id: 'roi-net', label: 'Net first year', sub: 'saving − system − setup labour' },
     ],
     plotTitle: 'Annual saving vs parts per year', plotSub: 'Linear in volume once the system is paid off',
-    tableTitle: 'Volume sweep', columns: ['Parts/year', 'Annual saving', 'Payback (h)'],
-    formula: 'saved = manual − auto\npayback = systemCost / hourlySaving + setupHours',
+    tableTitle: 'Volume sweep', columns: ['Parts/year', 'Annual saving', 'Payback (parts)', 'Payback (months)'],
+    formula: 'saving/part = (manual − auto)/3600 · labourRate\ninvestment = system + setupHours · labourRate\npayback = investment / annual saving',
     method: [
-      'Automation saves the difference between manual and automated inspection time, valued at the labour rate. Payback is the system cost divided by the hourly saving, plus the engineering setup time.',
+      'Automation saves the difference between manual and automated inspection time, valued at the labour rate. The investment is the system cost plus the setup labour; payback is that investment divided by the saving, expressed both in parts inspected and in months at the stated annual volume.',
       'This is a simple model: it ignores scrap reduction, quality escapes, financing and maintenance. Those often dominate the decision, so treat the payback as a floor rather than the full business case.',
     ],
   },
@@ -714,7 +717,7 @@ export function getStaticPaths() {
 const { slug } = Astro.props as { slug: string };
 const tool = TOOLS.find((t) => t.slug === slug)!;
 ---
-<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub}>
+<ToolLayout title={tool.title} description={tool.description} heading={tool.heading} sub={tool.sub} section={{ href: 'industrial/', label: 'All industrial tools' }} explain={INDUSTRIAL_EXPLAIN[slug as keyof typeof INDUSTRIAL_EXPLAIN]}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

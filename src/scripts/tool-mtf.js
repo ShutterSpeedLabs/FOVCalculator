@@ -3,6 +3,8 @@ import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { diffractionCutoff, mtfBudget, mtfCrossing, mtfCurve, angleToImageFrequency } from '../lib/tools.js';
 import { inputNumber as num } from '../lib/inputs.js';
+import { explain } from './explain.js';
+import { formatNumber as fmt } from '../lib/format.js';
 
 let system = null;
 
@@ -91,6 +93,16 @@ function render(sys) {
     const b = mtfBudget(c, Math.min(nu, cutoff));
     return '<tr><td>' + name + '</td><td>' + nu.toFixed(3) + '</td><td>' + angleToImageFrequency(nu, c.focalMm).toFixed(1) + '</td><td>' + b.total.toFixed(3) + '</td><td>' + b.diffraction.toFixed(3) + '</td><td>' + b.detector.toFixed(3) + '</td><td>' + b.motion.toFixed(3) + '</td></tr>';
   }).join('');
+  const mtfMotion = mtfBudget(c, nyq).motion;
+  explain([
+    [fmt(c.pitchUm, 2) + ' µm / ' + fmt(c.focalMm, 1) + ' mm', fmt(c.ifovMrad, 4) + ' mrad'],
+    ['1 / (2 × ' + fmt(c.ifovMrad, 4) + ' mrad)', fmt(nyq, 3) + ' cy/mrad'],
+    [fmt(c.focalMm, 1) + ' mm / (' + fmt(c.fNumber, 2) + ' × ' + fmt(c.wavelengthUm, 2) + ' µm)', fmt(cutoff, 3) + ' cy/mrad'],
+    ['v = ' + fmt(nyq, 3) + ' / ' + fmt(cutoff, 3) + ' = ' + fmt(Math.min(1, nyq / cutoff), 3), fmt(atNyq.diffraction, 3)],
+    ['sinc(π × ' + fmt(nyq, 3) + ' × ' + fmt(c.ifovMrad, 4) + ' × ' + fmt(c.fillFactor, 2) + ')', fmt(atNyq.detector, 3)],
+    [fmt(atNyq.diffraction, 3) + ' × ' + fmt(atNyq.detector, 3) + ' × ' + fmt(mtfMotion, 3), fmt(atNyq.total, 3)],
+    ['2.44 × ' + fmt(c.wavelengthUm, 2) + ' µm × ' + fmt(c.fNumber, 2) + ' / ' + fmt(c.pitchUm, 2) + ' µm', fmt(airyPx, 2) + ' px'],
+  ]);
 }
 
 initToolSettings('mtf', ['mtf-fnumber', 'mtf-fill', 'mtf-blur']);

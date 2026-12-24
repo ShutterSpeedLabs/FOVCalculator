@@ -2,8 +2,10 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { imageDistance, magnification, imageHeight } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 
@@ -33,6 +35,12 @@ function render(sys) {
     const hi = Number.isFinite(mag) ? imageHeight(mag, hM * 1000) : Infinity;
     return '<tr><td>' + d + ' m</td><td>' + fmt(spMm, 2) + '</td><td>' + fmt(mag, 4) + '</td><td>' + fmt(hi, 3) + '</td></tr>';
   }).join('');
+  explain([
+    [fmt(f, 1) + ' × ' + fmt(s, 0) + ' / (' + fmt(s, 0) + ' − ' + fmt(f, 1) + ')', fmt(sp, 3) + ' mm'],
+    [fmt(f, 1) + ' / (' + fmt(s, 0) + ' − ' + fmt(f, 1) + ')', fmt(m, 5) + '×'],
+    [fmt(m, 5) + ' × ' + fmt(hM * 1000, 1) + ' mm', Number.isFinite(m) ? fmt(imageHeight(m, hM * 1000), 3) + ' mm' : '∞'],
+    [fmt(s, 0) + ' + ' + fmt(sp, 3) + ' mm', Number.isFinite(sp) ? fmt(s + sp, 1) + ' mm' : '∞'],
+  ]);
 }
 
 initToolSettings('lens', ['lens-object', 'lens-height']);

@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Sensor format & coverage calculator · FOVLab';
 const description = 'Sensor format calculator: physical sensor size from resolution and pitch, diagonal, area, megapixels, aspect ratio, image-circle coverage and field of view.';
 ---
-<ToolLayout title={title} description={description} heading="Sensor format & coverage" sub="Physical size · diagonal · image circle · field of view">
+<ToolLayout title={title} description={description} heading="Sensor format & coverage" sub="Physical size · diagonal · image circle · field of view" explain={CORE_EXPLAIN['sensor']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

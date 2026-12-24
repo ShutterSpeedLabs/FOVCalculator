@@ -160,8 +160,43 @@ export function srfAverage(dT, hCurve, vCurve) {
   return isFinite(h) && isFinite(v) ? Math.sqrt(h * v) : NaN;
 }
 
-/* MRTDav(ν): invert the geometric-mean SRF (Annex B step 6) */
-export function mrtdAverage(nu, hCurve, vCurve) {
+/**
+ * Fast exact MRTDav for a pair of curves (Annex B step 6).
+ * In log–log space both SRF curves are piecewise linear, so log SRFav = ½(log SRFh + log SRFv)
+ * is piecewise linear with breakpoints at the union of the measured ΔT values. Tabulating it
+ * there and interpolating the inverse reproduces the bisection exactly, without iterating.
+ * The ΔT domain is clamped to [min/100, max·100] like the reference bisection.
+ */
+export function makeMrtdAverage(hCurve, vCurve) {
+  const h = sortedCurve(hCurve);
+  const v = sortedCurve(vCurve);
+  if (h.length < 2 || v.length < 2) return () => NaN;
+  const hx = h.map((p) => p.dt), hy = h.map((p) => p.nu);
+  const vx = v.map((p) => p.dt), vy = v.map((p) => p.nu);
+  const dts = [...hx, ...vx];
+  const lo = Math.min(...dts) / 100;
+  const hi = Math.max(...dts) * 100;
+  const nodes = [...new Set([lo, ...dts, hi])].sort((a, b) => a - b);
+  const srfs = [];
+  const keep = [];
+  for (const dt of nodes) {
+    const sv = Math.sqrt(logInterp(hx, hy, dt) * logInterp(vx, vy, dt));
+    if (!isFinite(sv)) return () => NaN;
+    if (srfs.length && sv <= srfs[srfs.length - 1]) continue; // keep the inverse single-valued
+    srfs.push(sv);
+    keep.push(dt);
+  }
+  if (srfs.length < 2) return () => NaN;
+  return (nu) => {
+    if (!(nu >= 0)) return NaN;
+    if (nu <= srfs[0]) return keep[0]; // includes ν = 0 (zero range), like the bisection
+    if (nu >= srfs[srfs.length - 1]) return keep[keep.length - 1];
+    return logInterp(srfs, keep, nu);
+  };
+}
+
+/* MRTDav(ν): invert the geometric-mean SRF (Annex B step 6) — reference bisection */
+export function mrtdAverageBisection(nu, hCurve, vCurve) {
   const c = sortedCurve(hCurve.concat(vCurve));
   if (c.length < 2) return NaN;
   const dts = c.map((p) => p.dt);
@@ -177,9 +212,14 @@ export function mrtdAverage(nu, hCurve, vCurve) {
   return Math.sqrt(lo * hi);
 }
 
+/* MRTDav(ν) for one frequency (builds the fast evaluator; reuse makeMrtdAverage in loops). */
+export function mrtdAverage(nu, hCurve, vCurve) {
+  return makeMrtdAverage(hCurve, vCurve)(nu);
+}
+
 /* Solve STANAG intersection: ΔT(R)=ΔT₀·e^(−σR) with MRTDav(n·R/H) */
-export function stanagRange(H, n, sigma, dt0, hCurve, vCurve) {
-  const f = (R) => dt0 * Math.exp(-sigma * R) - mrtdAverage((n * R) / H, hCurve, vCurve);
+export function stanagRange(H, n, sigma, dt0, hCurve, vCurve, mrtdFn = makeMrtdAverage(hCurve, vCurve)) {
+  const f = (R) => dt0 * Math.exp(-sigma * R) - mrtdFn((n * R) / H);
   let lo = 0;
   let hi = 0.01;
   let found = false;
@@ -281,11 +321,17 @@ export function compute(input) {
     return curveCache.get(focal);
   };
 
+  const evaluators = new Map();
+  const evaluatorFor = (focal, c) => {
+    if (!evaluators.has(focal)) evaluators.set(focal, makeMrtdAverage(c.h, c.v));
+    return evaluators.get(focal);
+  };
+
   function rangeKm(target, task, p, o) {
     const n = px(task, p);
     if (isStanag) {
       const c = curvesForFocal(o.f);
-      return stanagRange(target.cd, lp(task, p), sigma || 0, dt0, c.h, c.v);
+      return stanagRange(target.cd, lp(task, p), sigma || 0, dt0, c.h, c.v, evaluatorFor(o.f, c));
     }
     return target.cd / (n * o.ifovRad) / 1000;
   }
@@ -313,9 +359,9 @@ export function compute(input) {
   const rec = TASKS_STANAG.dri[1];
   const idn = TASKS_STANAG.dri[2];
   const stanagReport = {
-    detection: stanagRange(refTarget.cd, lp(det, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v),
-    recognition: stanagRange(refTarget.cd, lp(rec, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v),
-    identification: stanagRange(refTarget.cd, lp(idn, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v),
+    detection: stanagRange(refTarget.cd, lp(det, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v, evaluatorFor(reportFocal.f, reportCurves)),
+    recognition: stanagRange(refTarget.cd, lp(rec, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v, evaluatorFor(reportFocal.f, reportCurves)),
+    identification: stanagRange(refTarget.cd, lp(idn, '50'), sigma || 0, dt0, reportCurves.h, reportCurves.v, evaluatorFor(reportFocal.f, reportCurves)),
   };
 
   const firstCurves = reportCurves;

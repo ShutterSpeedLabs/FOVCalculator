@@ -2,6 +2,9 @@
 import BaseLayout from './BaseLayout.astro';
 import SystemPanel from '../components/SystemPanel.astro';
 import Icon from '../components/Icon.astro';
+import Explain, { type ExplainStep } from '../components/Explain.astro';
+import TeachPanel from '../components/TeachPanel.astro';
+import Analysis from '../components/Analysis.astro';
 import { BASE as base } from '../lib/url.js';
 
 interface Props {
@@ -9,8 +12,12 @@ interface Props {
   description: string;
   heading: string;
   sub: string;
+  /** Section index this tool belongs to, relative to the site base. */
+  section?: { href: string; label: string };
+  /** Step-by-step working, typeset at build time and filled in at runtime. */
+  explain?: ExplainStep[];
 }
-const { title, description, heading, sub } = Astro.props;
+const { title, description, heading, sub, section = { href: 'tools/', label: 'All tools' }, explain } = Astro.props;
 ---
 <BaseLayout title={title} description={description}>
   <main id="main" class="page">
@@ -19,15 +26,50 @@ const { title, description, heading, sub } = Astro.props;
         <h1>{heading}</h1>
         <p>{sub}</p>
       </div>
-      <div class="page-meta"><a href={base + 'tools/'}>All tools</a> · <a href={base}>Calculator</a></div>
+      <div class="page-meta"><a href={base + section.href}>{section.label}</a> · <a href={base}>Calculator</a></div>
     </div>
     <div class="layout">
       <aside class="console no-print" aria-label="Input parameters">
         <SystemPanel />
         <slot name="inputs" />
+        <TeachPanel />
       </aside>
       <div class="dashboard">
+        <section class="panel teach-banner no-print" id="teach-banner" hidden aria-labelledby="teach-banner-title">
+          <div class="teach-banner-text">
+            <h2 class="panel-title" id="teach-banner-title">Assignment</h2>
+            <p>Work out each result from the givens on the left, type your answers in the boxes and press <strong>Check</strong>. Answers within <span id="teach-tol-note">±2 %</span> count as correct. <span id="teach-lock-note"></span></p>
+            <p class="teach-score" id="teach-score" aria-live="polite"></p>
+          </div>
+          <div class="teach-banner-actions">
+            <button type="button" class="btn btn-primary" id="teach-check">Check answers</button>
+            <button type="button" class="btn" id="teach-reveal">Reveal solution</button>
+          </div>
+        </section>
+        <div class="ab-bar no-print" id="ab-bar">
+          <button type="button" class="btn btn-sm" id="ab-pin" title="Freeze the current inputs and results as design A, then change inputs to compare">Pin as A</button>
+          <span class="hint" id="ab-status">Compare two designs: pin this one as A, then change any input.</span>
+        </div>
+        <section class="panel ab-panel" id="ab-panel" hidden aria-labelledby="ab-title">
+          <div class="panel-head">
+            <div><h2 class="panel-title" id="ab-title">A / B comparison</h2><p class="panel-sub">A is pinned · B follows the current inputs</p></div>
+            <div class="ab-actions">
+              <button type="button" class="btn btn-sm" id="ab-restore" title="Put design A's inputs back">Restore A</button>
+              <button type="button" class="btn btn-sm" id="ab-swap" title="Pin the current design as A">Pin B as A</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="ab-clear">Clear</button>
+            </div>
+          </div>
+          <div class="table-wrap" tabindex="0">
+            <table class="data ab-table">
+              <thead><tr><th>Result</th><th>A</th><th>B</th><th>Change</th></tr></thead>
+              <tbody id="ab-results"></tbody>
+            </table>
+          </div>
+          <p class="hint" id="ab-inputs"></p>
+        </section>
         <slot name="results" />
+        <Analysis />
+        {explain && explain.length > 0 && <Explain steps={explain} />}
         <section class="panel method">
           <details>
             <summary><Icon name="book" /> Method &amp; assumptions</summary>
@@ -38,3 +80,9 @@ const { title, description, heading, sub } = Astro.props;
     </div>
   </main>
 </BaseLayout>
+
+<script>
+  import '../scripts/teach.js';
+  import '../scripts/compare.js';
+  import '../scripts/analysis.js';
+</script>

@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { BASE as base } from '../lib/url.js';
+
+const title = 'Design-review report · FOVLab';
+const description = 'Generate a design-review report from your FOVLab workspace: System configuration, requirement compliance and every tool’s inputs and results, as PDF or Word.';
+---
+<BaseLayout title={title} description={description} path="report/" schema="webpage">
+  <main id="main" class="page">
+    <div class="page-head no-print">
+      <div>
+        <h1>Design-review report</h1>
+        <p>Built from your current workspace: the System configuration, requirements and the latest results of every tool you have used.</p>
+      </div>
+      <div class="page-meta"><a href={base + 'tools/'}>All tools</a> · <a href={base}>Calculator</a></div>
+    </div>
+
+    <div class="layout report-layout">
+      <aside class="console no-print" aria-label="Report settings">
+        <details class="group" open>
+          <summary><span class="group-num">DOC</span><div><h2 class="group-title">Cover</h2><p class="group-sub">Shown at the top of the report</p></div></summary>
+          <div class="group-body">
+            <div class="field"><label class="field-label" for="rp-title"><span>Title</span></label><input class="field-input rp-meta" id="rp-title" value="EO/IR system design review" /></div>
+            <div class="field"><label class="field-label" for="rp-system"><span>Project / system</span></label><input class="field-input rp-meta" id="rp-system" placeholder="e.g. Border surveillance camera" /></div>
+            <div class="input-grid">
+              <div class="field"><label class="field-label" for="rp-author"><span>Author</span></label><input class="field-input rp-meta" id="rp-author" /></div>
+              <div class="field"><label class="field-label" for="rp-rev"><span>Revision</span></label><input class="field-input rp-meta" id="rp-rev" value="A" /></div>
+            </div>
+            <div class="field"><label class="field-label" for="rp-notes"><span>Assumptions & notes</span></label><textarea class="field-input rp-meta" id="rp-notes" rows="5" placeholder="Operating conditions, open issues, decisions…"></textarea></div>
+          </div>
+        </details>
+        <details class="group" open>
+          <summary><span class="group-num">INC</span><div><h2 class="group-title">Sections</h2><p class="group-sub">Tools with saved results</p></div></summary>
+          <div class="group-body">
+            <div class="tool-row rp-select"><button type="button" class="btn" id="rp-all">Select all</button><button type="button" class="btn" id="rp-none">Select none</button></div>
+            <div class="rp-tools" id="rp-tools"></div>
+          </div>
+        </details>
+        <div class="rp-actions">
+          <button type="button" class="btn btn-primary btn-block" id="rp-print"><Icon name="print" /> Print / save as PDF</button>
+          <button type="button" class="btn btn-block" id="rp-word"><Icon name="doc" /> Download Word (.doc)</button>
+        </div>
+      </aside>
+
+      <div class="dashboard">
+        <article class="report-doc" id="report-doc" aria-live="polite"></article>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { TOOLS, categoryLabel } from '../lib/catalog.js';
+  import { BASE } from '../lib/url.js';
+  import { normalizeSystem, SYSTEM_DEFAULTS } from '../lib/system.js';
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
+  const read = (key: string) => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
+  const META_KEY = 'fov-report-meta';
+  const SEL_KEY = 'fov-report-exclude';
+
+  type Snap = { title: string; path: string; at: string; system: Record<string, number> | null; inputs: { name: string; value: string; unit: string }[]; results: { name: string; value: string }[]; requirements: { metric: string; op: string; value: string; current: string; pass: boolean | null; margin: number | null }[] };
+
+  const system = normalizeSystem({ ...SYSTEM_DEFAULTS, ...(read('fov-system') ?? {}) });
+  const results: Record<string, Snap> = read('fov-results') ?? {};
+  const order = new Map(TOOLS.map((t, i) => [t.path, i]));
+  const snaps = Object.values(results).filter((s) => s && order.has(s.path)).sort((a, b) => order.get(a.path)! - order.get(b.path)!);
+  let excluded = new Set<string>(read(SEL_KEY) ?? []);
+
+  // Cover fields persist between visits.
+  const meta = read(META_KEY) ?? {};
+  document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('.rp-meta').forEach((el) => {
+    if (meta[el.id] != null) el.value = meta[el.id];
+    el.addEventListener('input', () => { meta[el.id] = el.value; localStorage.setItem(META_KEY, JSON.stringify(meta)); render(); });
+  });
+
+  const sameSystem = (s: Snap) => !s.system || ['width', 'height', 'pitch', 'focal', 'wavelength', 'range'].every((k) => Number(s.system![k]) === Number((system as Record<string, number>)[k]));
+  const pct = (m: number | null) => (m == null || !Number.isFinite(m) ? '—' : (m >= 0 ? '+' : '') + (m * 100).toFixed(1) + ' %');
+
+  function toolList() {
+    $('rp-tools').innerHTML = snaps.length
+      ? snaps.map((s) => '<label class="teach-check"><input type="checkbox" data-path="' + esc(s.path) + '"' + (excluded.has(s.path) ? '' : ' checked') + '> ' + esc(s.title) + '</label>').join('')
+      : '<p class="hint">No tool results yet. Open any tool — its latest inputs and results are kept automatically.</p>';
+  }
+
+  function reportHtml() {
+    const included = snaps.filter((s) => !excluded.has(s.path));
+    const reqs = included.flatMap((s) => s.requirements.map((r) => ({ ...r, tool: s.title })));
+    const pass = reqs.filter((r) => r.pass === true).length;
+    const fail = reqs.filter((r) => r.pass === false).length;
+    const ifov = (system.pitch / system.focal);
+    const hfov = 2 * Math.atan((system.width * system.pitch / 1000) / (2 * system.focal)) * 180 / Math.PI;
+    const vfov = 2 * Math.atan((system.height * system.pitch / 1000) / (2 * system.focal)) * 180 / Math.PI;
+    const m = (id: string) => esc(($(id) as HTMLInputElement).value);
+    let h = '<header class="rp-cover"><p class="eyebrow">FOVLab design review</p><h1>' + m('rp-title') + '</h1>' +
+      '<p class="rp-sub">' + (m('rp-system') || 'Untitled system') + '</p>' +
+      '<table class="rp-kv"><tr><th>Author</th><td>' + (m('rp-author') || '—') + '</td><th>Revision</th><td>' + (m('rp-rev') || '—') + '</td><th>Date</th><td>' + esc(new Date().toLocaleDateString()) + '</td></tr></table></header>';
+
+    h += '<section><h2>1. System configuration</h2><table class="data rp-table"><tbody>' +
+      [['Array', system.width + ' × ' + system.height + ' px'], ['Pixel pitch', system.pitch + ' µm'], ['Focal length', system.focal + ' mm'], ['Wavelength', system.wavelength + ' µm'], ['Reference range', system.range + ' km'],
+        ['IFOV', ifov.toFixed(4) + ' mrad'], ['Field of view', hfov.toFixed(2) + '° × ' + vfov.toFixed(2) + '°'], ['Sensor size', (system.width * system.pitch / 1000).toFixed(2) + ' × ' + (system.height * system.pitch / 1000).toFixed(2) + ' mm']]
+        .map(([k, v]) => '<tr><th>' + k + '</th><td>' + esc(v) + '</td></tr>').join('') + '</tbody></table></section>';
+
+    h += '<section><h2>2. Requirement compliance</h2>' + (reqs.length
+      ? '<p class="rp-verdict ' + (fail ? 'bad' : 'ok') + '">' + pass + ' of ' + reqs.length + ' requirements met' + (fail ? ' · ' + fail + ' not met' : '') + '</p>' +
+        '<table class="data rp-table"><thead><tr><th>Tool</th><th>Result</th><th>Requirement</th><th>Current</th><th>Margin</th><th>Status</th></tr></thead><tbody>' +
+        reqs.map((r) => '<tr><td>' + esc(r.tool) + '</td><td>' + esc(r.metric) + '</td><td>' + (r.op === '<=' ? '≤ ' : '≥ ') + esc(r.value) + '</td><td>' + esc(r.current) + '</td><td>' + pct(r.margin) + '</td><td class="' + (r.pass ? 'ab-up' : r.pass === false ? 'ab-down' : '') + '">' + (r.pass ? 'PASS' : r.pass === false ? 'FAIL' : 'n/a') + '</td></tr>').join('') + '</tbody></table>'
+      : '<p class="hint">No requirements set. Add them in the Engineering analysis panel of any tool.</p>') + '</section>';
+
+    h += '<section><h2>3. Analyses</h2>' + (included.length ? '' : '<p class="hint">No tool sections selected.</p>');
+    included.forEach((s, i) => {
+      const tool = TOOLS.find((t) => t.path === s.path);
+      h += '<div class="rp-tool"><h3>3.' + (i + 1) + ' ' + esc(s.title) + '</h3><p class="rp-meta-line">' + esc(tool ? categoryLabel(tool.category) : '') + ' · evaluated ' + esc(s.at ? new Date(s.at).toLocaleString() : '—') +
+        ' · <a href="' + esc(BASE + s.path) + '">open tool</a></p>' +
+        (sameSystem(s) ? '' : '<p class="rp-warn">⚠ Computed with a different System configuration than section 1 — open the tool to refresh.</p>') +
+        '<div class="rp-cols"><table class="data rp-table"><thead><tr><th colspan="2">Inputs</th></tr></thead><tbody>' +
+        s.inputs.map((x) => '<tr><td>' + esc(x.name) + '</td><td>' + esc(x.value) + (x.unit ? ' ' + esc(x.unit) : '') + '</td></tr>').join('') + '</tbody></table>' +
+        '<table class="data rp-table"><thead><tr><th colspan="2">Results</th></tr></thead><tbody>' +
+        s.results.map((x) => '<tr><td>' + esc(x.name) + '</td><td><strong>' + esc(x.value) + '</strong></td></tr>').join('') + '</tbody></table></div></div>';
+    });
+    h += '</section>';
+    const notes = ($('rp-notes') as HTMLTextAreaElement).value.trim();
+    h += '<section><h2>4. Assumptions & notes</h2>' + (notes ? '<p class="rp-notes">' + esc(notes).replace(/\n/g, '<br>') + '</p>' : '<p class="hint">None recorded.</p>') +
+      '<p class="hint">Models and references: ' + esc(window.location.origin + BASE) + 'method/. Results are engineering estimates from first-order models; confirm critical values by measurement or a full simulation.</p></section>';
+    return h;
+  }
+
+  function render() { $('report-doc').innerHTML = reportHtml(); }
+
+  $('rp-tools').addEventListener('change', (e) => {
+    const box = e.target as HTMLInputElement;
+    if (!box.dataset.path) return;
+    if (box.checked) excluded.delete(box.dataset.path); else excluded.add(box.dataset.path);
+    localStorage.setItem(SEL_KEY, JSON.stringify([...excluded]));
+    render();
+  });
+  $('rp-all').addEventListener('click', () => { excluded = new Set(); localStorage.setItem(SEL_KEY, '[]'); toolList(); render(); });
+  $('rp-none').addEventListener('click', () => { excluded = new Set(snaps.map((s) => s.path)); localStorage.setItem(SEL_KEY, JSON.stringify([...excluded])); toolList(); render(); });
+  $('rp-print').addEventListener('click', () => window.print());
+  $('rp-word').addEventListener('click', () => {
+    const css = 'body{font-family:Calibri,Arial,sans-serif;font-size:10.5pt}table{border-collapse:collapse;margin:4pt 0 10pt}th,td{border:1px solid #bbb;padding:3pt 6pt;text-align:left;vertical-align:top}h1{font-size:20pt}h2{font-size:14pt;border-bottom:1px solid #333}h3{font-size:12pt}.hint,.rp-meta-line{color:#555}.ab-up{color:#060}.ab-down{color:#b00}.rp-warn{color:#a60}';
+    const html = '<html><head><meta charset="utf-8"><title>' + esc(($('rp-title') as HTMLInputElement).value) + '</title><style>' + css + '</style></head><body>' + reportHtml() + '</body></html>';
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (($('rp-system') as HTMLInputElement).value || 'fovlab-design-review').replace(/[^\w.-]+/g, '-').toLowerCase() + '.doc';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  toolList();
+  render();
+</script>

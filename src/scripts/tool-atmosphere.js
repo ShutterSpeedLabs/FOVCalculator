@@ -2,6 +2,8 @@ import { initSystemPanel } from './system-panel.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { extinctionFromVisibility, transmission, rangeForTransmission, attenuationDb } from '../lib/tools.js';
+import { explain } from './explain.js';
+import { formatNumber as fmt } from '../lib/format.js';
 
 
 let system = null;
@@ -68,6 +70,13 @@ function render(sys) {
   }).join('');
 
   plotTau(sigma, system.range, targetTau);
+  const atmTarget = rangeForTransmission(sigma, targetTau);
+  explain([
+    ['3.912 / ' + fmt(vis, 2) + ' km', fmt(sigma, 4) + ' km⁻¹'],
+    ['e^(−' + fmt(sigma, 4) + ' × ' + fmt(system.range, 2) + ')', fmt(tau, 4)],
+    ['−10 × log₁₀(' + fmt(tau, 4) + ')', isFinite(db) ? fmt(db, 2) + ' dB' : '∞'],
+    ['−ln(' + fmt(targetTau, 3) + ') / ' + fmt(sigma, 4), isFinite(atmTarget) ? fmt(atmTarget, 2) + ' km' : '∞'],
+  ]);
 }
 
 initToolSettings('atmosphere', ['atm-vis', 'atm-target-tau']);

@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Lens & imaging equation calculator · FOVLab';
 const description = 'Thin-lens calculator: image distance, magnification, image height and conjugate length for any object distance, with a distance sweep table.';
 ---
-<ToolLayout title={title} description={description} heading="Lens & imaging equation" sub="1/f = 1/s + 1/s′ · magnification · image height">
+<ToolLayout title={title} description={description} heading="Lens & imaging equation" sub="1/f = 1/s + 1/s′ · magnification · image height" explain={CORE_EXPLAIN['lens']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

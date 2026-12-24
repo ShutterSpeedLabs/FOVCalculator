@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import Explain from '../components/Explain.astro';
+import Analysis from '../components/Analysis.astro';
+import { CORE_EXPLAIN } from '../lib/explain/core.js';
 import { BASE as base } from '../lib/url.js';
 
 const title = 'FOVLab · EO/IR Sensor Performance Calculator (STANAG 4347)';
@@ -13,7 +16,7 @@ const description = 'Free EO/IR sensor performance calculator: field of view, IF
         <h1>EO/IR Sensor Performance Calculator</h1>
         <p>FOV · IFOV · STANAG 4347 D/R/I · Annex A/B MRTD · Johnson criteria</p>
       </div>
-      <div class="page-meta">STANAG 4347 Ed.1 · 100% client-side · <a href={base + 'method/'}>Method</a></div>
+      <div class="page-meta">STANAG 4347 Ed.1 · 100% client-side · <a href={base + 'method/'}>Method</a> · <a href={base + 'tools/'}>Browse all tools →</a></div>
     </div>
 
     <div class="layout">
@@ -299,6 +302,9 @@ const description = 'Free EO/IR sensor performance calculator: field of view, IF
           </div>
           <div id="criteria-content"></div>
         </section>
+
+        <Analysis mode="calc" />
+        <Explain steps={CORE_EXPLAIN.calculator} />
 
         <section class="panel method" aria-labelledby="p-method">
           <details>

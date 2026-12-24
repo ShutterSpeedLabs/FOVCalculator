@@ -3,8 +3,10 @@ import { inputNumber as num } from '../lib/inputs.js';
 import { initToolSettings } from './tool-settings.js';
 import { opticsFor } from '../lib/math.js';
 import { motionBlur } from '../lib/tools.js';
+import { formatNumber } from '../lib/format.js';
+import { explain } from './explain.js';
 
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '∞');
+const fmt = (v, d = 2) => formatNumber(v, d);
 
 let system = null;
 
@@ -31,6 +33,13 @@ function render(sys) {
     const r = motionBlur({ rateDegPerSec: rate, exposureMs: ms, ifovMrad: o.ifovMrad });
     return '<tr><td>' + ms + ' ms</td><td>' + fmt(r.angleMrad, 3) + '</td><td>' + fmt(r.pixels, 2) + '</td><td>' + fmt(r.motionMtfAtNyquist, 3) + '</td></tr>';
   }).join('');
+  explain([
+    [fmt(system.pitch, 2) + ' µm / ' + fmt(system.focal, 1) + ' mm', fmt(o.ifovMrad, 4) + ' mrad'],
+    [fmt(rate, 2) + ' °/s × π/180 × ' + fmt(exposure, 2) + ' ms', fmt(m.angleMrad, 4) + ' mrad'],
+    [fmt(m.angleMrad, 4) + ' / ' + fmt(o.ifovMrad, 4), fmt(m.pixels, 2) + ' px'],
+    [fmt(o.ifovMrad, 4) + ' mrad / ' + fmt(m.rateMradPerSec, 2) + ' mrad/s', Number.isFinite(m.maxExposureMs) ? fmt(m.maxExposureMs, 2) + ' ms' : '∞'],
+    ['sinc(π × ' + fmt(1 / (2 * o.ifovMrad), 3) + ' × ' + fmt(m.angleMrad, 4) + ')', fmt(m.motionMtfAtNyquist, 3)],
+  ]);
 }
 
 initToolSettings('motion-blur', ['mb-rate', 'mb-exposure', 'mb-jitter']);

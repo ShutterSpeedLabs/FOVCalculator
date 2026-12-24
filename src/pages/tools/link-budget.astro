@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Laser / LiDAR link budget calculator · FOVLab';
 const description = 'Laser and LiDAR link budget: beam spot size, target fill, received power, signal electrons, SNR and maximum range for a threshold SNR.';
 ---
-<ToolLayout title={title} description={description} heading="Laser / LiDAR link budget" sub="Spot size · received power · signal electrons · SNR · maximum range">
+<ToolLayout title={title} description={description} heading="Laser / LiDAR link budget" sub="Spot size · received power · signal electrons · SNR · maximum range" explain={CORE_EXPLAIN['link-budget']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

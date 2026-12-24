@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Photometry ↔ radiometry calculator · FOVLab';
 const description = 'Convert between photometric and radiometric units: photopic luminosity V(λ), luminous efficacy, lux to irradiance, watts to lumens and radiance to luminance for monochromatic light.';
 ---
-<ToolLayout title={title} description={description} heading="Photometry ↔ radiometry" sub="V(λ) · luminous efficacy · lux ↔ W/m² · lumens ↔ watts">
+<ToolLayout title={title} description={description} heading="Photometry ↔ radiometry" sub="V(λ) · luminous efficacy · lux ↔ W/m² · lumens ↔ watts" explain={CORE_EXPLAIN['photometry']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>
@@ -13,7 +14,7 @@ const description = 'Convert between photometric and radiometric units: photopic
       <div class="group-body">
         <div class="field">
           <div class="field-label"><span>Wavelength</span><span class="badge">nm</span></div>
-          <input type="number" min="300" step="5" value="550" class="field-input" id="ph-wl" aria-label="Wavelength in nanometres" />
+          <input type="number" min="380" max="780" step="5" value="550" class="field-input" id="ph-wl" aria-label="Wavelength in nanometres" />
           <div class="hint">System wavelength: <span id="ph-sys-wl">—</span></div>
         </div>
         <div class="input-grid" style="margin-top:10px">

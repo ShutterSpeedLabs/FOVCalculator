@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Radiometric chain calculator · FOVLab';
 const description = 'Radiometry calculator: scene radiance to image irradiance, photon flux, photons per pixel, signal electrons and well fill through a lens of a given f-number, transmission and quantum efficiency.';
 ---
-<ToolLayout title={title} description={description} heading="Radiometric chain" sub="Radiance → irradiance → photons → electrons">
+<ToolLayout title={title} description={description} heading="Radiometric chain" sub="Radiance → irradiance → photons → electrons" explain={CORE_EXPLAIN['radiometry']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

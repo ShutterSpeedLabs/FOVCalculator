@@ -56,6 +56,20 @@ test('USAF 1951: group/element to line pairs and bar width', () => {
   assert.equal(first.barWidthUm, 500);
   const g5 = usaf1951({ group: 5, element: 6 });
   assert.ok(Math.abs(g5.lpmm - 2 ** (5 + 5 / 6)) < 1e-12);
+  // Published USAF table: group 2 element 3 = 5.04 lp/mm, 99.2 µm bars.
+  const g2e3 = usaf1951({ group: 2, element: 3 });
+  assert.ok(Math.abs(g2e3.lpmm - 5.04) < 0.005);
+  assert.ok(Math.abs(g2e3.barWidthUm - 99.2) < 0.1);
+});
+
+test('USAF 1951: magnification decides sampling on the sensor', () => {
+  const unity = usaf1951({ group: 2, element: 3, magnification: 1, pitchUm: 12 });
+  assert.ok(Math.abs(unity.pxPerBar - 99.21 / 12) < 0.01);
+  assert.equal(unity.verdict, 'resolvable');
+  const reduced = usaf1951({ group: 2, element: 3, magnification: 0.1, pitchUm: 12 });
+  assert.ok(Math.abs(reduced.imageBarUm - 9.921) < 0.01);
+  assert.equal(reduced.verdict, 'beyond sampling');
+  assert.equal(usaf1951({ group: 2, element: 3, magnification: 0.15, pitchUm: 12 }).verdict, 'marginal');
 });
 
 test('telecentric range: one-pixel depth and residual shift', () => {
@@ -63,7 +77,9 @@ test('telecentric range: one-pixel depth and residual shift', () => {
   assert.ok(Math.abs(r.halfAngleRad - Math.atan(0.25)) < 1e-12);
   assert.ok(Math.abs(r.onePxDepthMm - 0.024) < 1e-9);
   assert.equal(r.shiftAtDepthMm, 0);
-  assert.ok(telecentricRange({ fNumber: 2, m: 0, pitchUm: 12, residualAngleMrad: 1 }).shiftAtDepthMm > 0);
+  // 1 mrad residual chief-ray angle over 0.024 mm of depth → 0.024 µm of shift.
+  const tilted = telecentricRange({ fNumber: 2, m: 0, pitchUm: 12, residualAngleMrad: 1 });
+  assert.ok(Math.abs(tilted.shiftAtDepthMm - 0.024 * Math.tan(0.001)) < 1e-12);
 });
 
 test('close-up ring increases magnification and exposure', () => {
@@ -197,13 +213,19 @@ test('resolution selector: required pixels and pass/fail', () => {
   assert.equal(r.passes, false);
 });
 
-test('defect detectability: size in pixels and SNR', () => {
-  const weak = defectDetectability({ defectMm: 0.5, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 50 });
-  assert.ok(Math.abs(weak.defectPx - 5) < 1e-12);
-  assert.ok(Math.abs(weak.snr - 4) < 1e-12);
-  assert.equal(weak.detectable, false);
-  const strong = defectDetectability({ defectMm: 0.5, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 20 });
-  assert.equal(strong.detectable, true);
+test('defect detectability: Rose model SNR grows with defect area', () => {
+  // 5 px across → 25 px; per-pixel SNR 0.2·1000/50 = 4; integrated 4·√25 = 20.
+  const r = defectDetectability({ defectMm: 0.5, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 50 });
+  assert.ok(Math.abs(r.defectPx - 5) < 1e-12);
+  assert.ok(Math.abs(r.pixelSnr - 4) < 1e-12);
+  assert.ok(Math.abs(r.snr - 20) < 1e-9);
+  assert.equal(r.detectable, true);
+  // Half a pixel across covers a quarter pixel: contrast is diluted to 25%.
+  const tiny = defectDetectability({ defectMm: 0.05, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 20 });
+  assert.ok(Math.abs(tiny.snr - 2.5) < 1e-9);
+  assert.equal(tiny.detectable, false);
+  const sizes = [0.1, 0.5, 2].map((d) => defectDetectability({ defectMm: d, mmPerPx: 0.1, contrastPct: 20, signalElectrons: 1000, noiseElectrons: 20 }).snr);
+  assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2]);
 });
 
 test('occlusion: clearance and viewing-angle limit', () => {
@@ -220,14 +242,19 @@ test('calibration uncertainty budget', () => {
   assert.ok(Math.abs(r.residualMm - 0.05) < 1e-12);
   assert.ok(Math.abs(r.repeatMm - 0.01) < 1e-12);
   assert.ok(Math.abs(r.totalMm - Math.sqrt(0.05 ** 2 / 4 + 0.01 ** 2 + 0.005 ** 2)) < 1e-12);
+  assert.ok(Math.abs(r.totalPx - r.totalMm / 0.1) < 1e-12);
 });
 
-test('gauge R&R: combined error, tolerance and verdict', () => {
-  const r = gaugeRR({ repeatabilityMm: 0.005, reproducibilityMm: 0.003, toleranceMm: 0.05 });
+test('gauge R&R: AIAG 6σ %tolerance, ndc from part variation', () => {
+  const r = gaugeRR({ repeatabilityMm: 0.005, reproducibilityMm: 0.003, toleranceMm: 0.05, partVariationMm: 0.02 });
   assert.ok(Math.abs(r.grrMm - Math.hypot(0.005, 0.003)) < 1e-12);
-  assert.equal(r.verdict, 'acceptable');
-  assert.ok(r.ndc > 10);
+  assert.ok(Math.abs(r.pctTolerance - 69.97) < 0.01);
+  assert.equal(r.verdict, 'fail');
+  assert.equal(r.ndc, 4); // ⌊1.41 · 0.02 / 0.005831⌋ = ⌊4.84⌋
+  assert.ok(Number.isNaN(gaugeRR({ repeatabilityMm: 0.005, reproducibilityMm: 0.003, toleranceMm: 0.05 }).ndc));
+  // 6 · 0.001414 / 0.1 = 8.5 % → excellent; 6 · 0.0029 / 0.06 = 29 % → conditional.
   assert.equal(gaugeRR({ repeatabilityMm: 0.001, reproducibilityMm: 0.001, toleranceMm: 0.1 }).verdict, 'excellent');
+  assert.equal(gaugeRR({ repeatabilityMm: 0.0029, reproducibilityMm: 0, toleranceMm: 0.06 }).verdict, 'acceptable');
 });
 
 test('throughput: cycle time, parts per hour and exposure share', () => {
@@ -240,7 +267,12 @@ test('throughput: cycle time, parts per hour and exposure share', () => {
 test('inspection ROI: savings and payback', () => {
   const r = inspectionRoi({ manualSeconds: 60, autoSeconds: 10, hourlyCost: 50, setupHours: 4, systemCost: 5000, partsPerYear: 10000 });
   assert.equal(r.savedSeconds, 50);
-  assert.ok(Math.abs(r.hourlySaving - (50 / 3600) * 50) < 1e-12);
-  assert.ok(Math.abs(r.paybackHours - (5000 / r.hourlySaving + 4)) < 1e-9);
-  assert.ok(r.annualSaving > 6000);
+  const perPart = (50 / 3600) * 50; // 0.694 per part
+  assert.ok(Math.abs(r.savingPerPart - perPart) < 1e-12);
+  assert.ok(Math.abs(r.annualSaving - perPart * 10000) < 1e-9); // 6944
+  assert.equal(r.investment, 5200); // 5000 system + 4 h · 50
+  assert.ok(Math.abs(r.paybackParts - 5200 / perPart) < 1e-6); // 7488 parts
+  assert.ok(Math.abs(r.paybackMonths - 8.986) < 0.001);
+  assert.ok(Math.abs(r.netFirstYear - (perPart * 10000 - 5200)) < 1e-9);
+  assert.equal(inspectionRoi({ manualSeconds: 5, autoSeconds: 10, hourlyCost: 50, systemCost: 100, partsPerYear: 1 }).paybackMonths, Infinity);
 });

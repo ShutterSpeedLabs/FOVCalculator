@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Depth of field & focus calculator · FOVLab';
 const description = 'Depth of field calculator: hyperfocal distance, near and far focus limits and total DoF from focal length, f-number, focus distance and circle of confusion.';
 ---
-<ToolLayout title={title} description={description} heading="Depth of field & focus" sub="Hyperfocal · near/far limits · total DoF · circle of confusion">
+<ToolLayout title={title} description={description} heading="Depth of field & focus" sub="Hyperfocal · near/far limits · total DoF · circle of confusion" explain={CORE_EXPLAIN['dof']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>

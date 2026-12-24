@@ -1,9 +1,10 @@
 ---
 import ToolLayout from '../../layouts/ToolLayout.astro';
+import { CORE_EXPLAIN } from '../../lib/explain/core.js';
 const title = 'Blackbody & band radiance calculator · FOVLab';
 const description = 'Planck blackbody calculator: spectral radiance, Wien peak wavelength, band-integrated radiance and exitance, and the fraction of total power in a waveband.';
 ---
-<ToolLayout title={title} description={description} heading="Blackbody & band radiance" sub="Planck · Wien peak · in-band radiance and fraction">
+<ToolLayout title={title} description={description} heading="Blackbody & band radiance" sub="Planck · Wien peak · in-band radiance and fraction" explain={CORE_EXPLAIN['blackbody']}>
   <div slot="inputs">
     <details class="group" open>
       <summary>
