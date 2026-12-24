@@ -143,9 +143,11 @@ test('étendue and optical invariant', () => {
   assert.ok(Math.abs(etendue(100, 0.1) - 100 * Math.PI * Math.sin(0.1) ** 2) < 1e-12);
   assert.ok(Math.abs(coneHalfAngle(2, 0) - Math.atan(0.25)) < 1e-12);
   assert.equal(lagrangeInvariant(1, 5, 0.1), 0.5);
-  assert.equal(etendueCoupling(2, 6), 1 / 3);
-  assert.equal(etendueCoupling(8, 6), 1);
+  // A source with less étendue than the receiver couples fully; a larger one is clipped.
+  assert.equal(etendueCoupling(2, 6), 1);
+  assert.equal(etendueCoupling(8, 6), 0.75);
   assert.equal(etendueCoupling(1, 0), 0);
+  assert.equal(etendueCoupling(0, 5), 1);
   assert.equal(coneSolidAngle(Math.PI), Math.PI, 'half-angle beyond 90° clamps');
 });
 

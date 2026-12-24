@@ -99,16 +99,18 @@ const renderers = {
   },
 
   'usaf-1951'(sys) {
-    const group = Math.round(num('u-g', 2));
-    const element = Math.round(num('u-e', 3));
-    const r = usaf1951({ group: Math.max(-2, Math.min(9, group)), element: Math.max(1, Math.min(6, element)) });
+    const group = Math.max(-2, Math.min(9, Math.round(num('u-g', 2))));
+    const element = Math.max(1, Math.min(6, Math.round(num('u-e', 3))));
+    const magnification = Math.max(0.001, num('u-mag', 1));
+    const at = (e) => usaf1951({ group, element: e, magnification, pitchUm: sys.pitch });
+    const r = at(element);
     set('u-lp', fmt(r.lpmm, 2));
     set('u-bar', fmt(r.barWidthUm, 1) + ' µm');
     set('u-period', fmt(r.linePairUm, 1) + ' µm');
-    set('u-limit', r.barWidthUm >= 2 * sys.pitch ? 'resolvable (≥2 px/bar)' : r.barWidthUm > sys.pitch ? 'marginal' : 'beyond sampling');
+    set('u-limit', fmt(r.pxPerBar, 2) + ' px · ' + r.verdict);
     const elements = [1, 2, 3, 4, 5, 6];
-    plot(barChart(elements.map((e) => ({ label: 'E' + e, value: usaf1951({ group, element: e }).barWidthUm, display: fmt(usaf1951({ group, element: e }).barWidthUm, 0) + ' µm' }))));
-    table(elements.map((e) => { const x = usaf1951({ group, element: e }); return [e, fmt(x.lpmm, 2), fmt(x.barWidthUm, 1), fmt(x.linePairUm, 1)]; }));
+    plot(barChart(elements.map((e) => ({ label: 'E' + e, value: at(e).barWidthUm, display: fmt(at(e).barWidthUm, 0) + ' µm' }))));
+    table(elements.map((e) => { const x = at(e); return [e, fmt(x.lpmm, 2), fmt(x.barWidthUm, 1), fmt(x.pxPerBar, 2), x.verdict]; }));
   },
 
   'telecentric-range'(sys) {
@@ -391,7 +393,7 @@ const renderers = {
     const r = at(Math.max(0.001, num('def-size', 0.5)));
     set('def-px', fmt(r.defectPx, 1) + ' px');
     set('def-area', fmt(r.areaPx, 1) + ' px²');
-    set('def-snr', fmt(r.snr, 2));
+    set('def-snr', fmt(r.snr, 1));
     set('def-ok', r.detectable ? 'yes' : 'no');
     const sizes = [0.1, 0.25, 0.5, 1, 2];
     plot(lineChart([{ label: 'SNR', color: 'var(--accent)', pts: sizes.map((d) => [d, at(d).snr]) }], 'defect size (mm)'));
@@ -436,7 +438,7 @@ const renderers = {
     set('cal-residmm', fmt(r.residualMm, 5) + ' mm');
     set('cal-repeatmm', fmt(r.repeatMm, 5) + ' mm');
     set('cal-total', fmt(r.totalMm, 5) + ' mm');
-    set('cal-ppm', fmt(r.ppm, 0) + ' ppm');
+    set('cal-px', fmt(r.totalPx, 3) + ' px');
     const pointCounts = [1, 4, 9, 16, 36, 100];
     plot(lineChart([{ label: 'Total uncertainty (mm)', color: 'var(--accent)', pts: pointCounts.map((n) => [n, at(n).totalMm]) }], 'calibration points'));
     table(pointCounts.map((n) => { const x = at(n); return [n, fmt(x.residualMm / Math.sqrt(n), 5), fmt(x.totalMm, 5)]; }));
@@ -446,15 +448,16 @@ const renderers = {
     void sys;
     const rep = Math.max(0, num('grr-repeat', 0.005));
     const repro = Math.max(0, num('grr-repro', 0.003));
-    const at = (t) => gaugeRR({ repeatabilityMm: rep, reproducibilityMm: repro, toleranceMm: t });
+    const pv = Math.max(0, num('grr-pv', 0.02));
+    const at = (t) => gaugeRR({ repeatabilityMm: rep, reproducibilityMm: repro, toleranceMm: t, partVariationMm: pv });
     const r = at(Math.max(0.0001, num('grr-tol', 0.05)));
     set('grr-value', fmt(r.grrMm, 5) + ' mm');
     set('grr-pct', fmt(r.pctTolerance, 1) + ' %');
-    set('grr-ndc', isFinite(r.ndc) ? fmt(r.ndc, 1) : '∞');
+    set('grr-ndc', Number.isNaN(r.ndc) ? '— (enter PV)' : isFinite(r.ndc) ? String(r.ndc) : '∞');
     set('grr-verdict', r.verdict);
     const tols = [0.01, 0.02, 0.05, 0.1, 0.2];
     plot(lineChart([{ label: '% of tolerance', color: 'var(--accent)', pts: tols.map((t) => [t, at(t).pctTolerance]) }], 'tolerance (mm)'));
-    table(tols.map((t) => { const x = at(t); return [t, fmt(x.pctTolerance, 1), fmt(x.ndc, 1), x.verdict]; }));
+    table(tols.map((t) => { const x = at(t); return [t, fmt(x.pctTolerance, 1), Number.isNaN(x.ndc) ? '—' : String(x.ndc), x.verdict]; }));
   },
 
   'throughput'(sys) {
@@ -484,11 +487,11 @@ const renderers = {
     const r = at(Math.max(1, num('roi-parts', 10000)));
     set('roi-saved', fmt(r.savedSeconds, 0) + ' s');
     set('roi-annual', fmt(r.annualSaving, 0));
-    set('roi-payback', isFinite(r.paybackHours) ? fmt(r.paybackHours, 0) + ' h' : '∞');
-    set('roi-net', fmt(r.netAnnual, 0));
+    set('roi-payback', isFinite(r.paybackMonths) ? fmt(r.paybackMonths, 1) + ' months' : 'never');
+    set('roi-net', fmt(r.netFirstYear, 0));
     const volumes = [1000, 5000, 10000, 50000, 100000];
     plot(lineChart([{ label: 'Annual saving', color: 'var(--accent)', pts: volumes.map((n) => [n, at(n).annualSaving]) }], 'parts per year'));
-    table(volumes.map((n) => { const x = at(n); return [n, fmt(x.annualSaving, 0), isFinite(x.paybackHours) ? fmt(x.paybackHours, 0) : '∞']; }));
+    table(volumes.map((n) => { const x = at(n); return [n, fmt(x.annualSaving, 0), isFinite(x.paybackParts) ? fmt(x.paybackParts, 0) : '∞', isFinite(x.paybackMonths) ? fmt(x.paybackMonths, 1) : 'never']; }));
   },
 };
 
@@ -501,7 +504,7 @@ if (cfg) {
     'accuracy-planner': ['ap-wd', 'ap-subpx', 'ap-edges', 'ap-tol'],
     'height-tilt-error': ['ht-height', 'ht-tiltdeg', 'ht-feature', 'ht-wd'],
     'thermal-expansion': ['te-length', 'te-dt', 'te-material'],
-    'usaf-1951': ['u-g', 'u-e'],
+    'usaf-1951': ['u-g', 'u-e', 'u-mag'],
     'telecentric-range': ['tr-fnum', 'tr-mag', 'tr-residual'],
     'close-up-rings': ['cr-dist', 'cr-ring'],
     'distortion-vignetting': ['dv-dist', 'dv-halfpx', 'dv-imgh'],
@@ -522,7 +525,7 @@ if (cfg) {
     'defect-detectability': ['def-size', 'def-wd', 'def-contrast', 'def-signal', 'def-noise'],
     'occlusion': ['occ-depth', 'occ-opening', 'occ-angle'],
     'calibration-budget': ['cal-mmpx', 'cal-target', 'cal-resid', 'cal-points', 'cal-repeat'],
-    'gauge-rr': ['grr-repeat', 'grr-repro', 'grr-tol'],
+    'gauge-rr': ['grr-repeat', 'grr-repro', 'grr-tol', 'grr-pv'],
     'throughput': ['tp-exp', 'tp-proc', 'tp-trans', 'tp-parts'],
     'inspection-roi': ['roi-manual', 'roi-auto', 'roi-cost', 'roi-setup', 'roi-system', 'roi-parts'],
   }[slug] || [];

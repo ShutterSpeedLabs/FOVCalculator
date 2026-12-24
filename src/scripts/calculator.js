@@ -545,7 +545,8 @@ function recalculate() {
   });
   rangeHtml += '</tbody></table></div>';
   rangeHtml += '<p class="hint">' + (v.targets.length * v.focalLengths.length) +
-    ' rows · each cell: 50% / 70% / 90% range (km, or m below 1 km) · highlighted value = selected probability · τ = exp(−σ·R) at the selected probability, in task order.</p>';
+    ' rows · each cell: 50% / 70% / 90% range (km, or m below 1 km) · highlighted value = selected probability · τ = exp(−σ·R) at the selected probability, in task order.' +
+    (isStanag ? '' : ' Johnson legacy ranges are purely geometric: the atmosphere does not shorten them, τ is shown for reference only.') + '</p>';
   document.getElementById('ranges-content').innerHTML = rangeHtml;
 
   /* Range lookup matching the engine exactly */

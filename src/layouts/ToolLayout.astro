@@ -9,8 +9,10 @@ interface Props {
   description: string;
   heading: string;
   sub: string;
+  /** Section index this tool belongs to, relative to the site base. */
+  section?: { href: string; label: string };
 }
-const { title, description, heading, sub } = Astro.props;
+const { title, description, heading, sub, section = { href: 'tools/', label: 'All tools' } } = Astro.props;
 ---
 <BaseLayout title={title} description={description}>
   <main id="main" class="page">
@@ -19,7 +21,7 @@ const { title, description, heading, sub } = Astro.props;
         <h1>{heading}</h1>
         <p>{sub}</p>
       </div>
-      <div class="page-meta"><a href={base + 'tools/'}>All tools</a> · <a href={base}>Calculator</a></div>
+      <div class="page-meta"><a href={base + section.href}>{section.label}</a> · <a href={base}>Calculator</a></div>
     </div>
     <div class="layout">
       <aside class="console no-print" aria-label="Input parameters">

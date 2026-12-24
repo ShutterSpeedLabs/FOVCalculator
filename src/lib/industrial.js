@@ -76,12 +76,22 @@ export function thermalExpansion({ lengthMm, deltaTK, alphaPpm }) {
 }
 
 /* ---------------- 6. USAF 1951 resolution ---------------- */
-export function usaf1951({ group, element }) {
+/** Target-plane frequency and bar width; with a magnification and pixel pitch,
+ *  the bar width on the sensor and how many pixels sample one bar. */
+export function usaf1951({ group, element, magnification = 1, pitchUm = 0 }) {
   const lpmm = 2 ** (group + (element - 1) / 6);
+  const barWidthUm = lpmm > 0 ? 1000 / (2 * lpmm) : Infinity;
+  const imageBarUm = barWidthUm * magnification;
+  const pxPerBar = pitchUm > 0 ? imageBarUm / pitchUm : Infinity;
   return {
     lpmm,
-    barWidthUm: lpmm > 0 ? 1000 / (2 * lpmm) : Infinity,
+    barWidthUm,
     linePairUm: lpmm > 0 ? 1000 / lpmm : Infinity,
+    imageLpmm: magnification > 0 ? lpmm / magnification : Infinity,
+    imageBarUm,
+    pxPerBar,
+    // Nyquist needs one pixel per bar (two per line pair); two per bar is comfortable.
+    verdict: pxPerBar >= 2 ? 'resolvable' : pxPerBar >= 1 ? 'marginal' : 'beyond sampling',
   };
 }
 
@@ -93,7 +103,7 @@ export function telecentricRange({ fNumber, m = 0, pitchUm, residualAngleMrad = 
   const u = nw > 0 ? Math.atan(1 / (2 * nw)) : 0;
   const blurPerMm = 2 * Math.tan(u); // mm of blur per mm of defocus
   const onePxDepthMm = blurPerMm > 0 ? (pitchUm / 1000) / blurPerMm : Infinity;
-  const angleRad = (residualAngleMrad * Math.PI) / 180 / 1000;
+  const angleRad = residualAngleMrad / 1000;
   return {
     halfAngleRad: u,
     onePxDepthMm,
@@ -326,15 +336,22 @@ export function resolutionSelector({ fovWidthMm, minFeatureMm, requiredPxPerFeat
 }
 
 /* ---------------- 24. Defect detectability ---------------- */
+/** Rose-model detectability: a defect covering N pixels has an integrated SNR
+ *  of (per-pixel contrast SNR)·√N. A defect smaller than one pixel is diluted:
+ *  its contrast scales with the fraction of the pixel it covers. */
 export function defectDetectability({ defectMm, mmPerPx, contrastPct, signalElectrons, noiseElectrons }) {
   const defectPx = mmPerPx > 0 ? defectMm / mmPerPx : Infinity;
+  const areaPx = defectPx * defectPx;
   const contrast = Math.min(1, Math.max(0, contrastPct / 100));
-  const signal = contrast * signalElectrons;
-  const snr = noiseElectrons > 0 ? signal / noiseElectrons : Infinity;
+  const fill = Math.min(1, areaPx);
+  const signal = contrast * fill * signalElectrons;
+  const pixelSnr = noiseElectrons > 0 ? signal / noiseElectrons : Infinity;
+  const snr = pixelSnr * Math.sqrt(Math.max(1, areaPx));
   return {
     defectPx,
-    areaPx: defectPx * defectPx,
+    areaPx,
     signalElectrons: signal,
+    pixelSnr,
     snr,
     detectable: defectPx >= 3 && snr >= 5,
   };
@@ -366,19 +383,23 @@ export function calibrationBudget({ targetPitchErrorUm, residualPx, mmPerPx, poi
     repeatMm,
     targetMm,
     totalMm,
-    ppm: mmPerPx > 0 ? (totalMm / mmPerPx) * 1e6 : Infinity,
+    totalPx: mmPerPx > 0 ? totalMm / mmPerPx : Infinity,
   };
 }
 
 /* ---------------- 27. Gauge R&R ---------------- */
-export function gaugeRR({ repeatabilityMm, reproducibilityMm, toleranceMm }) {
+/** AIAG MSA: inputs are 1σ standard deviations. %Tolerance compares the 6σ
+ *  study variation with the tolerance width; ndc = 1.41 · σ_parts / σ_GRR. */
+export function gaugeRR({ repeatabilityMm, reproducibilityMm, toleranceMm, partVariationMm = 0, studySigmas = 6 }) {
   const grrMm = Math.hypot(repeatabilityMm, reproducibilityMm);
-  const pctTolerance = toleranceMm > 0 ? (grrMm / toleranceMm) * 100 : Infinity;
+  const pctTolerance = toleranceMm > 0 ? ((studySigmas * grrMm) / toleranceMm) * 100 : Infinity;
+  const ndcRaw = grrMm > 0 ? (1.41 * partVariationMm) / grrMm : Infinity;
   return {
     grrMm,
+    studyVariationMm: studySigmas * grrMm,
     pctTolerance,
-    ndc: grrMm > 0 ? 1.41 * (toleranceMm / grrMm) : Infinity,
-    verdict: pctTolerance < 10 ? 'excellent' : pctTolerance < 30 ? 'acceptable' : 'fail',
+    ndc: partVariationMm > 0 ? Math.floor(ndcRaw) : NaN,
+    verdict: pctTolerance < 10 ? 'excellent' : pctTolerance <= 30 ? 'acceptable' : 'fail',
   };
 }
 
@@ -393,19 +414,24 @@ export function throughput({ exposureUs, processingMs, transferMs = 0, partsPerF
 }
 
 /* ---------------- 29. Inspection ROI ---------------- */
+/** Labour saved by automating inspection. The investment is the system cost
+ *  plus the setup labour; payback is expressed in parts and in months. */
 export function inspectionRoi({ manualSeconds, autoSeconds, hourlyCost, setupHours = 0, systemCost = 0, partsPerYear }) {
   const savedSeconds = Math.max(0, manualSeconds - autoSeconds);
   const savedHoursPerPart = savedSeconds / 3600;
-  const hourlySaving = savedHoursPerPart * hourlyCost;
+  const savingPerPart = savedHoursPerPart * hourlyCost;
   const annualHours = savedHoursPerPart * partsPerYear;
   const annualSaving = annualHours * hourlyCost;
+  const investment = systemCost + setupHours * hourlyCost;
   return {
     savedSeconds,
     savedHoursPerPart,
-    hourlySaving,
+    savingPerPart,
     annualHours,
     annualSaving,
-    netAnnual: annualSaving - setupHours * hourlyCost,
-    paybackHours: hourlySaving > 0 ? systemCost / hourlySaving + setupHours : Infinity,
+    investment,
+    netFirstYear: annualSaving - investment,
+    paybackParts: savingPerPart > 0 ? investment / savingPerPart : Infinity,
+    paybackMonths: annualSaving > 0 ? (investment / annualSaving) * 12 : Infinity,
   };
 }

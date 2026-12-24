@@ -32,7 +32,7 @@ const TOOLS: ToolDef[] = [
     formula: 'Airy diameter = 2.44 · λ · N\nPixel-matched N = pitch / (2.44 · λ)',
     method: [
       'Stopping down grows the Airy disk linearly with f-number, while depth of field grows roughly with N². The pixel-matched f-number is where the Airy diameter equals one pixel pitch: below it you are sampling-limited, above it diffraction eats resolution.',
-      'The recommendation scans standard f-numbers and picks the smallest whose Airy disk fits in one pixel, favouring light gathering and depth of field. For very fine pixels in the LWIR there may be no such f-number — then the widest aperture is recommended and the table shows how fast diffraction grows. Total DoF uses a circle of confusion equal to the pixel pitch.',
+      'The recommendation scans standard f-numbers and picks the largest whose Airy disk still fits in one pixel, gaining depth of field without becoming diffraction-limited. For very fine pixels in the LWIR there may be no such f-number — then the widest aperture is recommended and the table shows how fast diffraction grows. Total DoF uses a circle of confusion equal to the pixel pitch.',
     ],
   },
   {
@@ -278,7 +278,7 @@ const TOOLS: ToolDef[] = [
     ],
   },
   {
-    slug: 'stereo-depth', title: 'Stereo depth error calculator · FOVBas'.replace('Bas', 'Lab'),
+    slug: 'stereo-depth', title: 'Stereo depth error calculator · FOVLab',
     description: 'Depth error versus range for a stereo pair from baseline, focal length, pitch and disparity accuracy.',
     heading: 'Stereo depth error', sub: 'Disparity accuracy → depth uncertainty vs range',
     inputs: [
