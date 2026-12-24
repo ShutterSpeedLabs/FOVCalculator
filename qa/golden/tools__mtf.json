@@ -1,0 +1,103 @@
+{
+  "page": "tools/mtf/",
+  "name": "MTF budget",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/mtf/",
+      "metrics": [
+        {
+          "k": "Diffraction cut-off",
+          "v": "1.750"
+        },
+        {
+          "k": "MTF at Nyquist",
+          "v": "0.051"
+        },
+        {
+          "k": "MTF50",
+          "v": "0.644"
+        },
+        {
+          "k": "Pixels per Airy disk",
+          "v": "4.07"
+        }
+      ],
+      "table": [],
+      "working": [
+        "12.00 µm / 35.0 mm = 0.3429 mrad",
+        "1 / (2 × 0.3429 mrad) = 1.458 cy/mrad",
+        "35.0 mm / (2.00 × 10.00 µm) = 1.750 cy/mrad",
+        "v = 1.458 / 1.750 = 0.833 = 0.080",
+        "sinc(π × 1.458 × 0.3429 × 1.00) = 0.637",
+        "0.080 × 0.637 × 1.000 = 0.051",
+        "2.44 × 10.00 µm × 2.00 / 12.00 µm = 4.07 px"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/mtf/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&mtf-fnumber=3&mtf-fill=1&mtf-blur=0.02",
+      "metrics": [
+        {
+          "k": "Diffraction cut-off",
+          "v": "4.167"
+        },
+        {
+          "k": "MTF at Nyquist",
+          "v": "0.321"
+        },
+        {
+          "k": "MTF50",
+          "v": "1.224"
+        },
+        {
+          "k": "Pixels per Airy disk",
+          "v": "1.95"
+        }
+      ],
+      "table": [],
+      "working": [
+        "15.00 µm / 50.0 mm = 0.3000 mrad",
+        "1 / (2 × 0.3000 mrad) = 1.667 cy/mrad",
+        "50.0 mm / (3.00 × 4.00 µm) = 4.167 cy/mrad",
+        "v = 1.667 / 4.167 = 0.400 = 0.505",
+        "sinc(π × 1.667 × 0.3000 × 1.00) = 0.637",
+        "0.505 × 0.637 × 0.998 = 0.321",
+        "2.44 × 4.00 µm × 3.00 / 15.00 µm = 1.95 px"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/mtf/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&mtf-fnumber=1.2&mtf-fill=0.6&mtf-blur=0.01",
+      "metrics": [
+        {
+          "k": "Diffraction cut-off",
+          "v": "1.583"
+        },
+        {
+          "k": "MTF at Nyquist",
+          "v": "0.481"
+        },
+        {
+          "k": "MTF50",
+          "v": "0.538"
+        },
+        {
+          "k": "Pixels per Airy disk",
+          "v": "1.72"
+        }
+      ],
+      "table": [],
+      "working": [
+        "17.00 µm / 19.0 mm = 0.8947 mrad",
+        "1 / (2 × 0.8947 mrad) = 0.559 cy/mrad",
+        "19.0 mm / (1.20 × 10.00 µm) = 1.583 cy/mrad",
+        "v = 0.559 / 1.583 = 0.353 = 0.560",
+        "sinc(π × 0.559 × 0.8947 × 0.60) = 0.858",
+        "0.560 × 0.858 × 1.000 = 0.481",
+        "2.44 × 10.00 µm × 1.20 / 17.00 µm = 1.72 px"
+      ]
+    }
+  ]
+}

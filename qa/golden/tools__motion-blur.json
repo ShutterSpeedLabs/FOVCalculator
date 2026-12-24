@@ -1,0 +1,109 @@
+{
+  "page": "tools/motion-blur/",
+  "name": "Motion blur & stabilization",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/motion-blur/",
+      "metrics": [
+        {
+          "k": "Blur angle",
+          "v": "1.745 mrad"
+        },
+        {
+          "k": "Blur",
+          "v": "5.09 px"
+        },
+        {
+          "k": "Max exposure",
+          "v": "1.96 ms"
+        },
+        {
+          "k": "Motion MTF @ Nyquist",
+          "v": "0.124"
+        },
+        {
+          "k": "Blur incl. jitter",
+          "v": "5.09 px"
+        }
+      ],
+      "table": [],
+      "working": [
+        "12.00 µm / 35.0 mm = 0.3429 mrad",
+        "10.00 °/s × π/180 × 10.00 ms = 1.7453 mrad",
+        "1.7453 / 0.3429 = 5.09 px",
+        "0.3429 mrad / 174.53 mrad/s = 1.96 ms",
+        "sinc(π × 1.458 × 1.7453) = 0.124"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/motion-blur/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&mb-rate=15&mb-exposure=15&mb-jitter=2",
+      "metrics": [
+        {
+          "k": "Blur angle",
+          "v": "3.927 mrad"
+        },
+        {
+          "k": "Blur",
+          "v": "13.09 px"
+        },
+        {
+          "k": "Max exposure",
+          "v": "1.15 ms"
+        },
+        {
+          "k": "Motion MTF @ Nyquist",
+          "v": "0.048"
+        },
+        {
+          "k": "Blur incl. jitter",
+          "v": "13.10 px"
+        }
+      ],
+      "table": [],
+      "working": [
+        "15.00 µm / 50.0 mm = 0.3000 mrad",
+        "15.00 °/s × π/180 × 15.00 ms = 3.9270 mrad",
+        "3.9270 / 0.3000 = 13.09 px",
+        "0.3000 mrad / 261.80 mrad/s = 1.15 ms",
+        "sinc(π × 1.667 × 3.9270) = 0.048"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/motion-blur/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&mb-rate=6&mb-exposure=6&mb-jitter=1",
+      "metrics": [
+        {
+          "k": "Blur angle",
+          "v": "0.628 mrad"
+        },
+        {
+          "k": "Blur",
+          "v": "0.70 px"
+        },
+        {
+          "k": "Max exposure",
+          "v": "8.54 ms"
+        },
+        {
+          "k": "Motion MTF @ Nyquist",
+          "v": "0.809"
+        },
+        {
+          "k": "Blur incl. jitter",
+          "v": "0.70 px"
+        }
+      ],
+      "table": [],
+      "working": [
+        "17.00 µm / 19.0 mm = 0.8947 mrad",
+        "6.00 °/s × π/180 × 6.00 ms = 0.6283 mrad",
+        "0.6283 / 0.8947 = 0.70 px",
+        "0.8947 mrad / 104.72 mrad/s = 8.54 ms",
+        "sinc(π × 0.559 × 0.6283) = 0.809"
+      ]
+    }
+  ]
+}

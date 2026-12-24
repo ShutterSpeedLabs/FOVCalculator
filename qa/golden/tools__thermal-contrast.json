@@ -1,0 +1,202 @@
+{
+  "page": "tools/thermal-contrast/",
+  "name": "Thermal contrast & emissivity",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/thermal-contrast/",
+      "metrics": [
+        {
+          "k": "Intrinsic ΔT",
+          "v": "22.0 K"
+        },
+        {
+          "k": "Apparent ΔT at range",
+          "v": "8.25 K"
+        },
+        {
+          "k": "Transmittance τ",
+          "v": "0.368"
+        },
+        {
+          "k": "Apparent target temp",
+          "v": "296.3 K"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "1.000",
+          "21.01"
+        ],
+        [
+          "0.5",
+          "0.905",
+          "19.19"
+        ],
+        [
+          "1",
+          "0.819",
+          "17.51"
+        ],
+        [
+          "2",
+          "0.670",
+          "14.56"
+        ],
+        [
+          "5",
+          "0.368",
+          "8.25"
+        ],
+        [
+          "10",
+          "0.135",
+          "3.12"
+        ],
+        [
+          "20",
+          "0.018",
+          "0.43"
+        ]
+      ],
+      "working": [
+        "e^(−0.200 × 5.00) = 0.3679",
+        "ε = 0.95, T = 310.0 K, T_amb = 288.0 K, τ = 0.368 = 436.78 W/m²",
+        "T_b = 288.0 K, τ = 0.368 = 390.11 W/m²",
+        "brightness temperature difference = 8.254 K (intrinsic 22.0 K)"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/thermal-contrast/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&tc-target=465&tc-bg=432&tc-emissivity=1.425&tc-ambient=432&tc-sigma=0.3",
+      "metrics": [
+        {
+          "k": "Intrinsic ΔT",
+          "v": "33.0 K"
+        },
+        {
+          "k": "Apparent ΔT at range",
+          "v": "14.31 K"
+        },
+        {
+          "k": "Transmittance τ",
+          "v": "0.407"
+        },
+        {
+          "k": "Apparent target temp",
+          "v": "446.3 K"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "1.000",
+          "33.00"
+        ],
+        [
+          "0.5",
+          "0.861",
+          "28.81"
+        ],
+        [
+          "1",
+          "0.741",
+          "25.12"
+        ],
+        [
+          "2",
+          "0.549",
+          "19.00"
+        ],
+        [
+          "5",
+          "0.223",
+          "8.02"
+        ],
+        [
+          "10",
+          "0.050",
+          "1.83"
+        ],
+        [
+          "20",
+          "0.00248",
+          "0.09"
+        ]
+      ],
+      "working": [
+        "e^(−0.300 × 3.00) = 0.4066",
+        "ε = 1.43, T = 465.0 K, T_amb = 432.0 K, τ = 0.407 = 2249.82 W/m²",
+        "T_b = 432.0 K, τ = 0.407 = 1974.91 W/m²",
+        "brightness temperature difference = 14.307 K (intrinsic 33.0 K)"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/thermal-contrast/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&tc-target=186&tc-bg=173&tc-emissivity=0.57&tc-ambient=173&tc-sigma=0.12",
+      "metrics": [
+        {
+          "k": "Intrinsic ΔT",
+          "v": "13.0 K"
+        },
+        {
+          "k": "Apparent ΔT at range",
+          "v": "6.77 K"
+        },
+        {
+          "k": "Transmittance τ",
+          "v": "0.866"
+        },
+        {
+          "k": "Apparent target temp",
+          "v": "179.8 K"
+        }
+      ],
+      "table": [
+        [
+          "0",
+          "1.000",
+          "7.75"
+        ],
+        [
+          "0.5",
+          "0.942",
+          "7.33"
+        ],
+        [
+          "1",
+          "0.887",
+          "6.92"
+        ],
+        [
+          "2",
+          "0.787",
+          "6.18"
+        ],
+        [
+          "5",
+          "0.549",
+          "4.38"
+        ],
+        [
+          "10",
+          "0.301",
+          "2.44"
+        ],
+        [
+          "20",
+          "0.091",
+          "0.75"
+        ]
+      ],
+      "working": [
+        "e^(−0.120 × 1.20) = 0.8659",
+        "ε = 0.57, T = 186.0 K, T_amb = 173.0 K, τ = 0.866 = 59.22 W/m²",
+        "T_b = 173.0 K, τ = 0.866 = 50.79 W/m²",
+        "brightness temperature difference = 6.769 K (intrinsic 13.0 K)"
+      ]
+    }
+  ]
+}

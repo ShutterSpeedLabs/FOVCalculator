@@ -1,0 +1,172 @@
+{
+  "page": "industrial/accuracy-planner/",
+  "name": "Measurement accuracy planner",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/accuracy-planner/",
+      "metrics": [
+        {
+          "k": "Single-edge σ",
+          "v": "0.0171 mm"
+        },
+        {
+          "k": "Averaged σ",
+          "v": "0.00857 mm"
+        },
+        {
+          "k": "Tolerance / σ",
+          "v": "1.2×"
+        },
+        {
+          "k": "Feasible",
+          "v": "yes"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.0171",
+          "0.6"
+        ],
+        [
+          "2",
+          "0.0121",
+          "0.8"
+        ],
+        [
+          "4",
+          "0.00857",
+          "1.2"
+        ],
+        [
+          "8",
+          "0.00606",
+          "1.6"
+        ],
+        [
+          "16",
+          "0.00429",
+          "2.3"
+        ]
+      ],
+      "working": [
+        "12.00 µm × 500 mm / 35.0 mm = 0.1714 mm/px",
+        "0.1714 mm × 0.10 px = 0.0171 mm",
+        "0.0171 mm / √4 = 0.00857 mm",
+        "0.0100 mm / 0.00857 mm = 1.2× · feasible"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/accuracy-planner/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&ap-wd=750&ap-subpx=0.15&ap-edges=6&ap-tol=0.015",
+      "metrics": [
+        {
+          "k": "Single-edge σ",
+          "v": "0.0338 mm"
+        },
+        {
+          "k": "Averaged σ",
+          "v": "0.0138 mm"
+        },
+        {
+          "k": "Tolerance / σ",
+          "v": "1.1×"
+        },
+        {
+          "k": "Feasible",
+          "v": "yes"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.0338",
+          "0.4"
+        ],
+        [
+          "2",
+          "0.0239",
+          "0.6"
+        ],
+        [
+          "4",
+          "0.0169",
+          "0.9"
+        ],
+        [
+          "8",
+          "0.0119",
+          "1.3"
+        ],
+        [
+          "16",
+          "0.00844",
+          "1.8"
+        ]
+      ],
+      "working": [
+        "15.00 µm × 750 mm / 50.0 mm = 0.2250 mm/px",
+        "0.2250 mm × 0.15 px = 0.0338 mm",
+        "0.0338 mm / √6 = 0.0138 mm",
+        "0.0150 mm / 0.0138 mm = 1.1× · feasible"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/accuracy-planner/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&ap-wd=300&ap-subpx=0.06&ap-edges=2&ap-tol=0.006",
+      "metrics": [
+        {
+          "k": "Single-edge σ",
+          "v": "0.0161 mm"
+        },
+        {
+          "k": "Averaged σ",
+          "v": "0.0114 mm"
+        },
+        {
+          "k": "Tolerance / σ",
+          "v": "0.5×"
+        },
+        {
+          "k": "Feasible",
+          "v": "no"
+        }
+      ],
+      "table": [
+        [
+          "1",
+          "0.0161",
+          "0.4"
+        ],
+        [
+          "2",
+          "0.0114",
+          "0.5"
+        ],
+        [
+          "4",
+          "0.00805",
+          "0.7"
+        ],
+        [
+          "8",
+          "0.00569",
+          "1.1"
+        ],
+        [
+          "16",
+          "0.00403",
+          "1.5"
+        ]
+      ],
+      "working": [
+        "17.00 µm × 300 mm / 19.0 mm = 0.2684 mm/px",
+        "0.2684 mm × 0.06 px = 0.0161 mm",
+        "0.0161 mm / √2 = 0.0114 mm",
+        "0.006 mm / 0.0114 mm = 0.5× · not feasible"
+      ]
+    }
+  ]
+}

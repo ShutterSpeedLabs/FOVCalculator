@@ -1,0 +1,121 @@
+{
+  "page": "tools/radiometry/",
+  "name": "Radiometric chain",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/radiometry/",
+      "metrics": [
+        {
+          "k": "Image irradiance",
+          "v": "1.5708 mW/m²"
+        },
+        {
+          "k": "Photons / pixel",
+          "v": "5693.5"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "4554.8 e⁻"
+        },
+        {
+          "k": "Well fill",
+          "v": "45.55 %"
+        },
+        {
+          "k": "Saturation exposure",
+          "v": "1.10 ms"
+        },
+        {
+          "k": "Photon energy",
+          "v": "0.000 J"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 0.0100 × 0.80 / (4 × 2.000²) = 0.00157 W/m²",
+        "6.626×10⁻³⁴ × 2.998×10⁸ / 10.000 µm = 0.000 J",
+        "7.91×10¹⁶ ph/(s·m²) × 144.00 µm² × 0.50 ms = 5693.5 photons",
+        "0.80 × 5693.5 = 4554.8 e⁻",
+        "4554.8 / 10,000 = 45.55 %"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/radiometry/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&rad-L=0.015&rad-fnumber=3&rad-mag=0.2&rad-tau=1&rad-qe=1&rad-exp=0.75&rad-well=15000",
+      "metrics": [
+        {
+          "k": "Image irradiance",
+          "v": "0.9090 mW/m²"
+        },
+        {
+          "k": "Photons / pixel",
+          "v": "3088.9"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "3088.9 e⁻"
+        },
+        {
+          "k": "Well fill",
+          "v": "20.59 %"
+        },
+        {
+          "k": "Saturation exposure",
+          "v": "3.64 ms"
+        },
+        {
+          "k": "Photon energy",
+          "v": "0.000 J"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 0.0150 × 1.00 / (4 × 3.600²) = 0.000909 W/m²",
+        "6.626×10⁻³⁴ × 2.998×10⁸ / 4.000 µm = 0.000 J",
+        "1.83×10¹⁶ ph/(s·m²) × 225.00 µm² × 0.75 ms = 3088.9 photons",
+        "1.00 × 3088.9 = 3088.9 e⁻",
+        "3088.9 / 15,000 = 20.59 %"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/radiometry/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&rad-L=0.006&rad-fnumber=1.2&rad-mag=0.1&rad-tau=0.48&rad-qe=0.48&rad-exp=0.3&rad-well=6000",
+      "metrics": [
+        {
+          "k": "Image irradiance",
+          "v": "1.2982 mW/m²"
+        },
+        {
+          "k": "Photons / pixel",
+          "v": "5666.0"
+        },
+        {
+          "k": "Signal electrons",
+          "v": "2719.7 e⁻"
+        },
+        {
+          "k": "Well fill",
+          "v": "45.33 %"
+        },
+        {
+          "k": "Saturation exposure",
+          "v": "0.66 ms"
+        },
+        {
+          "k": "Photon energy",
+          "v": "0.000 J"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 0.006 × 0.48 / (4 × 1.320²) = 0.0013 W/m²",
+        "6.626×10⁻³⁴ × 2.998×10⁸ / 10.000 µm = 0.000 J",
+        "6.54×10¹⁶ ph/(s·m²) × 289.00 µm² × 0.30 ms = 5666.0 photons",
+        "0.48 × 5666.0 = 2719.7 e⁻",
+        "2719.7 / 6000 = 45.33 %"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "page": "industrial/interface-bandwidth/",
+  "name": "Interface bandwidth",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "industrial/interface-bandwidth/",
+      "metrics": [
+        {
+          "k": "Max frame rate",
+          "v": "271.3 fps"
+        },
+        {
+          "k": "Frame size",
+          "v": "3.686 Mbit"
+        },
+        {
+          "k": "Link utilisation",
+          "v": "11.1 %"
+        },
+        {
+          "k": "Link capacity",
+          "v": "1000 Mbps"
+        }
+      ],
+      "table": [
+        [
+          "GigE Vision (1 GbE)",
+          "1000",
+          "271.3",
+          "11.1"
+        ],
+        [
+          "USB3 Vision",
+          "5000",
+          "1356.3",
+          "2.2"
+        ],
+        [
+          "Camera Link Base",
+          "2040",
+          "553.4",
+          "5.4"
+        ],
+        [
+          "CoaXPress 6",
+          "6250",
+          "1695.4",
+          "1.8"
+        ]
+      ],
+      "working": [
+        "640 × 480 × 12 bit = 3.686 Mbit",
+        "1000 Mbps / 3.686 Mbit = 271.3 fps",
+        "30.0 fps × 3.686 Mbit / 1000 Mbps = 11.1 %"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "industrial/interface-bandwidth/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&ib-iface=usb3&ib-depth=16&ib-fps=45",
+      "metrics": [
+        {
+          "k": "Max frame rate",
+          "v": "238.4 fps"
+        },
+        {
+          "k": "Frame size",
+          "v": "20.972 Mbit"
+        },
+        {
+          "k": "Link utilisation",
+          "v": "18.9 %"
+        },
+        {
+          "k": "Link capacity",
+          "v": "5000 Mbps"
+        }
+      ],
+      "table": [
+        [
+          "GigE Vision (1 GbE)",
+          "1000",
+          "47.7",
+          "94.4"
+        ],
+        [
+          "USB3 Vision",
+          "5000",
+          "238.4",
+          "18.9"
+        ],
+        [
+          "Camera Link Base",
+          "2040",
+          "97.3",
+          "46.3"
+        ],
+        [
+          "CoaXPress 6",
+          "6250",
+          "298.0",
+          "15.1"
+        ]
+      ],
+      "working": [
+        "1280 × 1024 × 16 bit = 20.972 Mbit",
+        "5000 Mbps / 20.972 Mbit = 238.4 fps",
+        "45.0 fps × 20.972 Mbit / 5000 Mbps = 18.9 %"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "industrial/interface-bandwidth/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&ib-iface=coaxpress&ib-depth=10&ib-fps=18",
+      "metrics": [
+        {
+          "k": "Max frame rate",
+          "v": "8138.0 fps"
+        },
+        {
+          "k": "Frame size",
+          "v": "0.768 Mbit"
+        },
+        {
+          "k": "Link utilisation",
+          "v": "0.2 %"
+        },
+        {
+          "k": "Link capacity",
+          "v": "6250 Mbps"
+        }
+      ],
+      "table": [
+        [
+          "GigE Vision (1 GbE)",
+          "1000",
+          "1302.1",
+          "1.4"
+        ],
+        [
+          "USB3 Vision",
+          "5000",
+          "6510.4",
+          "0.3"
+        ],
+        [
+          "Camera Link Base",
+          "2040",
+          "2656.3",
+          "0.7"
+        ],
+        [
+          "CoaXPress 6",
+          "6250",
+          "8138.0",
+          "0.2"
+        ]
+      ],
+      "working": [
+        "320 × 240 × 10 bit = 0.768 Mbit",
+        "6250 Mbps / 0.768 Mbit = 8138.0 fps",
+        "18.0 fps × 0.768 Mbit / 6250 Mbps = 0.2 %"
+      ]
+    }
+  ]
+}

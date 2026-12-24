@@ -1,0 +1,214 @@
+{
+  "page": "tools/latency-budget/",
+  "name": "Glass-to-glass latency",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/latency-budget/",
+      "metrics": [
+        {
+          "k": "Glass-to-glass",
+          "v": "69.3 ms"
+        },
+        {
+          "k": "Display share",
+          "v": "13.3 ms"
+        },
+        {
+          "k": "Pointing lag",
+          "v": "12.101 mrad"
+        },
+        {
+          "k": "Lag in pixels",
+          "v": "35.3 px"
+        }
+      ],
+      "table": [
+        [
+          "Exposure (½)",
+          "5.0",
+          "7.2 %"
+        ],
+        [
+          "Readout",
+          "8.0",
+          "11.5 %"
+        ],
+        [
+          "ISP",
+          "5.0",
+          "7.2 %"
+        ],
+        [
+          "Encode",
+          "10.0",
+          "14.4 %"
+        ],
+        [
+          "Link",
+          "20.0",
+          "28.8 %"
+        ],
+        [
+          "Decode",
+          "8.0",
+          "11.5 %"
+        ],
+        [
+          "Display (½ frame + panel)",
+          "13.3",
+          "19.2 %"
+        ],
+        [
+          "Total",
+          "69.3",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "5.0 + 8.0 + 5.0 + 10.0 + 20.0 + 8.0 + 13.3 ms = 69.3 ms",
+        "1000 / (2 × 60 Hz) + 5.0 ms = 13.3 ms",
+        "10.0 °/s × π/180 × 69.3 ms = 12.101 mrad = 35.3 px"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/latency-budget/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&la-exp=15&la-read=12&la-isp=8&la-enc=15&la-link=30&la-dec=12&la-hz=120&la-panel=8&la-rate=15",
+      "metrics": [
+        {
+          "k": "Glass-to-glass",
+          "v": "96.7 ms"
+        },
+        {
+          "k": "Display share",
+          "v": "12.2 ms"
+        },
+        {
+          "k": "Pointing lag",
+          "v": "25.307 mrad"
+        },
+        {
+          "k": "Lag in pixels",
+          "v": "84.4 px"
+        }
+      ],
+      "table": [
+        [
+          "Exposure (½)",
+          "7.5",
+          "7.8 %"
+        ],
+        [
+          "Readout",
+          "12.0",
+          "12.4 %"
+        ],
+        [
+          "ISP",
+          "8.0",
+          "8.3 %"
+        ],
+        [
+          "Encode",
+          "15.0",
+          "15.5 %"
+        ],
+        [
+          "Link",
+          "30.0",
+          "31.0 %"
+        ],
+        [
+          "Decode",
+          "12.0",
+          "12.4 %"
+        ],
+        [
+          "Display (½ frame + panel)",
+          "12.2",
+          "12.6 %"
+        ],
+        [
+          "Total",
+          "96.7",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "7.5 + 12.0 + 8.0 + 15.0 + 30.0 + 12.0 + 12.2 ms = 96.7 ms",
+        "1000 / (2 × 120 Hz) + 8.0 ms = 12.2 ms",
+        "15.0 °/s × π/180 × 96.7 ms = 25.307 mrad = 84.4 px"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/latency-budget/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&la-exp=6&la-read=5&la-isp=3&la-enc=6&la-link=12&la-dec=5&la-hz=30&la-panel=3&la-rate=6",
+      "metrics": [
+        {
+          "k": "Glass-to-glass",
+          "v": "53.7 ms"
+        },
+        {
+          "k": "Display share",
+          "v": "19.7 ms"
+        },
+        {
+          "k": "Pointing lag",
+          "v": "5.620 mrad"
+        },
+        {
+          "k": "Lag in pixels",
+          "v": "6.3 px"
+        }
+      ],
+      "table": [
+        [
+          "Exposure (½)",
+          "3.0",
+          "5.6 %"
+        ],
+        [
+          "Readout",
+          "5.0",
+          "9.3 %"
+        ],
+        [
+          "ISP",
+          "3.0",
+          "5.6 %"
+        ],
+        [
+          "Encode",
+          "6.0",
+          "11.2 %"
+        ],
+        [
+          "Link",
+          "12.0",
+          "22.4 %"
+        ],
+        [
+          "Decode",
+          "5.0",
+          "9.3 %"
+        ],
+        [
+          "Display (½ frame + panel)",
+          "19.7",
+          "36.6 %"
+        ],
+        [
+          "Total",
+          "53.7",
+          "100 %"
+        ]
+      ],
+      "working": [
+        "3.0 + 5.0 + 3.0 + 6.0 + 12.0 + 5.0 + 19.7 ms = 53.7 ms",
+        "1000 / (2 × 30 Hz) + 3.0 ms = 19.7 ms",
+        "6.0 °/s × π/180 × 53.7 ms = 5.620 mrad = 6.3 px"
+      ]
+    }
+  ]
+}

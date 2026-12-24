@@ -842,6 +842,8 @@ const calcAdapter = {
   },
   subscribe(cb) { analysisListeners.push(cb); },
   snapshot() {
+    // Inputs may be invalid right now (results cleared): skip this snapshot.
+    if (!lastComputed || !lastValues) return null;
     const v = lastValues;
     const o0 = lastComputed.optics[0];
     return {

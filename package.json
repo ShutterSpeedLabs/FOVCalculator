@@ -15,7 +15,15 @@
     "test:e2e": "playwright test",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
-    "check:seo": "node scripts/check-seo.mjs"
+    "check:seo": "node scripts/check-seo.mjs",
+    "qa": "node --test \"qa/physics/*.test.mjs\" && playwright test --config=qa/playwright.config.mjs --project=chromium-desktop",
+    "qa:full": "node --test \"qa/physics/*.test.mjs\" && playwright test --config=qa/playwright.config.mjs",
+    "qa:mobile": "playwright test --config=qa/playwright.config.mjs --project=mobile",
+    "qa:browsers": "playwright test --config=qa/playwright.config.mjs --project=firefox --project=webkit",
+    "qa:physics": "node --test \"qa/physics/*.test.mjs\"",
+    "qa:update-golden": "node qa/scripts/update-golden.mjs",
+    "qa:catalogue": "node qa/scripts/catalogue.mjs",
+    "qa:report": "playwright show-report qa/results/report"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

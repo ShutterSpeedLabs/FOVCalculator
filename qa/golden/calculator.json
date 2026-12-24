@@ -1,0 +1,712 @@
+{
+  "page": "",
+  "name": "EO/IR range performance",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "stanag-default",
+      "url": "",
+      "metrics": [
+        {
+          "k": "Criteria",
+          "v": "STANAG 4347"
+        },
+        {
+          "k": "Transmission",
+          "v": "Good"
+        },
+        {
+          "k": "Probability",
+          "v": "50%"
+        },
+        {
+          "k": "Combinations",
+          "v": "3"
+        }
+      ],
+      "table": [
+        [
+          "35 mm",
+          "12.52°",
+          "9.41°",
+          "15.62°",
+          "342.86",
+          "0.343",
+          "1.458 cy/mrad"
+        ],
+        [
+          "Human (1.8 m)1.8 m · CD 1.80 m",
+          "35 mm",
+          "7.18 km/6.32 km/5.53 km",
+          "3.58 km/3.04 km/2.57 km",
+          "2.11 km/1.76 km/1.46 km",
+          "0.24/0.49/0.66"
+        ],
+        [
+          "DetectionSomething is there",
+          "1 lp → 2 px",
+          "1.25 lp → 2.50 px",
+          "1.56 lp → 3.12 px"
+        ],
+        [
+          "RecognitionClass can be discerned",
+          "3 lp → 6 px",
+          "3.75 lp → 7.50 px",
+          "4.68 lp → 9.36 px"
+        ],
+        [
+          "IdentificationSpecific class member",
+          "6 lp → 12 px",
+          "7.50 lp → 15 px",
+          "9.36 lp → 18.72 px"
+        ],
+        [
+          "Nominal static detection range",
+          "8.19 km"
+        ],
+        [
+          "Nominal static recognition range",
+          "4.25 km"
+        ],
+        [
+          "Nominal static identification range",
+          "2.56 km"
+        ],
+        [
+          "Transmission condition",
+          "STANAG good (σ = 0.2 km⁻¹)"
+        ],
+        [
+          "Field of view (35 mm)",
+          "12.52° × 9.41°"
+        ],
+        [
+          "IFOV / spatial frequency",
+          "0.343 mrad / 1.458 cy/mrad"
+        ],
+        [
+          "MRTD method",
+          "calculated"
+        ],
+        [
+          "Reference target / ΔT₀",
+          "2.3 × 2.3 m · 2 K @ 288 K"
+        ],
+        [
+          "Human (1.8 m) · Detection · 35 mm: 7.18 km"
+        ],
+        [
+          "Human (1.8 m) · Recognition · 35 mm: 3.58 km"
+        ],
+        [
+          "Human (1.8 m) · Identification · 35 mm: 2.11 km"
+        ]
+      ],
+      "working": [
+        "12.00 µm / 35.0 mm = 0.3429 mrad",
+        "2 × atan(640 × 12.00 µm / (2 × 35.0 mm)) = 12.52°",
+        "1 × 8.190 km / 2.3 m (STANAG detection range) = 3.561 cy/mrad",
+        "1.80 m / (2 × 1.00 lp × 0.3429 mrad) · Human (1.8 m), Detection @ 50% = 2.625 km",
+        "ΔT₀ = 2.00 K, σ = 0.200 km⁻¹, n = 1 lp, H = 2.3 m, calculated MRTD = 8.190 km",
+        "e^(−0.200 × 8.190) = 0.1944"
+      ]
+    },
+    {
+      "name": "stanag-multi",
+      "url": "?res=640x512&pitch=17&fl=25,50,100&t=HumanHeight,SmallVehicle,Stanag&mode=stanag&p=70&tsk=dori&mm=calculated&netd=0.04&atm=10&dt0=2&bg=288",
+      "metrics": [
+        {
+          "k": "Criteria",
+          "v": "STANAG 4347"
+        },
+        {
+          "k": "Transmission",
+          "v": "Custom"
+        },
+        {
+          "k": "Probability",
+          "v": "70%"
+        },
+        {
+          "k": "Combinations",
+          "v": "36"
+        }
+      ],
+      "table": [
+        [
+          "25 mm",
+          "24.55°",
+          "19.75°",
+          "31.14°",
+          "680.00",
+          "0.680",
+          "0.735 cy/mrad"
+        ],
+        [
+          "50 mm",
+          "12.42°",
+          "9.95°",
+          "15.86°",
+          "340.00",
+          "0.340",
+          "1.471 cy/mrad"
+        ],
+        [
+          "100 mm",
+          "6.23°",
+          "4.98°",
+          "7.97°",
+          "170.00",
+          "0.170",
+          "2.941 cy/mrad"
+        ],
+        [
+          "Human (1.8 m)1.8 m · CD 1.80 m",
+          "25 mm",
+          "3.90 km/3.45 km/3.03 km",
+          "3.23 km/2.82 km/2.46 km",
+          "1.98 km/1.69 km/1.43 km",
+          "1.18 km/985 m/819 m",
+          "0.26/0.33/0.52/0.68"
+        ],
+        [
+          "50 mm",
+          "5.49 km/4.95 km/4.44 km",
+          "4.69 km/4.19 km/3.72 km",
+          "3.10 km/2.70 km/2.34 km",
+          "1.98 km/1.69 km/1.43 km",
+          "0.14/0.19/0.35/0.52"
+        ],
+        [
+          "100 mm",
+          "7.08 km/6.56 km/6.07 km",
+          "6.31 km/5.81 km/5.28 km",
+          "4.53 km/4.04 km/3.58 km",
+          "3.10 km/2.70 km/2.34 km",
+          "0.08/0.10/0.21/0.35"
+        ],
+        [
+          "Small vehicle / boat (2.3 m)2.3 m · CD 2.30 m",
+          "25 mm",
+          "4.43 km/3.95 km/3.49 km",
+          "3.71 km/3.27 km/2.87 km",
+          "2.34 km/2.01 km/1.72 km",
+          "1.43 km/1.20 km/1.00 km",
+          "0.21/0.28/0.46/0.63"
+        ],
+        [
+          "50 mm",
+          "6.06 km/5.54 km/5.01 km",
+          "5.27 km/4.74 km/4.24 km",
+          "3.57 km/3.14 km/2.74 km",
+          "2.34 km/2.01 km/1.72 km",
+          "0.11/0.16/0.29/0.46"
+        ],
+        [
+          "100 mm",
+          "7.66 km/7.13 km/6.62 km",
+          "6.87 km/6.36 km/5.87 km",
+          "5.10 km/4.58 km/4.09 km",
+          "3.57 km/3.14 km/2.74 km",
+          "0.06/0.08/0.17/0.29"
+        ],
+        [
+          "STANAG reference (2.3 m)2.3 × 2.3 m · CD 2.30 m",
+          "25 mm",
+          "4.43 km/3.95 km/3.49 km",
+          "3.71 km/3.27 km/2.87 km",
+          "2.34 km/2.01 km/1.72 km",
+          "1.43 km/1.20 km/1.00 km",
+          "0.21/0.28/0.46/0.63"
+        ],
+        [
+          "50 mm",
+          "6.06 km/5.54 km/5.01 km",
+          "5.27 km/4.74 km/4.24 km",
+          "3.57 km/3.14 km/2.74 km",
+          "2.34 km/2.01 km/1.72 km",
+          "0.11/0.16/0.29/0.46"
+        ],
+        [
+          "100 mm",
+          "7.66 km/7.13 km/6.62 km",
+          "6.87 km/6.36 km/5.87 km",
+          "5.10 km/4.58 km/4.09 km",
+          "3.57 km/3.14 km/2.74 km",
+          "0.06/0.08/0.17/0.29"
+        ],
+        [
+          "DetectionSomething is there",
+          "1 lp → 2 px",
+          "1.25 lp → 2.50 px",
+          "1.56 lp → 3.12 px"
+        ],
+        [
+          "OrientationNon-STANAG extension",
+          "1.40 lp → 2.80 px",
+          "1.75 lp → 3.50 px",
+          "2.18 lp → 4.36 px"
+        ],
+        [
+          "RecognitionClass can be discerned",
+          "3 lp → 6 px",
+          "3.75 lp → 7.50 px",
+          "4.68 lp → 9.36 px"
+        ],
+        [
+          "IdentificationSpecific class member",
+          "6 lp → 12 px",
+          "7.50 lp → 15 px",
+          "9.36 lp → 18.72 px"
+        ],
+        [
+          "Nominal static detection range",
+          "4.43 km"
+        ],
+        [
+          "Nominal static recognition range",
+          "2.34 km"
+        ],
+        [
+          "Nominal static identification range",
+          "1.43 km"
+        ],
+        [
+          "Transmission condition",
+          "Visibility 10 km (σ = 0.391 km⁻¹)"
+        ],
+        [
+          "Field of view (25 mm)",
+          "24.55° × 19.75°"
+        ],
+        [
+          "IFOV / spatial frequency",
+          "0.680 mrad / 0.735 cy/mrad"
+        ],
+        [
+          "MRTD method",
+          "calculated"
+        ],
+        [
+          "Reference target / ΔT₀",
+          "2.3 × 2.3 m · 2 K @ 288 K"
+        ],
+        [
+          "Human (1.8 m) · Detection · 25 mm: 3.45 km"
+        ],
+        [
+          "Human (1.8 m) · Detection · 50 mm: 4.95 km"
+        ],
+        [
+          "Human (1.8 m) · Detection · 100 mm: 6.56 km"
+        ],
+        [
+          "Human (1.8 m) · Orientation · 25 mm: 2.82 km"
+        ],
+        [
+          "Human (1.8 m) · Orientation · 50 mm: 4.19 km"
+        ],
+        [
+          "Human (1.8 m) · Orientation · 100 mm: 5.81 km"
+        ],
+        [
+          "Human (1.8 m) · Recognition · 25 mm: 1.69 km"
+        ],
+        [
+          "Human (1.8 m) · Recognition · 50 mm: 2.70 km"
+        ],
+        [
+          "Human (1.8 m) · Recognition · 100 mm: 4.04 km"
+        ],
+        [
+          "Human (1.8 m) · Identification · 25 mm: 985 m"
+        ],
+        [
+          "Human (1.8 m) · Identification · 50 mm: 1.69 km"
+        ],
+        [
+          "Human (1.8 m) · Identification · 100 mm: 2.70 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Detection · 25 mm: 3.95 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Detection · 50 mm: 5.54 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Detection · 100 mm: 7.13 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Orientation · 25 mm: 3.27 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Orientation · 50 mm: 4.74 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Orientation · 100 mm: 6.36 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Recognition · 25 mm: 2.01 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Recognition · 50 mm: 3.14 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Recognition · 100 mm: 4.58 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Identification · 25 mm: 1.20 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Identification · 50 mm: 2.01 km"
+        ],
+        [
+          "Small vehicle / boat (2.3 m) · Identification · 100 mm: 3.14 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Detection · 25 mm: 3.95 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Detection · 50 mm: 5.54 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Detection · 100 mm: 7.13 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Orientation · 25 mm: 3.27 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Orientation · 50 mm: 4.74 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Orientation · 100 mm: 6.36 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Recognition · 25 mm: 2.01 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Recognition · 50 mm: 3.14 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Recognition · 100 mm: 4.58 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Identification · 25 mm: 1.20 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Identification · 50 mm: 2.01 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Identification · 100 mm: 3.14 km"
+        ]
+      ],
+      "working": [
+        "17.00 µm / 25.0 mm = 0.6800 mrad",
+        "2 × atan(640 × 17.00 µm / (2 × 25.0 mm)) = 24.55°",
+        "1 × 4.434 km / 2.3 m (STANAG detection range) = 1.928 cy/mrad",
+        "1.80 m / (2 × 1.25 lp × 0.6800 mrad) · Human (1.8 m), Detection @ 70% = 1.059 km",
+        "ΔT₀ = 2.00 K, σ = 0.391 km⁻¹, n = 1 lp, H = 2.3 m, calculated MRTD = 4.434 km",
+        "e^(−0.391 × 4.434) = 0.1765"
+      ]
+    },
+    {
+      "name": "johnson-legacy",
+      "url": "?res=1280x1024&pitch=12&fl=35,75&t=HumanWidth,Custom&ts=1.2&mode=legacy&p=90&tsk=dri&mm=calculated&netd=0.05&atm=off&dt0=3&bg=300",
+      "metrics": [
+        {
+          "k": "Criteria",
+          "v": "Johnson legacy"
+        },
+        {
+          "k": "Transmission",
+          "v": "None"
+        },
+        {
+          "k": "Probability",
+          "v": "90%"
+        },
+        {
+          "k": "Combinations",
+          "v": "12"
+        }
+      ],
+      "table": [
+        [
+          "35 mm",
+          "24.75°",
+          "19.91°",
+          "31.39°",
+          "342.86",
+          "0.343",
+          "1.458 cy/mrad"
+        ],
+        [
+          "75 mm",
+          "11.69°",
+          "9.37°",
+          "14.94°",
+          "160.00",
+          "0.160",
+          "3.125 cy/mrad"
+        ],
+        [
+          "Human (0.5 m)0.5 m · CD 0.50 m",
+          "35 mm",
+          "729 m/583 m/467 m",
+          "182 m/146 m/117 m",
+          "114 m/91 m/73 m",
+          "—/—/—"
+        ],
+        [
+          "75 mm",
+          "1.56 km/1.25 km/1.00 km",
+          "391 m/313 m/250 m",
+          "244 m/195 m/156 m",
+          "—/—/—"
+        ],
+        [
+          "Custom1.2 m · CD 1.20 m",
+          "35 mm",
+          "1.75 km/1.40 km/1.12 km",
+          "438 m/350 m/280 m",
+          "273 m/219 m/175 m",
+          "—/—/—"
+        ],
+        [
+          "75 mm",
+          "3.75 km/3.00 km/2.40 km",
+          "938 m/750 m/601 m",
+          "586 m/469 m/375 m",
+          "—/—/—"
+        ],
+        [
+          "DetectionObject present",
+          "1 lp → 2 px",
+          "1.25 lp → 2.50 px",
+          "1.56 lp → 3.12 px"
+        ],
+        [
+          "RecognitionObject class",
+          "4 lp → 8 px",
+          "5 lp → 10 px",
+          "6.24 lp → 12.48 px"
+        ],
+        [
+          "IdentificationClass member",
+          "6.40 lp → 12.80 px",
+          "8 lp → 16 px",
+          "10 lp → 20 px"
+        ],
+        [
+          "Nominal static detection range",
+          "25.72 km"
+        ],
+        [
+          "Nominal static recognition range",
+          "8.57 km"
+        ],
+        [
+          "Nominal static identification range",
+          "4.29 km"
+        ],
+        [
+          "Transmission condition",
+          "None"
+        ],
+        [
+          "Field of view (35 mm)",
+          "24.75° × 19.91°"
+        ],
+        [
+          "IFOV / spatial frequency",
+          "0.343 mrad / 1.458 cy/mrad"
+        ],
+        [
+          "MRTD method",
+          "calculated"
+        ],
+        [
+          "Reference target / ΔT₀",
+          "2.3 × 2.3 m · 3 K @ 300 K"
+        ],
+        [
+          "Human (0.5 m) · Detection · 35 mm: 467 m"
+        ],
+        [
+          "Human (0.5 m) · Detection · 75 mm: 1.00 km"
+        ],
+        [
+          "Human (0.5 m) · Recognition · 35 mm: 117 m"
+        ],
+        [
+          "Human (0.5 m) · Recognition · 75 mm: 250 m"
+        ],
+        [
+          "Human (0.5 m) · Identification · 35 mm: 73 m"
+        ],
+        [
+          "Human (0.5 m) · Identification · 75 mm: 156 m"
+        ],
+        [
+          "Custom · Detection · 35 mm: 1.12 km"
+        ],
+        [
+          "Custom · Detection · 75 mm: 2.40 km"
+        ],
+        [
+          "Custom · Recognition · 35 mm: 280 m"
+        ],
+        [
+          "Custom · Recognition · 75 mm: 601 m"
+        ],
+        [
+          "Custom · Identification · 35 mm: 175 m"
+        ],
+        [
+          "Custom · Identification · 75 mm: 375 m"
+        ]
+      ],
+      "working": [
+        "12.00 µm / 35.0 mm = 0.3429 mrad",
+        "2 × atan(1280 × 12.00 µm / (2 × 35.0 mm)) = 24.75°",
+        "1 × 25.725 km / 2.3 m (STANAG detection range) = 11.185 cy/mrad",
+        "0.50 m / (2 × 1.56 lp × 0.3429 mrad) · Human (0.5 m), Detection @ 90% = 0.467 km",
+        "ΔT₀ = 3.00 K, σ = 0 km⁻¹, n = 1 lp, H = 2.3 m, calculated MRTD = 25.725 km",
+        "no atmosphere selected = 1"
+      ]
+    },
+    {
+      "name": "stanag-limited-custom-vis",
+      "url": "?res=384x288&pitch=10&fl=13,70&t=Stanag&mode=stanag&p=50&tsk=dri&mm=calculated&netd=0.08&atm=custom&vis=3.5&dt0=1.5&bg=290",
+      "metrics": [
+        {
+          "k": "Criteria",
+          "v": "STANAG 4347"
+        },
+        {
+          "k": "Transmission",
+          "v": "Custom"
+        },
+        {
+          "k": "Probability",
+          "v": "50%"
+        },
+        {
+          "k": "Combinations",
+          "v": "6"
+        }
+      ],
+      "table": [
+        [
+          "13 mm",
+          "16.80°",
+          "12.64°",
+          "20.92°",
+          "769.23",
+          "0.769",
+          "0.650 cy/mrad"
+        ],
+        [
+          "70 mm",
+          "3.14°",
+          "2.36°",
+          "3.93°",
+          "142.86",
+          "0.143",
+          "3.500 cy/mrad"
+        ],
+        [
+          "STANAG reference (2.3 m)2.3 × 2.3 m · CD 2.30 m",
+          "13 mm",
+          "1.76 km/1.60 km/1.45 km",
+          "1.04 km/905 m/783 m",
+          "659 m/561 m/475 m",
+          "0.14/0.31/0.48"
+        ],
+        [
+          "70 mm",
+          "2.51 km/2.47 km/2.42 km",
+          "2.11 km/2.00 km/1.86 km",
+          "1.68 km/1.53 km/1.38 km",
+          "0.06/0.09/0.15"
+        ],
+        [
+          "DetectionSomething is there",
+          "1 lp → 2 px",
+          "1.25 lp → 2.50 px",
+          "1.56 lp → 3.12 px"
+        ],
+        [
+          "RecognitionClass can be discerned",
+          "3 lp → 6 px",
+          "3.75 lp → 7.50 px",
+          "4.68 lp → 9.36 px"
+        ],
+        [
+          "IdentificationSpecific class member",
+          "6 lp → 12 px",
+          "7.50 lp → 15 px",
+          "9.36 lp → 18.72 px"
+        ],
+        [
+          "Nominal static detection range",
+          "1.76 km"
+        ],
+        [
+          "Nominal static recognition range",
+          "1.04 km"
+        ],
+        [
+          "Nominal static identification range",
+          "659 m"
+        ],
+        [
+          "Transmission condition",
+          "Visibility 3.5 km (σ = 1.118 km⁻¹)"
+        ],
+        [
+          "Field of view (13 mm)",
+          "16.80° × 12.64°"
+        ],
+        [
+          "IFOV / spatial frequency",
+          "0.769 mrad / 0.650 cy/mrad"
+        ],
+        [
+          "MRTD method",
+          "calculated"
+        ],
+        [
+          "Reference target / ΔT₀",
+          "2.3 × 2.3 m · 1.5 K @ 290 K"
+        ],
+        [
+          "STANAG reference (2.3 m) · Detection · 13 mm: 1.76 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Detection · 70 mm: 2.51 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Recognition · 13 mm: 1.04 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Recognition · 70 mm: 2.11 km"
+        ],
+        [
+          "STANAG reference (2.3 m) · Identification · 13 mm: 659 m"
+        ],
+        [
+          "STANAG reference (2.3 m) · Identification · 70 mm: 1.68 km"
+        ]
+      ],
+      "working": [
+        "10.00 µm / 13.0 mm = 0.7692 mrad",
+        "2 × atan(384 × 10.00 µm / (2 × 13.0 mm)) = 16.80°",
+        "1 × 1.757 km / 2.3 m (STANAG detection range) = 0.764 cy/mrad",
+        "2.30 m / (2 × 1.00 lp × 0.7692 mrad) · STANAG reference (2.3 m), Detection @ 50% = 1.495 km",
+        "ΔT₀ = 1.50 K, σ = 1.118 km⁻¹, n = 1 lp, H = 2.3 m, calculated MRTD = 1.757 km",
+        "e^(−1.118 × 1.757) = 0.1403"
+      ]
+    }
+  ]
+}

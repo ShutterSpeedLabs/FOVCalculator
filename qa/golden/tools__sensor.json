@@ -1,0 +1,145 @@
+{
+  "page": "tools/sensor/",
+  "name": "Sensor format & coverage",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/sensor/",
+      "metrics": [
+        {
+          "k": "Sensor size",
+          "v": "7.68 × 5.76 mm"
+        },
+        {
+          "k": "Diagonal",
+          "v": "9.60 mm"
+        },
+        {
+          "k": "Resolution",
+          "v": "0.31 MP"
+        },
+        {
+          "k": "Aspect",
+          "v": "4:3"
+        },
+        {
+          "k": "Circle coverage",
+          "v": "100.0 %"
+        },
+        {
+          "k": "IFOV",
+          "v": "0.343 mrad"
+        },
+        {
+          "k": "FOV",
+          "v": "12.52° × 9.41°"
+        },
+        {
+          "k": "Active area",
+          "v": "44.24 mm²"
+        }
+      ],
+      "table": [],
+      "working": [
+        "640 × 12.00 µm, 480 × 12.00 µm = 7.680 × 5.760 mm",
+        "√(7.680² + 5.760²) = 9.600 mm",
+        "min(1, 11.00 / 9.600) = 100.0 %",
+        "2 × atan(7.680 / (2 × 35.0)) = 12.52° (vertical 9.41°)",
+        "12.00 µm / 35.0 mm = 0.3429 mrad"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/sensor/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&sen-circle=16.5",
+      "metrics": [
+        {
+          "k": "Sensor size",
+          "v": "19.20 × 15.36 mm"
+        },
+        {
+          "k": "Diagonal",
+          "v": "24.59 mm"
+        },
+        {
+          "k": "Resolution",
+          "v": "1.31 MP"
+        },
+        {
+          "k": "Aspect",
+          "v": "5:4"
+        },
+        {
+          "k": "Circle coverage",
+          "v": "67.1 %"
+        },
+        {
+          "k": "IFOV",
+          "v": "0.300 mrad"
+        },
+        {
+          "k": "FOV",
+          "v": "21.74° × 17.46°"
+        },
+        {
+          "k": "Active area",
+          "v": "294.91 mm²"
+        }
+      ],
+      "table": [],
+      "working": [
+        "1280 × 15.00 µm, 1024 × 15.00 µm = 19.200 × 15.360 mm",
+        "√(19.200² + 15.360²) = 24.588 mm",
+        "min(1, 16.50 / 24.588) = 67.1 %",
+        "2 × atan(19.200 / (2 × 50.0)) = 21.74° (vertical 17.46°)",
+        "15.00 µm / 50.0 mm = 0.3000 mrad"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/sensor/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&sen-circle=6.6",
+      "metrics": [
+        {
+          "k": "Sensor size",
+          "v": "5.44 × 4.08 mm"
+        },
+        {
+          "k": "Diagonal",
+          "v": "6.80 mm"
+        },
+        {
+          "k": "Resolution",
+          "v": "0.08 MP"
+        },
+        {
+          "k": "Aspect",
+          "v": "4:3"
+        },
+        {
+          "k": "Circle coverage",
+          "v": "97.1 %"
+        },
+        {
+          "k": "IFOV",
+          "v": "0.895 mrad"
+        },
+        {
+          "k": "FOV",
+          "v": "16.29° × 12.26°"
+        },
+        {
+          "k": "Active area",
+          "v": "22.20 mm²"
+        }
+      ],
+      "table": [],
+      "working": [
+        "320 × 17.00 µm, 240 × 17.00 µm = 5.440 × 4.080 mm",
+        "√(5.440² + 4.080²) = 6.800 mm",
+        "min(1, 6.60 / 6.800) = 97.1 %",
+        "2 × atan(5.440 / (2 × 19.0)) = 16.29° (vertical 12.26°)",
+        "17.00 µm / 19.0 mm = 0.8947 mrad"
+      ]
+    }
+  ]
+}

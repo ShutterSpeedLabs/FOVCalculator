@@ -1,0 +1,121 @@
+{
+  "page": "tools/photometry/",
+  "name": "Photometry ↔ radiometry",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/photometry/",
+      "metrics": [
+        {
+          "k": "V(λ)",
+          "v": "0.995"
+        },
+        {
+          "k": "Efficacy",
+          "v": "679.6 lm/W"
+        },
+        {
+          "k": "Lux → irradiance",
+          "v": "1.4715 W/m²"
+        },
+        {
+          "k": "Watts → lumens",
+          "v": "679.6 lm"
+        },
+        {
+          "k": "Radiance → luminance",
+          "v": "679.6 cd/m²"
+        },
+        {
+          "k": "Round trip",
+          "v": "1000.0 lx"
+        }
+      ],
+      "table": [],
+      "working": [
+        "λ = 550 nm = 0.9950",
+        "683 × 0.9950 = 679.6 lm/W",
+        "1000.0 lx / 679.6 lm/W = 1.4715 W/m²",
+        "679.6 × 1.000 W = 679.6 lm",
+        "679.6 × 1.000 W/(m²·sr) = 679.6 cd/m²"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/photometry/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&ph-wl=780&ph-lux=1500&ph-watt=1.5&ph-rad=1.5",
+      "metrics": [
+        {
+          "k": "V(λ)",
+          "v": "0.000015"
+        },
+        {
+          "k": "Efficacy",
+          "v": "0.0 lm/W"
+        },
+        {
+          "k": "Lux → irradiance",
+          "v": "146,413 W/m²"
+        },
+        {
+          "k": "Watts → lumens",
+          "v": "0.0 lm"
+        },
+        {
+          "k": "Radiance → luminance",
+          "v": "0.0 cd/m²"
+        },
+        {
+          "k": "Round trip",
+          "v": "1500.0 lx"
+        }
+      ],
+      "table": [],
+      "working": [
+        "λ = 780 nm = 0.000015",
+        "683 × 0.000015 = 0.0 lm/W",
+        "1500.0 lx / 0.0 lm/W = 146,413 W/m²",
+        "0.0 × 1.500 W = 0.0 lm",
+        "0.0 × 1.500 W/(m²·sr) = 0.0 cd/m²"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/photometry/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&ph-wl=380&ph-lux=600&ph-watt=0.6&ph-rad=0.6",
+      "metrics": [
+        {
+          "k": "V(λ)",
+          "v": "0.00004"
+        },
+        {
+          "k": "Efficacy",
+          "v": "0.0 lm/W"
+        },
+        {
+          "k": "Lux → irradiance",
+          "v": "21,962 W/m²"
+        },
+        {
+          "k": "Watts → lumens",
+          "v": "0.0 lm"
+        },
+        {
+          "k": "Radiance → luminance",
+          "v": "0.0 cd/m²"
+        },
+        {
+          "k": "Round trip",
+          "v": "600.0 lx"
+        }
+      ],
+      "table": [],
+      "working": [
+        "λ = 380 nm = 0.00004",
+        "683 × 0.00004 = 0.0 lm/W",
+        "600.0 lx / 0.0 lm/W = 21,962 W/m²",
+        "0.0 × 0.600 W = 0.0 lm",
+        "0.0 × 0.600 W/(m²·sr) = 0.0 cd/m²"
+      ]
+    }
+  ]
+}

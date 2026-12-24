@@ -1,0 +1,109 @@
+{
+  "page": "tools/etendue/",
+  "name": "Étendue & optical invariant",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/etendue/",
+      "metrics": [
+        {
+          "k": "Source étendue",
+          "v": "0.7847"
+        },
+        {
+          "k": "Receiver étendue",
+          "v": "1.5656"
+        },
+        {
+          "k": "Coupling",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Max source area",
+          "v": "199.50"
+        },
+        {
+          "k": "Lagrange invariant",
+          "v": "0.2821"
+        }
+      ],
+      "table": [],
+      "working": [
+        "100.00 mm² × π × sin²(50.0 mrad) = 0.7847 mm²·sr",
+        "50.00 mm² × π × sin²(100.0 mrad) = 1.5656 mm²·sr",
+        "min(1, 1.5656 / 0.7847) = 100.0 %",
+        "1.5656 / (π × sin²(50.0 mrad)) = 199.50 mm²",
+        "1 × √(100.00/π) × 0.0500 rad = 0.2821 mm·rad"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/etendue/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&et-src-area=150&et-src-angle=80&et-rx-area=80&et-rx-angle=150",
+      "metrics": [
+        {
+          "k": "Source étendue",
+          "v": "3.0095"
+        },
+        {
+          "k": "Receiver étendue",
+          "v": "5.6126"
+        },
+        {
+          "k": "Coupling",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Max source area",
+          "v": "279.74"
+        },
+        {
+          "k": "Lagrange invariant",
+          "v": "0.5528"
+        }
+      ],
+      "table": [],
+      "working": [
+        "150.00 mm² × π × sin²(80.0 mrad) = 3.0095 mm²·sr",
+        "80.00 mm² × π × sin²(150.0 mrad) = 5.6126 mm²·sr",
+        "min(1, 5.6126 / 3.0095) = 100.0 %",
+        "5.6126 / (π × sin²(80.0 mrad)) = 279.74 mm²",
+        "1 × √(150.00/π) × 0.0800 rad = 0.5528 mm·rad"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/etendue/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&et-src-area=60&et-src-angle=30&et-rx-area=30&et-rx-angle=60",
+      "metrics": [
+        {
+          "k": "Source étendue",
+          "v": "0.1696"
+        },
+        {
+          "k": "Receiver étendue",
+          "v": "0.3389"
+        },
+        {
+          "k": "Coupling",
+          "v": "100.0 %"
+        },
+        {
+          "k": "Max source area",
+          "v": "119.89"
+        },
+        {
+          "k": "Lagrange invariant",
+          "v": "0.1311"
+        }
+      ],
+      "table": [],
+      "working": [
+        "60.00 mm² × π × sin²(30.0 mrad) = 0.1696 mm²·sr",
+        "30.00 mm² × π × sin²(60.0 mrad) = 0.3389 mm²·sr",
+        "min(1, 0.3389 / 0.1696) = 100.0 %",
+        "0.3389 / (π × sin²(30.0 mrad)) = 119.89 mm²",
+        "1 × √(60.00/π) × 0.0300 rad = 0.1311 mm·rad"
+      ]
+    }
+  ]
+}

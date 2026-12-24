@@ -324,7 +324,7 @@ test('design-review report collects System, requirements and tool results', asyn
   await page.waitForTimeout(600);
   await page.goto('report/');
   const doc = page.locator('#report-doc');
-  await expect(doc.locator('h2')).toHaveCount(4);
+  await expect(doc.locator('h2:not(.rp-title)')).toHaveCount(4); // cover title is an h2 (the page has its own h1)
   await expect(doc).toContainText('640 × 480 px');
   await expect(doc.locator('.rp-verdict')).toHaveText('0 of 1 requirements met · 1 not met');
   await expect(doc.locator('.rp-tool h3')).toHaveCount(2);

@@ -1,0 +1,226 @@
+{
+  "page": "tools/athermalization/",
+  "name": "Athermalization",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/athermalization/",
+      "metrics": [
+        {
+          "k": "Net defocus",
+          "v": "-0.2094 mm"
+        },
+        {
+          "k": "Depth of focus",
+          "v": "± 0.0288 mm"
+        },
+        {
+          "k": "Defocus / DoF",
+          "v": "7.27× · refocus needed"
+        },
+        {
+          "k": "Allowed ΔT",
+          "v": "± 5.5 K"
+        }
+      ],
+      "table": [
+        [
+          "Germanium",
+          "-126.0",
+          "-0.1764",
+          "-0.2094",
+          "7.27"
+        ],
+        [
+          "Silicon (MWIR)",
+          "-63.4",
+          "-0.0887",
+          "-0.1218",
+          "4.23"
+        ],
+        [
+          "Zinc selenide",
+          "-36.4",
+          "-0.0509",
+          "-0.0840",
+          "2.92"
+        ],
+        [
+          "Zinc sulfide",
+          "-27.8",
+          "-0.0389",
+          "-0.0720",
+          "2.50"
+        ],
+        [
+          "Chalcogenide (AMTIR-1 class)",
+          "-36.1",
+          "-0.0505",
+          "-0.0836",
+          "2.90"
+        ],
+        [
+          "N-BK7 (visible)",
+          "0.1",
+          "0.000191",
+          "-0.0328",
+          "1.14"
+        ]
+      ],
+      "working": [
+        "5.9 − 396.0 / (4.003 − 1) ppm/K = -126.0 ppm/K",
+        "35.0 mm × 40.0 K × -126.0 ppm/K = -0.1764 mm",
+        "35.0 mm × 40.0 K × 23.6 ppm/K (Aluminium) = 0.0330 mm",
+        "-0.1764 − 0.0330 = -0.2094 mm",
+        "2 × 10.00 µm × 1.20² = ± 0.0288 mm (7.27×)"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/athermalization/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&at-lens=si&at-housing=ti&at-dt=60&at-fnum=1.8",
+      "metrics": [
+        {
+          "k": "Net defocus",
+          "v": "-0.2159 mm"
+        },
+        {
+          "k": "Depth of focus",
+          "v": "± 0.0259 mm"
+        },
+        {
+          "k": "Defocus / DoF",
+          "v": "8.33× · refocus needed"
+        },
+        {
+          "k": "Allowed ΔT",
+          "v": "± 7.2 K"
+        }
+      ],
+      "table": [
+        [
+          "Germanium",
+          "-126.0",
+          "-0.3779",
+          "-0.4037",
+          "15.58"
+        ],
+        [
+          "Silicon (MWIR)",
+          "-63.4",
+          "-0.1901",
+          "-0.2159",
+          "8.33"
+        ],
+        [
+          "Zinc selenide",
+          "-36.4",
+          "-0.1091",
+          "-0.1349",
+          "5.21"
+        ],
+        [
+          "Zinc sulfide",
+          "-27.8",
+          "-0.0834",
+          "-0.1092",
+          "4.21"
+        ],
+        [
+          "Chalcogenide (AMTIR-1 class)",
+          "-36.1",
+          "-0.1083",
+          "-0.1341",
+          "5.17"
+        ],
+        [
+          "N-BK7 (visible)",
+          "0.1",
+          "0.00041",
+          "-0.0254",
+          "0.98"
+        ]
+      ],
+      "working": [
+        "2.6 − 160.0 / (3.425 − 1) ppm/K = -63.4 ppm/K",
+        "50.0 mm × 60.0 K × -63.4 ppm/K = -0.1901 mm",
+        "50.0 mm × 60.0 K × 8.6 ppm/K (Titanium) = 0.0258 mm",
+        "-0.1901 − 0.0258 = -0.2159 mm",
+        "2 × 4.00 µm × 1.80² = ± 0.0259 mm (8.33×)"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/athermalization/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&at-lens=bk7&at-housing=invar&at-dt=25&at-fnum=0.72",
+      "metrics": [
+        {
+          "k": "Net defocus",
+          "v": "-0.000505 mm"
+        },
+        {
+          "k": "Depth of focus",
+          "v": "± 0.0104 mm"
+        },
+        {
+          "k": "Defocus / DoF",
+          "v": "0.05× · in focus"
+        },
+        {
+          "k": "Allowed ΔT",
+          "v": "± 513.2 K"
+        }
+      ],
+      "table": [
+        [
+          "Germanium",
+          "-126.0",
+          "-0.0598",
+          "-0.0604",
+          "5.83"
+        ],
+        [
+          "Silicon (MWIR)",
+          "-63.4",
+          "-0.0301",
+          "-0.0307",
+          "2.96"
+        ],
+        [
+          "Zinc selenide",
+          "-36.4",
+          "-0.0173",
+          "-0.0178",
+          "1.72"
+        ],
+        [
+          "Zinc sulfide",
+          "-27.8",
+          "-0.0132",
+          "-0.0138",
+          "1.33"
+        ],
+        [
+          "Chalcogenide (AMTIR-1 class)",
+          "-36.1",
+          "-0.0171",
+          "-0.0177",
+          "1.71"
+        ],
+        [
+          "N-BK7 (visible)",
+          "0.1",
+          "0.000065",
+          "-0.000505",
+          "0.05"
+        ]
+      ],
+      "working": [
+        "7.1 − 3.6 / (1.517 − 1) ppm/K = 0.1 ppm/K",
+        "19.0 mm × 25.0 K × 0.1 ppm/K = 0.000065 mm",
+        "19.0 mm × 25.0 K × 1.2 ppm/K (Invar) = 0.00057 mm",
+        "0.000065 − 0.00057 = -0.000505 mm",
+        "2 × 10.00 µm × 0.72² = ± 0.0104 mm (0.05×)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "page": "tools/gaussian-beam/",
+  "name": "Gaussian beam propagation",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/gaussian-beam/",
+      "metrics": [
+        {
+          "k": "Rayleigh range",
+          "v": "0.31 m"
+        },
+        {
+          "k": "Beam radius at z",
+          "v": "318.311 mm"
+        },
+        {
+          "k": "Diameter at z",
+          "v": "636.623 mm"
+        },
+        {
+          "k": "Divergence",
+          "v": "3.183 mrad"
+        },
+        {
+          "k": "Peak intensity",
+          "v": "636,620 W/m²"
+        },
+        {
+          "k": "Focused waist",
+          "v": "0.1107 mm"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 1.000² mm² / 10.000 µm = 0.314 m",
+        "1.000 × √(1 + (100.00 / 0.314)²) = 318.3115 mm",
+        "10.000 µm / (π × 1.000 mm) = 3.1831 mrad",
+        "2 × 1.000 W / (π × 1.000² mm²) = 636,620 W/m²",
+        "35.0 mm × 10.000 µm / (π × 1.0062 mm) = 0.11072 mm"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/gaussian-beam/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&gb-w0=1.5&gb-z=150&gb-power=1.5",
+      "metrics": [
+        {
+          "k": "Rayleigh range",
+          "v": "1.77 m"
+        },
+        {
+          "k": "Beam radius at z",
+          "v": "127.333 mm"
+        },
+        {
+          "k": "Diameter at z",
+          "v": "254.666 mm"
+        },
+        {
+          "k": "Divergence",
+          "v": "0.849 mrad"
+        },
+        {
+          "k": "Peak intensity",
+          "v": "424,413 W/m²"
+        },
+        {
+          "k": "Focused waist",
+          "v": "0.0424 mm"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 1.500² mm² / 4.000 µm = 1.767 m",
+        "1.500 × √(1 + (150.00 / 1.767)²) = 127.3328 mm",
+        "4.000 µm / (π × 1.500 mm) = 0.8488 mrad",
+        "2 × 1.500 W / (π × 1.500² mm²) = 424,413 W/m²",
+        "50.0 mm × 4.000 µm / (π × 1.5006 mm) = 0.04242 mm"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/gaussian-beam/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&gb-w0=0.6&gb-z=60&gb-power=0.6",
+      "metrics": [
+        {
+          "k": "Rayleigh range",
+          "v": "0.11 m"
+        },
+        {
+          "k": "Beam radius at z",
+          "v": "318.310 mm"
+        },
+        {
+          "k": "Diameter at z",
+          "v": "636.621 mm"
+        },
+        {
+          "k": "Divergence",
+          "v": "5.305 mrad"
+        },
+        {
+          "k": "Peak intensity",
+          "v": "1,061,033 W/m²"
+        },
+        {
+          "k": "Focused waist",
+          "v": "0.0994 mm"
+        }
+      ],
+      "table": [],
+      "working": [
+        "π × 0.600² mm² / 10.000 µm = 0.113 m",
+        "0.600 × √(1 + (60.00 / 0.113)²) = 318.3105 mm",
+        "10.000 µm / (π × 0.600 mm) = 5.3052 mrad",
+        "2 × 0.600 W / (π × 0.600² mm²) = 1,061,033 W/m²",
+        "19.0 mm × 10.000 µm / (π × 0.6084 mm) = 0.09941 mm"
+      ]
+    }
+  ]
+}

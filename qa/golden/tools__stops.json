@@ -1,0 +1,106 @@
+{
+  "page": "tools/stops/",
+  "name": "Stops, pupils & f-number",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/stops/",
+      "metrics": [
+        {
+          "k": "Entrance pupil",
+          "v": "17.50 mm"
+        },
+        {
+          "k": "Working f/#",
+          "v": "2.000"
+        },
+        {
+          "k": "NA (exact)",
+          "v": "0.2425"
+        },
+        {
+          "k": "NA (paraxial)",
+          "v": "0.2500"
+        },
+        {
+          "k": "Relative irradiance",
+          "v": "1.000×"
+        }
+      ],
+      "table": [],
+      "working": [
+        "35.0 mm / 2.00 = 17.50 mm",
+        "2.00 × (1 + 0.000) = 2.000",
+        "sin(atan(1 / (2 × 2.000))) = 0.2425 (paraxial 0.2500)",
+        "(2.00 / 2.00)² = 1.000×"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/stops/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&stops-fnumber=3&stops-mag=0.2&stops-ref=3",
+      "metrics": [
+        {
+          "k": "Entrance pupil",
+          "v": "16.67 mm"
+        },
+        {
+          "k": "Working f/#",
+          "v": "3.600"
+        },
+        {
+          "k": "NA (exact)",
+          "v": "0.1376"
+        },
+        {
+          "k": "NA (paraxial)",
+          "v": "0.1389"
+        },
+        {
+          "k": "Relative irradiance",
+          "v": "1.000×"
+        }
+      ],
+      "table": [],
+      "working": [
+        "50.0 mm / 3.00 = 16.67 mm",
+        "3.00 × (1 + 0.200) = 3.600",
+        "sin(atan(1 / (2 × 3.600))) = 0.1376 (paraxial 0.1389)",
+        "(3.00 / 3.00)² = 1.000×"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/stops/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&stops-fnumber=1.2&stops-mag=0.1&stops-ref=1.2",
+      "metrics": [
+        {
+          "k": "Entrance pupil",
+          "v": "15.83 mm"
+        },
+        {
+          "k": "Working f/#",
+          "v": "1.320"
+        },
+        {
+          "k": "NA (exact)",
+          "v": "0.3542"
+        },
+        {
+          "k": "NA (paraxial)",
+          "v": "0.3788"
+        },
+        {
+          "k": "Relative irradiance",
+          "v": "1.000×"
+        }
+      ],
+      "table": [],
+      "working": [
+        "19.0 mm / 1.20 = 15.83 mm",
+        "1.20 × (1 + 0.100) = 1.320",
+        "sin(atan(1 / (2 × 1.320))) = 0.3542 (paraxial 0.3788)",
+        "(1.20 / 1.20)² = 1.000×"
+      ]
+    }
+  ]
+}

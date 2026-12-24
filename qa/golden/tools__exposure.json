@@ -1,0 +1,121 @@
+{
+  "page": "tools/exposure/",
+  "name": "Exposure, SNR & dynamic range",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/exposure/",
+      "metrics": [
+        {
+          "k": "SNR",
+          "v": "70.53"
+        },
+        {
+          "k": "SNR",
+          "v": "37.0 dB"
+        },
+        {
+          "k": "Total noise",
+          "v": "70.89 e⁻"
+        },
+        {
+          "k": "Dynamic range",
+          "v": "72.0 dB"
+        },
+        {
+          "k": "DR in bits",
+          "v": "11.97 bit"
+        },
+        {
+          "k": "Well fill",
+          "v": "25.00 %"
+        }
+      ],
+      "table": [],
+      "working": [
+        "√5000 = 70.71 e⁻",
+        "√(100.0 e⁻/s × 0.0100 s) = 1.00 e⁻",
+        "√(70.71² + 1.00² + 5.00²) = 70.89 e⁻",
+        "5000 / 70.89 = 70.53 (37.0 dB)",
+        "20 × log₁₀(20,000 / 5.00) = 72.0 dB = 11.97 bit"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/exposure/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&snr-signal=7500&snr-read=8&snr-dark=150&snr-exp=15&snr-well=30000",
+      "metrics": [
+        {
+          "k": "SNR",
+          "v": "86.22"
+        },
+        {
+          "k": "SNR",
+          "v": "38.7 dB"
+        },
+        {
+          "k": "Total noise",
+          "v": "86.98 e⁻"
+        },
+        {
+          "k": "Dynamic range",
+          "v": "71.5 dB"
+        },
+        {
+          "k": "DR in bits",
+          "v": "11.87 bit"
+        },
+        {
+          "k": "Well fill",
+          "v": "25.00 %"
+        }
+      ],
+      "table": [],
+      "working": [
+        "√7500 = 86.60 e⁻",
+        "√(150.0 e⁻/s × 0.0150 s) = 1.50 e⁻",
+        "√(86.60² + 1.50² + 8.00²) = 86.98 e⁻",
+        "7500 / 86.98 = 86.22 (38.7 dB)",
+        "20 × log₁₀(30,000 / 8.00) = 71.5 dB = 11.87 bit"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/exposure/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&snr-signal=3000&snr-read=3&snr-dark=60&snr-exp=6&snr-well=12000",
+      "metrics": [
+        {
+          "k": "SNR",
+          "v": "54.69"
+        },
+        {
+          "k": "SNR",
+          "v": "34.8 dB"
+        },
+        {
+          "k": "Total noise",
+          "v": "54.86 e⁻"
+        },
+        {
+          "k": "Dynamic range",
+          "v": "72.0 dB"
+        },
+        {
+          "k": "DR in bits",
+          "v": "11.97 bit"
+        },
+        {
+          "k": "Well fill",
+          "v": "25.00 %"
+        }
+      ],
+      "table": [],
+      "working": [
+        "√3000 = 54.77 e⁻",
+        "√(60.0 e⁻/s × 0.006 s) = 0.60 e⁻",
+        "√(54.77² + 0.60² + 3.00²) = 54.86 e⁻",
+        "3000 / 54.86 = 54.69 (34.8 dB)",
+        "20 × log₁₀(12,000 / 3.00) = 72.0 dB = 11.97 bit"
+      ]
+    }
+  ]
+}

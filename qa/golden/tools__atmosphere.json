@@ -1,0 +1,94 @@
+{
+  "page": "tools/atmosphere/",
+  "name": "Atmospheric transmission",
+  "recordedWith": "chromium",
+  "sets": [
+    {
+      "name": "defaults",
+      "url": "tools/atmosphere/",
+      "metrics": [
+        {
+          "k": "Extinction σ",
+          "v": "0.1701"
+        },
+        {
+          "k": "Transmission at range",
+          "v": "0.4272"
+        },
+        {
+          "k": "Attenuation",
+          "v": "3.69"
+        },
+        {
+          "k": "Range for target τ",
+          "v": "4.08 km"
+        }
+      ],
+      "table": [],
+      "working": [
+        "3.912 / 23.00 km = 0.1701 km⁻¹",
+        "e^(−0.1701 × 5.00) = 0.4272",
+        "−10 × log₁₀(0.4272) = 3.69 dB",
+        "−ln(0.500) / 0.1701 = 4.08 km"
+      ]
+    },
+    {
+      "name": "shifted-up",
+      "url": "tools/atmosphere/?res=1280x1024&pitch=15&focal=50&wl=4&range=3&atm-vis=34.5&atm-target-tau=0.75",
+      "metrics": [
+        {
+          "k": "Extinction σ",
+          "v": "0.1134"
+        },
+        {
+          "k": "Transmission at range",
+          "v": "0.7116"
+        },
+        {
+          "k": "Attenuation",
+          "v": "1.48"
+        },
+        {
+          "k": "Range for target τ",
+          "v": "2.54 km"
+        }
+      ],
+      "table": [],
+      "working": [
+        "3.912 / 34.50 km = 0.1134 km⁻¹",
+        "e^(−0.1134 × 3.00) = 0.7116",
+        "−10 × log₁₀(0.7116) = 1.48 dB",
+        "−ln(0.750) / 0.1134 = 2.54 km"
+      ]
+    },
+    {
+      "name": "shifted-down",
+      "url": "tools/atmosphere/?res=320x240&pitch=17&focal=19&wl=10&range=1.2&atm-vis=13.8&atm-target-tau=0.3",
+      "metrics": [
+        {
+          "k": "Extinction σ",
+          "v": "0.2835"
+        },
+        {
+          "k": "Transmission at range",
+          "v": "0.7116"
+        },
+        {
+          "k": "Attenuation",
+          "v": "1.48"
+        },
+        {
+          "k": "Range for target τ",
+          "v": "4.25 km"
+        }
+      ],
+      "table": [],
+      "working": [
+        "3.912 / 13.80 km = 0.2835 km⁻¹",
+        "e^(−0.2835 × 1.20) = 0.7116",
+        "−10 × log₁₀(0.7116) = 1.48 dB",
+        "−ln(0.300) / 0.2835 = 4.25 km"
+      ]
+    }
+  ]
+}
