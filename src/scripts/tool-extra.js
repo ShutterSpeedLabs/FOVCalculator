@@ -5,6 +5,7 @@ import { initToolSettings } from './tool-settings.js';
 import { inputNumber as num } from '../lib/inputs.js';
 import { fmt, set, table, plot, lineChart, barChart } from './render-helpers.js';
 import { explain } from './explain.js';
+import { netdFromDetector, athermalization, LENS_MATERIALS, HOUSING_MATERIALS, gsdFootprint, giqe4, giqe5, ttpRange, losBudget, latencyBudget, errorBudget } from '../lib/tools3.js';
 import { optimalAperture, rollingShutter, quantization, binning, craMismatch, detectionProbability, range50Km, apparentThermalContrast, friedParameter, BANDS, spectralTransmission, laserIrradiance, lidarPointDensity, strehlFromRms, stereoDepth, swapBudget, slantedEdge, edgeSampleIntensity, projectedAreaBox } from '../lib/tools2.js';
 
 const ifovMradOf = (sys) => (sys.focal > 0 ? sys.pitch / sys.focal : Infinity);
@@ -341,6 +342,186 @@ const renderers = {
     plot(`<svg viewBox="0 0 560 240" role="img" aria-label="Top view of the target at this azimuth"><g transform="rotate(${fmt(az % 360, 0)} 280 120)"><rect x="${280 - w / 2}" y="${120 - h / 2}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/></g><line x1="280" y1="120" x2="280" y2="30" stroke="var(--accent-2)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="288" y="38" fill="var(--accent-2)" font-size="10" font-family="JetBrains Mono, monospace">sensor</text><text x="280" y="225" fill="var(--muted)" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">azimuth ${fmt(az, 0)}° · elevation ${fmt(el, 0)}°</text></svg>`);
     table([0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const x = projectedAreaBox({ ...dims, azimuthDeg: a, elevationDeg: el }); return [a, fmt(x.areaM2, 2), fmt(x.effectiveCdM, 2)]; }));
   },
+  'ttp-range'(sys) {
+    const base = { netd: Math.max(0.001, num('tp-netd', 0.05)), pitchUm: sys.pitch, focalMm: sys.focal, cdM: Math.max(0.01, num('tp-cd', 2.3)), deltaT0: Math.max(0.01, num('tp-dt0', 2)), sigmaPerKm: Math.max(0, num('tp-sigma', 0.2)) };
+    const v50 = num('tp-task', 16.2);
+    const tasks = [{ label: 'Detection', v50: 2.7, color: 'var(--accent)' }, { label: 'Recognition', v50: 8.1, color: 'var(--accent-2)' }, { label: 'Identification', v50: 16.2, color: '#a78bfa' }].map((t) => ({ ...t, m: ttpRange({ ...base, v50: t.v50 }) }));
+    const sel = ttpRange({ ...base, v50 });
+    const r50 = sel.rangeFor(0.5), r90 = sel.rangeFor(0.9);
+    const atSys = sel.at(sys.range);
+    set('tp-r50', fmt(r50, 3) + ' km');
+    set('tp-r90', fmt(r90, 3) + ' km');
+    set('tp-p', fmt(atSys.p * 100, 1) + ' %');
+    set('tp-ttp', fmt(atSys.ttp, 3));
+    const atR50 = sel.at(r50);
+    explain([
+      [fmt(base.deltaT0, 2) + ' K × e^(−' + fmt(base.sigmaPerKm, 3) + ' × ' + fmt(sys.range, 2) + ')', fmt(atSys.dT, 4) + ' K'],
+      ['∫ √(' + fmt(atSys.dT, 3) + ' / MRT(ν)) dν up to min(ν(MRT = ΔT), ν_N = ' + fmt(sel.nyquist, 3) + ' cy/mrad)', fmt(atSys.ttp, 3) + ' cy/mrad'],
+      [fmt(atSys.ttp, 3) + ' × ' + fmt(base.cdM, 2) + ' m / ' + fmt(sys.range, 2) + ' km', fmt(atSys.v, 2) + ' cycles'],
+      ['(' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^1.5 / (1 + (' + fmt(atSys.v, 2) + '/' + fmt(v50, 1) + ')^1.5)', fmt(atSys.p * 100, 1) + ' %'],
+      ['V(R) = ' + fmt(v50, 1) + ' cycles where TTP(R) · CD / R = V50 (TTP ' + fmt(atR50.ttp, 3) + ')', fmt(r50, 3) + ' km'],
+    ]);
+    const maxR = Math.max(0.5, tasks[0].m.rangeFor(0.05));
+    const ranges = [0.1, 0.25, 0.5, 0.75, 1].map((k) => Number((k * maxR).toPrecision(3)));
+    const pts = Array.from({ length: 30 }, (_, i) => (maxR * (i + 1)) / 30);
+    plot(lineChart(tasks.map((t) => ({ label: t.label + ' (V50 ' + t.v50 + ')', color: t.color, pts: pts.map((R) => [R, t.m.at(R).p]) })), 'range (km)'));
+    table(ranges.map((R) => { const a = tasks[0].m.at(R); return [R, fmt(a.dT, 3), fmt(a.ttp, 3), ...tasks.map((t) => fmt(t.m.at(R).p, 3))]; }));
+  },
+
+  'niirs-giqe'(sys) {
+    const look = Math.min(85, Math.max(0, num('ni-look', 0)));
+    const q = { rer: Math.max(0.05, num('ni-rer', 0.9)), overshootH: Math.max(0.5, num('ni-h', 1)), noiseGainG: Math.max(0.1, num('ni-g', 10)), snr: Math.max(0.5, num('ni-snr', 50)) };
+    const cosT = Math.cos((look * Math.PI) / 180);
+    const ifov = sys.pitch / 1000 / sys.focal; // rad
+    const gsdAt = (rKm) => { const cross = rKm * 1000 * ifov; return Math.sqrt(cross * (cross / cosT)); };
+    const gsd = gsdAt(sys.range);
+    const n5 = giqe5({ gsdM: gsd, ...q }), n4 = giqe4({ gsdM: gsd, ...q });
+    // NIIRS 6 range: GSD scales with range, so invert GIQE 5 analytically in log GSD.
+    const r6 = sys.range * 10 ** ((n5 - 6) / 3.32);
+    set('ni-gsd', fmt(gsd, 3) + ' m');
+    set('ni-n5', fmt(n5, 2));
+    set('ni-n4', fmt(n4, 2));
+    set('ni-range', fmt(r6, 2) + ' km');
+    const lr = Math.log10(q.rer);
+    explain([
+      ['√(' + fmt(sys.range * 1000 * ifov, 4) + ' × ' + fmt(sys.range * 1000 * ifov / cosT, 4) + ') m, IFOV ' + fmt(ifov * 1e6, 1) + ' µrad, θ ' + fmt(look, 0) + '°', fmt(gsd, 4) + ' m'],
+      ['4.274 − 3.32·log ' + fmt(gsd, 4) + ' + 3.32(1 − e^(−1.9/' + fmt(q.snr, 1) + '))·' + fmt(lr, 4) + ' − 2·(' + fmt(lr, 4) + ')⁴ − 1.8/' + fmt(q.snr, 1), fmt(n5, 2)],
+      ['10.251 − ' + (q.rer >= 0.9 ? '3.32' : '3.16') + '·log ' + fmt(gsd / 0.0254, 3) + ' in + ' + (q.rer >= 0.9 ? '1.559' : '2.817') + '·' + fmt(lr, 4) + ' − 0.656·' + fmt(q.overshootH, 2) + ' − 0.344·' + fmt(q.noiseGainG, 1) + '/' + fmt(q.snr, 1), fmt(n4, 2)],
+      [fmt(sys.range, 2) + ' km × 10^((' + fmt(n5, 2) + ' − 6) / 3.32)', fmt(r6, 2) + ' km'],
+    ]);
+    const ranges = [0.5, 1, 2, 5, 10, 20, 50];
+    plot(lineChart([
+      { label: 'GIQE 5', color: 'var(--accent)', pts: ranges.map((R) => [R, giqe5({ gsdM: gsdAt(R), ...q })]) },
+      { label: 'GIQE 4', color: 'var(--accent-2)', pts: ranges.map((R) => [R, giqe4({ gsdM: gsdAt(R), ...q })]) },
+    ], 'slant range (km)'));
+    table(ranges.map((R) => [R, fmt(gsdAt(R), 3), fmt(giqe5({ gsdM: gsdAt(R), ...q }), 2), fmt(giqe4({ gsdM: gsdAt(R), ...q }), 2)]));
+  },
+
+  'netd-detector'(sys) {
+    const l1 = Math.max(0.3, num('nd-l1', 3)), l2 = Math.max(l1 + 0.05, num('nd-l2', 5));
+    const input = { dStar: Math.max(1e6, num('nd-dstar', 1e11)), pitchUm: sys.pitch, fNumber: Math.max(0.5, num('nd-fnum', 4)), tIntMs: Math.max(0.001, num('nd-tint', 5)), transmission: Math.min(1, Math.max(0.01, num('nd-tau', 0.8))), l1Um: l1, l2Um: l2, sceneK: Math.max(50, num('nd-scene', 300)) };
+    const r = netdFromDetector(input);
+    set('nd-netd', fmt(r.netdMk, 1) + ' mK');
+    set('nd-dldt', fmt(r.dLdT, 3));
+    set('nd-bw', fmt(r.bandwidthHz, 1) + ' Hz');
+    set('nd-area', fmt(r.areaCm2 * 1e8, 1) + ' µm²');
+    explain([
+      ['(L(' + fmt(input.sceneK + 0.5, 1) + ' K) − L(' + fmt(input.sceneK - 0.5, 1) + ' K)) over ' + fmt(l1, 2) + '–' + fmt(l2, 2) + ' µm', fmt(r.dLdT, 4) + ' W/(cm²·sr·K)'],
+      ['1 / (2 × ' + fmt(input.tIntMs, 3) + ' ms)', fmt(r.bandwidthHz, 1) + ' Hz'],
+      ['(' + fmt(sys.pitch, 2) + ' µm)² in cm²', fmt(r.areaCm2, 4) + ' cm²'],
+      ['4 × ' + fmt(input.fNumber, 2) + '² × √' + fmt(r.bandwidthHz, 1) + ' / (π × ' + fmt(input.transmission, 2) + ' × √' + fmt(r.areaCm2, 4) + ' × ' + fmt(input.dStar, 3) + ' × ' + fmt(r.dLdT, 4) + ')', fmt(r.netdMk, 1) + ' mK'],
+    ]);
+    const fs_ = [1, 1.5, 2, 2.5, 3, 4, 5.6];
+    plot(lineChart([{ label: 'NETD (mK)', color: 'var(--accent)', pts: fs_.map((f) => [f, netdFromDetector({ ...input, fNumber: f }).netdMk]) }], 'f-number'));
+    table(fs_.map((f) => { const x = netdFromDetector({ ...input, fNumber: f }); return ['f/' + f, fmt(x.netdMk, 1), fmt(x.netdMk / r.netdMk, 2) + '×']; }));
+  },
+
+  'athermalization'(sys) {
+    const lensKey = document.getElementById('at-lens')?.value || 'ge';
+    const housingKey = document.getElementById('at-housing')?.value || 'al';
+    const lens = LENS_MATERIALS[lensKey] ?? LENS_MATERIALS.ge;
+    const housing = HOUSING_MATERIALS[housingKey] ?? HOUSING_MATERIALS.al;
+    const dT = num('at-dt', 40);
+    const fNumber = Math.max(0.5, num('at-fnum', 1.2));
+    const run = (m, t) => athermalization({ focalMm: sys.focal, deltaTK: t, n: m.n, dndt: m.dndt, alphaLens: m.alpha, alphaHousing: housing.alpha, fNumber, wavelengthUm: sys.wavelength });
+    const r = run(lens, dT);
+    set('at-defocus', fmt(r.defocusMm, 4) + ' mm');
+    set('at-dof', '± ' + fmt(r.depthOfFocusMm, 4) + ' mm');
+    set('at-ratio', fmt(r.ratio, 2) + '× · ' + (r.ratio <= 1 ? 'in focus' : 'refocus needed'));
+    set('at-maxdt', '± ' + fmt(r.maxDeltaTK, 1) + ' K');
+    explain([
+      [fmt(lens.alpha * 1e6, 1) + ' − ' + fmt(lens.dndt * 1e6, 1) + ' / (' + fmt(lens.n, 3) + ' − 1) ppm/K', fmt(r.tgc * 1e6, 1) + ' ppm/K'],
+      [fmt(sys.focal, 1) + ' mm × ' + fmt(dT, 1) + ' K × ' + fmt(r.tgc * 1e6, 1) + ' ppm/K', fmt(r.focalShiftMm, 4) + ' mm'],
+      [fmt(sys.focal, 1) + ' mm × ' + fmt(dT, 1) + ' K × ' + fmt(housing.alpha * 1e6, 1) + ' ppm/K (' + housing.label + ')', fmt(r.housingShiftMm, 4) + ' mm'],
+      [fmt(r.focalShiftMm, 4) + ' − ' + fmt(r.housingShiftMm, 4), fmt(r.defocusMm, 4) + ' mm'],
+      ['2 × ' + fmt(sys.wavelength, 2) + ' µm × ' + fmt(fNumber, 2) + '²', '± ' + fmt(r.depthOfFocusMm, 4) + ' mm (' + fmt(r.ratio, 2) + '×)'],
+    ]);
+    const temps = [-60, -40, -20, 0, 20, 40, 60, 80];
+    plot(lineChart([
+      { label: 'Net defocus (mm)', color: 'var(--accent)', pts: temps.map((t) => [t, run(lens, t).defocusMm]) },
+      { label: '+DoF', color: 'var(--good)', pts: temps.map((t) => [t, r.depthOfFocusMm]) },
+      { label: '−DoF', color: 'var(--good)', pts: temps.map((t) => [t, -r.depthOfFocusMm]) },
+    ], 'temperature change (K)'));
+    table(Object.values(LENS_MATERIALS).map((m) => { const x = run(m, dT); return [m.label, fmt(x.tgc * 1e6, 1), fmt(x.focalShiftMm, 4), fmt(x.defocusMm, 4), fmt(x.ratio, 2)]; }));
+  },
+
+  'gsd-footprint'(sys) {
+    const input = { altitudeM: Math.max(1, num('gs-alt', 1000)), lookDeg: Math.min(85, Math.max(0, num('gs-look', 30))), pitchUm: sys.pitch, focalMm: sys.focal, width: sys.width, height: sys.height, groundSpeedMs: Math.max(0, num('gs-speed', 50)) };
+    const r = gsdFootprint(input);
+    set('gs-gsd', fmt(r.gsdGeoMeanM, 3) + ' m');
+    set('gs-slant', fmt(r.slantM, 0) + ' m');
+    set('gs-foot', fmt(r.swathM, 0) + ' × ' + (r.horizonCut ? '∞ (horizon)' : fmt(r.footprintDepthM, 0)) + ' m');
+    set('gs-cover', fmt(r.coverageKm2PerH, 1) + ' km²/h');
+    explain([
+      [fmt(input.altitudeM, 0) + ' m / cos ' + fmt(input.lookDeg, 0) + '°', fmt(r.slantM, 1) + ' m'],
+      [fmt(r.slantM, 1) + ' m × ' + fmt(r.ifovUrad, 1) + ' µrad', fmt(r.gsdCrossM, 4) + ' m'],
+      [fmt(r.gsdCrossM, 4) + ' / cos ' + fmt(input.lookDeg, 0) + '°', fmt(r.gsdAlongM, 4) + ' m (geometric mean ' + fmt(r.gsdGeoMeanM, 4) + ' m)'],
+      ['2 × ' + fmt(r.slantM, 1) + ' m × tan(HFOV/2)', fmt(r.swathM, 1) + ' m'],
+    ]);
+    const looks = [0, 15, 30, 45, 60, 70, 80];
+    plot(lineChart([
+      { label: 'GSD across (m)', color: 'var(--accent-2)', pts: looks.map((l) => [l, gsdFootprint({ ...input, lookDeg: l }).gsdCrossM]) },
+      { label: 'GSD along (m)', color: 'var(--accent)', pts: looks.map((l) => [l, gsdFootprint({ ...input, lookDeg: l }).gsdAlongM]) },
+    ], 'look angle from nadir (°)'));
+    table(looks.map((l) => { const x = gsdFootprint({ ...input, lookDeg: l }); return [l, fmt(x.slantM, 0), fmt(x.gsdCrossM, 3), fmt(x.gsdAlongM, 3), fmt(x.swathM, 0)]; }));
+  },
+
+  'los-stability'(sys) {
+    const names = ['Gimbal residual', 'Platform vibration', 'Structural / mount', 'Wind / aero', 'Sensor & readout', 'Other'];
+    const ids = ['lo-gimbal', 'lo-platform', 'lo-struct', 'lo-wind', 'lo-sensor', 'lo-other'];
+    const termsUrad = ids.map((id) => Math.max(0, num(id, 0)));
+    const r = losBudget({ termsUrad, pitchUm: sys.pitch, focalMm: sys.focal });
+    const top = termsUrad.indexOf(Math.max(...termsUrad));
+    set('lo-rss', fmt(r.rssUrad, 1) + ' µrad');
+    set('lo-frac', fmt(r.fractionOfIfov, 3) + ' IFOV');
+    set('lo-mtf', fmt(r.jitterMtfNyquist, 3));
+    set('lo-top', names[top] + ' · ' + fmt(r.largestShare * 100, 0) + ' %');
+    explain([
+      ['√(' + termsUrad.map((t) => fmt(t, 1) + '²').join(' + ') + ')', fmt(r.rssUrad, 2) + ' µrad'],
+      [fmt(sys.pitch, 2) + ' µm / ' + fmt(sys.focal, 1) + ' mm = ' + fmt(r.ifovUrad, 1) + ' µrad; ' + fmt(r.rssUrad, 2) + ' / ' + fmt(r.ifovUrad, 1), fmt(r.fractionOfIfov, 3) + ' IFOV'],
+      ['exp(−2π² × ' + fmt(r.rssUrad, 2) + '² × (1/(2 × ' + fmt(r.ifovUrad, 1) + '))²)', fmt(r.jitterMtfNyquist, 4)],
+    ]);
+    const variance = termsUrad.map((t) => (r.rssUrad > 0 ? (t * t) / (r.rssUrad * r.rssUrad) : 0));
+    plot(barChart(names.map((n, i) => ({ label: n, value: variance[i], display: fmt(variance[i] * 100, 1) + ' %' }))));
+    table(names.map((n, i) => [n, fmt(termsUrad[i], 1), fmt(variance[i] * 100, 1) + ' %']).concat([['RSS total', fmt(r.rssUrad, 2), '100 %']]));
+  },
+
+  'latency-budget'(sys) {
+    const input = { exposureMs: Math.max(0, num('la-exp', 10)), readoutMs: Math.max(0, num('la-read', 8)), ispMs: Math.max(0, num('la-isp', 5)), encodeMs: Math.max(0, num('la-enc', 10)), linkMs: Math.max(0, num('la-link', 20)), decodeMs: Math.max(0, num('la-dec', 8)), displayHz: Math.max(1, num('la-hz', 60)), panelMs: Math.max(0, num('la-panel', 5)), rateDegPerSec: Math.max(0, num('la-rate', 10)), ifovMrad: sys.pitch / sys.focal };
+    const r = latencyBudget(input);
+    set('la-total', fmt(r.totalMs, 1) + ' ms');
+    set('la-display', fmt(r.terms.display, 1) + ' ms');
+    set('la-lag', fmt(r.lagMrad, 3) + ' mrad');
+    set('la-px', fmt(r.lagPx, 1) + ' px');
+    const labels = { exposure: 'Exposure (½)', readout: 'Readout', isp: 'ISP', encode: 'Encode', link: 'Link', decode: 'Decode', display: 'Display (½ frame + panel)' };
+    explain([
+      [Object.entries(r.terms).map(([k, v]) => fmt(v, 1)).join(' + ') + ' ms', fmt(r.totalMs, 1) + ' ms'],
+      ['1000 / (2 × ' + fmt(input.displayHz, 0) + ' Hz) + ' + fmt(input.panelMs, 1) + ' ms', fmt(r.terms.display, 1) + ' ms'],
+      [fmt(input.rateDegPerSec, 1) + ' °/s × π/180 × ' + fmt(r.totalMs, 1) + ' ms', fmt(r.lagMrad, 3) + ' mrad = ' + fmt(r.lagPx, 1) + ' px'],
+    ]);
+    plot(barChart(Object.entries(r.terms).map(([k, v]) => ({ label: labels[k], value: v, display: fmt(v, 1) + ' ms' }))));
+    table(Object.entries(r.terms).map(([k, v]) => [labels[k], fmt(v, 1), fmt((v / r.totalMs) * 100, 1) + ' %']).concat([['Total', fmt(r.totalMs, 1), '100 %']]));
+  },
+
+  'error-budget'(sys) {
+    void sys;
+    const req = Math.max(0, num('eb-req', 6));
+    const ids = ['eb-c1', 'eb-c2', 'eb-c3', 'eb-c4', 'eb-c5', 'eb-c6'];
+    const terms = ids.map((id) => Math.max(0, num(id, 0)));
+    const r = errorBudget({ terms, requirement: req });
+    const active = terms.filter((t) => t > 0).length;
+    set('eb-rss', fmt(r.rss, 3));
+    set('eb-worst', fmt(r.worst, 3));
+    set('eb-margin', (Number.isFinite(r.marginRss) ? (r.marginRss >= 0 ? '+' : '') + fmt(r.marginRss * 100, 1) + ' %' : '—') + (r.rss <= req ? ' · meets' : ' · exceeds'));
+    set('eb-alloc', fmt(active ? req / Math.sqrt(active) : NaN, 3));
+    explain([
+      ['√(' + terms.map((t) => fmt(t, 2) + '²').join(' + ') + ')', fmt(r.rss, 3)],
+      [terms.map((t) => fmt(t, 2)).join(' + '), fmt(r.worst, 3)],
+      ['(' + fmt(req, 2) + ' − ' + fmt(r.rss, 3) + ') / ' + fmt(req, 2), Number.isFinite(r.marginRss) ? fmt(r.marginRss * 100, 1) + ' %' : '—'],
+    ]);
+    plot(barChart(terms.map((t, i) => ({ label: 'Contributor ' + (i + 1), value: r.shares[i] ?? 0, display: fmt((r.shares[i] ?? 0) * 100, 1) + ' %' }))));
+    table(terms.map((t, i) => ['Contributor ' + (i + 1), fmt(t, 3), fmt((r.shares[i] ?? 0) * 100, 1) + ' %']).concat([['RSS', fmt(r.rss, 3), '100 %'], ['Worst case', fmt(r.worst, 3), '—']]));
+  },
 };
 
 const slug = window.location.pathname.replace(/\/$/, '').split('/').pop();
@@ -363,6 +544,14 @@ if (cfg) {
     'swap-budget': ['sw-sensor', 'sw-processor', 'sw-transmitter', 'sw-duty', 'sw-cooling', 'sw-cop', 'sw-battery'],
     'slanted-edge': ['se-angle', 'se-sigma'],
     'aspect-area': ['aa-length', 'aa-width', 'aa-height', 'aa-azimuth', 'aa-elevation'],
+    'ttp-range': ['tp-netd', 'tp-cd', 'tp-dt0', 'tp-sigma', 'tp-task'],
+    'niirs-giqe': ['ni-look', 'ni-rer', 'ni-h', 'ni-g', 'ni-snr'],
+    'netd-detector': ['nd-dstar', 'nd-fnum', 'nd-tint', 'nd-tau', 'nd-l1', 'nd-l2', 'nd-scene'],
+    'athermalization': ['at-lens', 'at-housing', 'at-dt', 'at-fnum'],
+    'gsd-footprint': ['gs-alt', 'gs-look', 'gs-speed'],
+    'los-stability': ['lo-gimbal', 'lo-platform', 'lo-struct', 'lo-wind', 'lo-sensor', 'lo-other'],
+    'latency-budget': ['la-exp', 'la-read', 'la-isp', 'la-enc', 'la-link', 'la-dec', 'la-hz', 'la-panel', 'la-rate'],
+    'error-budget': ['eb-req', 'eb-c1', 'eb-c2', 'eb-c3', 'eb-c4', 'eb-c5', 'eb-c6'],
   }[slug] || [];
   initToolSettings(slug, ids);
   const panel = initSystemPanel((sys) => { system = sys; cfg(sys); });

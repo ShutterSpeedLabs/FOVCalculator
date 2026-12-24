@@ -98,4 +98,51 @@ export const EXTENDED_EXPLAIN = {
     s('Effective critical dimension', r`\mathrm{CD} = \sqrt{A}`),
     s('Fraction of the maximum', r`A \big/ \sqrt{(WH)^2 + (LH)^2 + (LW)^2}`),
   ],
+  'ttp-range': [
+    s('Apparent ΔT at the range', r`\Delta T(R) = \Delta T_0\,e^{-\sigma R}`),
+    s('TTP metric (MRT threshold, up to Nyquist)', r`\mathrm{TTP} = \int \sqrt{\dfrac{\Delta T(R)}{\mathrm{MRT}(\nu)}}\,d\nu`),
+    s('Resolvable cycles on the target', r`V = \dfrac{\mathrm{TTP}\cdot \mathrm{CD}}{R}`),
+    s('Task probability (TTPF)', r`P = \dfrac{(V/V_{50})^{1.5}}{1 + (V/V_{50})^{1.5}}`),
+    s('Range at 50 % probability', r`V(R_{50}) = V_{50}`),
+  ],
+  'niirs-giqe': [
+    s('Geometric-mean GSD', r`\mathrm{GSD} = \sqrt{R\,\mathrm{IFOV}\cdot \dfrac{R\,\mathrm{IFOV}}{\cos\theta}}`),
+    s('NIIRS by GIQE 5', r`N = 4.274 - 3.32\log\mathrm{GSD} + 3.32\,(1 - e^{-1.9/\mathrm{SNR}})\log\mathrm{RER} - 2(\log\mathrm{RER})^4 - \dfrac{1.8}{\mathrm{SNR}}`),
+    s('NIIRS by GIQE 4 (GSD in inches)', r`N = 10.251 - a\log\mathrm{GSD} + b\log\mathrm{RER} - 0.656\,H - 0.344\,\dfrac{G}{\mathrm{SNR}}`),
+    s('Range for NIIRS 6 (GSD ∝ R)', r`R_6 = R \cdot 10^{(N - 6)/3.32}`),
+  ],
+  'netd-detector': [
+    s('Band radiance contrast', r`\dfrac{\partial L}{\partial T} = \int_{\lambda_1}^{\lambda_2} \dfrac{\partial L_\lambda}{\partial T}\,d\lambda`),
+    s('Noise bandwidth', r`\Delta f = \dfrac{1}{2\,t_\text{int}}`),
+    s('Detector area', r`A_d = p^2`),
+    s('NETD', r`\mathrm{NETD} = \dfrac{4N^2\sqrt{\Delta f}}{\pi\,\tau\,\sqrt{A_d}\,D^*\,\partial L/\partial T}`),
+  ],
+  'athermalization': [
+    s('Thermal glass constant', r`\mathrm{TGC} = \alpha_L - \dfrac{dn/dT}{n - 1}`),
+    s('Lens focal shift', r`\delta f = f\,\Delta T\,\mathrm{TGC}`),
+    s('Housing shift of the detector', r`\delta h = f\,\Delta T\,\alpha_H`),
+    s('Net defocus', r`\delta = \delta f - \delta h`),
+    s('Depth of focus', r`\pm 2\lambda N^2`),
+  ],
+  'gsd-footprint': [
+    s('Slant range', r`R = \dfrac{H}{\cos\theta}`),
+    s('GSD across the line of sight', r`\mathrm{GSD}_\perp = R\,\mathrm{IFOV}`),
+    s('GSD along the range', r`\mathrm{GSD}_\parallel = \dfrac{R\,\mathrm{IFOV}}{\cos\theta}`),
+    s('Swath width', r`w = 2R\tan\dfrac{\mathrm{HFOV}}{2}`),
+  ],
+  'los-stability': [
+    s('RSS line-of-sight jitter', r`\sigma = \sqrt{\textstyle\sum \sigma_i^2}`),
+    s('Fraction of the IFOV', r`\sigma / \mathrm{IFOV}, \quad \mathrm{IFOV} = p/f`),
+    s('Jitter MTF at Nyquist', r`M = \exp\!\left(-2\pi^2\sigma^2\nu_N^2\right), \ \nu_N = \dfrac{1}{2\,\mathrm{IFOV}}`),
+  ],
+  'latency-budget': [
+    s('Glass-to-glass latency', r`t = \tfrac{1}{2}t_\text{exp} + t_\text{read} + t_\text{ISP} + t_\text{enc} + t_\text{link} + t_\text{dec} + t_\text{disp}`),
+    s('Display contribution', r`t_\text{disp} = \dfrac{1}{2 f_\text{refresh}} + t_\text{panel}`),
+    s('Pointing lag', r`\Delta\theta = \omega\,t`),
+  ],
+  'error-budget': [
+    s('Root sum of squares', r`e_\text{RSS} = \sqrt{\textstyle\sum e_i^2}`),
+    s('Worst case', r`e_\text{WC} = \textstyle\sum |e_i|`),
+    s('Margin', r`\dfrac{e_\text{req} - e_\text{RSS}}{e_\text{req}}`),
+  ],
 };

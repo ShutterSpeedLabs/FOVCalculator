@@ -68,16 +68,44 @@
         "http://127.0.0.1:8080/FOVCalculator/industrial/calibration-budget/",
         "http://127.0.0.1:8080/FOVCalculator/industrial/gauge-rr/",
         "http://127.0.0.1:8080/FOVCalculator/industrial/throughput/",
-        "http://127.0.0.1:8080/FOVCalculator/industrial/inspection-roi/"
+        "http://127.0.0.1:8080/FOVCalculator/industrial/inspection-roi/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/ttp-range/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/niirs-giqe/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/netd-detector/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/athermalization/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/gsd-footprint/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/los-stability/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/latency-budget/",
+        "http://127.0.0.1:8080/FOVCalculator/tools/error-budget/"
       ],
       "numberOfRuns": 1
     },
     "assert": {
       "assertions": {
-        "categories:accessibility": ["error", { "minScore": 0.9 }],
-        "categories:seo": ["error", { "minScore": 0.9 }],
-        "categories:best-practices": ["warn", { "minScore": 0.9 }],
-        "categories:performance": ["warn", { "minScore": 0.8 }]
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:best-practices": [
+          "warn",
+          {
+            "minScore": 0.9
+          }
+        ],
+        "categories:performance": [
+          "warn",
+          {
+            "minScore": 0.8
+          }
+        ]
       }
     }
   }

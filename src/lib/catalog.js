@@ -28,6 +28,9 @@ export const TOOLS = [
   t('tools/turbulence/', 'eoir', 'wifi', 'Turbulence & seeing', 'Fried parameter r₀ and seeing blur in µrad and pixels versus range.', 'cn2 fried r0 seeing scintillation atmosphere'),
   t('tools/spectral-bands/', 'eoir', 'chart', 'Spectral band transmission', 'Visible, SWIR, MWIR and LWIR transmittance versus range.', 'swir mwir lwir visible atmosphere humidity band'),
   t('tools/aspect-area/', 'eoir', 'grid', 'Projected area vs aspect', 'Box-target projected area and effective critical dimension vs azimuth.', 'target critical dimension silhouette aspect azimuth elevation vehicle'),
+  t('tools/ttp-range/', 'eoir', 'target', 'TTP range performance', 'MRT-based TTP metric: P(detect/recognise/identify) vs range for a thermal imager.', 'ttp targeting task performance nvipm nvtherm range detection recognition identification v50 mrt'),
+  t('tools/niirs-giqe/', 'eoir', 'chart', 'NIIRS image quality (GIQE)', 'NIIRS from GSD, RER, overshoot, noise gain and SNR by GIQE 4 and 5.', 'niirs giqe image quality interpretability isr gsd rer'),
+  t('tools/gsd-footprint/', 'eoir', 'grid', 'GSD & footprint', 'Airborne GSD, slant range, ground footprint, swath and coverage rate.', 'gsd ground sample distance footprint swath uav drone airborne altitude coverage look angle'),
   t('tools/atmosphere/', 'eoir', 'wifi', 'Atmospheric transmission', 'Koschmieder extinction from visibility, transmission vs range, attenuation in dB.', 'visibility extinction koschmieder fog haze sigma transmission'),
 
   /* Optical foundations */
@@ -39,6 +42,7 @@ export const TOOLS = [
   t('tools/sensor/', 'optics', 'table', 'Sensor format & coverage', 'Physical sensor size, diagonal, image-circle coverage and FOV.', 'sensor size format diagonal image circle field of view fov'),
   t('tools/optimal-aperture/', 'optics', 'target', 'Optimal aperture finder', 'Airy disk vs depth of field, pixel-matched f-number and a per-stop table.', 'best aperture f-number diffraction depth of field sweet spot'),
   t('tools/cra-mismatch/', 'optics', 'target', 'Chief-ray angle mismatch', 'Lens vs sensor CRA, cos⁴ illumination loss and a shading risk grade.', 'cra chief ray angle microlens shading vignetting'),
+  t('tools/athermalization/', 'optics', 'sun', 'Athermalization', 'Thermal focus shift of IR lenses vs housing and depth of focus.', 'athermal athermalization thermal defocus germanium dn/dt tgc housing temperature focus shift'),
   t('tools/strehl-ratio/', 'optics', 'target', 'Strehl ratio & wavefront error', 'Maréchal Strehl from RMS σ in waves, with the λ/14 criterion.', 'strehl wavefront rms marechal aberration diffraction limited'),
 
   /* System performance */
@@ -51,6 +55,9 @@ export const TOOLS = [
   t('tools/pixel-binning/', 'system', 'grid', 'Pixel binning', '2×2–4×4 binning: effective pitch, IFOV, megapixels and data rate.', 'binning 2x2 super pixel'),
   t('tools/stereo-depth/', 'system', 'ruler', 'Stereo depth error', 'Disparity accuracy → depth error versus range for a stereo pair.', 'stereo depth baseline disparity 3d'),
   t('tools/swap-budget/', 'system', 'zap', 'SWaP power budget', 'Average watts, battery life and heat load: sensor, processor, TX duty, cooling.', 'swap power battery heat cooling size weight'),
+  t('tools/los-stability/', 'system', 'target', 'Line-of-sight stability budget', 'RSS jitter budget vs IFOV and jitter MTF at Nyquist.', 'los line of sight jitter stabilisation stabilization gimbal vibration budget'),
+  t('tools/latency-budget/', 'system', 'zap', 'Glass-to-glass latency', 'End-to-end video latency by stage and the resulting pointing lag.', 'latency glass to glass delay video encoder display lag'),
+  t('tools/error-budget/', 'system', 'table', 'Error budget builder', 'RSS vs worst-case combination of contributors against a requirement.', 'error budget rss worst case allocation tolerance stack requirement'),
   t('tools/slanted-edge/', 'system', 'chart', 'Slanted-edge MTF simulator', 'Oversampling 1/sin θ and a synthetic edge-spread sample grid.', 'slanted edge iso 12233 sfr esf lsf mtf'),
 
   /* Radiometry & photometry */
@@ -58,6 +65,7 @@ export const TOOLS = [
   t('tools/radiometry/', 'radiometry', 'zap', 'Radiometric chain', 'Radiance → irradiance → photons → signal electrons → well fill.', 'radiance irradiance photons electrons full well signal'),
   t('tools/exposure/', 'radiometry', 'shield', 'Exposure, SNR & dynamic range', 'Shot, dark and read noise budget, SNR and DR in dB and bits.', 'snr noise shot read dark dynamic range exposure'),
   t('tools/photometry/', 'radiometry', 'chart', 'Photometry ↔ radiometry', 'V(λ), luminous efficacy, lux ↔ W/m², lumens ↔ watts.', 'lux lumen candela photometric luminous efficacy'),
+  t('tools/netd-detector/', 'radiometry', 'shield', 'NETD from detector specs', 'NETD from D*, pitch, f-number, integration time and band.', 'netd d* detectivity sensitivity cooled insb mct noise equivalent temperature'),
   t('tools/thermal-contrast/', 'radiometry', 'sun', 'Thermal contrast & emissivity', 'Apparent ΔT with emissivity, reflected ambient and atmospheric path.', 'emissivity delta t thermal contrast apparent temperature'),
 
   /* Lasers & beams */
