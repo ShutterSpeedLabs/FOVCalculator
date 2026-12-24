@@ -50,10 +50,13 @@ const degenerate = (text) => /^-?∞|^—$|NaN|undefined/.test(text.trim());
  *  e.g. a signal outside the filter passband or focus beyond the hyperfocal. */
 function randomProblem(rng, baseline) {
   const relevant = relevantSystemInputs();
+  const before = metrics().map(metricValue).join('|');
   for (let attempt = 0; attempt < 12; attempt++) {
     randomizeSystem(rng, baseline, relevant);
     randomizeTool(rng);
-    if (!metrics().some((m) => degenerate(metricValue(m)))) return;
+    const now = metrics().map(metricValue);
+    // Re-roll degenerate results and draws that reproduce the current problem.
+    if (!now.some(degenerate) && now.join('|') !== before) return;
   }
 }
 
